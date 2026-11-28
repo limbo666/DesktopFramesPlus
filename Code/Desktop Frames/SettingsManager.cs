@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Desktop_Frames
@@ -10,6 +9,11 @@ namespace Desktop_Frames
     public enum IconVisibilityEffect
     {
         None, Glow, Shadow, Outline, AngelGlow, ColoredGlow, StrongShadow
+    }
+
+    public enum IdleFrameHeaderMode
+    {
+        AlwaysVisible, DimTitles, HideTitles
     }
 
     public enum NotificationSound
@@ -34,6 +38,10 @@ namespace Desktop_Frames
         public static bool ShowPortalExtensions { get; set; } = false;
         public static bool NoWildcardsOnPortalFilter { get; set; } = false;
         public static bool IsSnapEnabled { get; set; } = true;
+        internal const int MaximumSnapGap = 16;
+        private const int DefaultFrameSnapGap = 10;
+        public static int ScreenEdgeGap { get; set; }
+        public static int FrameSnapGap { get; set; } = DefaultFrameSnapGap;
         public static bool ShowBackgroundImageOnPortalFrames { get; set; } = true;
         public static bool UseRecycleBin { get; set; } = true;
         public static bool ShowInTray { get; set; } = true;
@@ -41,6 +49,7 @@ namespace Desktop_Frames
         public static NotificationSound NotificationSound { get; set; } = NotificationSound.DefaultSound;
         public static int TintValue { get; set; } = 85;
         public static int MenuTintValue { get; set; } = 30;
+        public static IdleFrameHeaderMode IdleFrameHeaders { get; set; }
         public static int MenuIcon { get; set; } = 0;
         public static int LockIcon { get; set; } = 0;
         public static string SelectedColor { get; set; } = "Gray";
@@ -53,7 +62,6 @@ namespace Desktop_Frames
         public static bool EnableBackgroundValidationLogging { get; set; } = false;
         public static bool SuppressLaunchWarnings { get; set; } = false;
         public static bool DisableFrameScrollbars { get; set; } = false;
-        public static bool DisableNoteAutoSave { get; set; } = false;
 
         public static bool EnableChameleonMode { get; set; } = false;
         public static bool EnableProfileAutomation { get; set; } = false;
@@ -133,82 +141,121 @@ namespace Desktop_Frames
 
         private static string _activeOptionsPath;
 
+        private static JObject? _sharedBaseline;
+        private static JObject? _profileBaseline;
+        private static bool _usingMasterOptions;
+        internal static string? SharedOptionsPath { get; private set; }
+
         public static void LoadSettings()
         {
-            // 1. DETERMINE SOURCE
-            string appRoot = AppDomain.CurrentDomain.BaseDirectory;
-            string masterPath = Path.Combine(appRoot, "MasterOptions.json");
-            string localPath = ProfileManager.GetProfileFilePath("options.json");
-
-            if (File.Exists(masterPath))
+            var store = AppOptionsStore.Current;
+            var app = store.Load();
+            string profilePath = ProfileManager.GetProfileFilePath("options.json");
+            _usingMasterOptions = app.MasterOptions != null;
+            _activeOptionsPath = _usingMasterOptions ? store.MasterFilePath : profilePath;
+            JObject? profileOptions = app.MasterOptions;
+            bool hydrate = !_usingMasterOptions;
+            if (!_usingMasterOptions)
             {
-                _activeOptionsPath = masterPath;
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Settings, "MasterOptions.json found. Switched to Global Configuration Mode.");
-            }
-            else
-            {
-                _activeOptionsPath = localPath;
-            }
-
-            // 2. READ DATA
-            try
-            {
-                if (File.Exists(_activeOptionsPath))
+                if (File.Exists(store.MasterFilePath))
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Settings, $"Could not read {store.MasterFilePath}. Using profile settings.");
+                try { profileOptions = AppOptionsStore.ReadOptional(profilePath); }
+                catch (Exception ex) when (AppOptionsStore.IsStorageError(ex))
                 {
-                    string jsonContent = File.ReadAllText(_activeOptionsPath);
-                    if (!string.IsNullOrWhiteSpace(jsonContent))
-                    {
-                        try
-                        {
-                            var optionsData = JsonConvert.DeserializeObject<dynamic>(jsonContent);
-                            if (optionsData != null) ApplyJsonToProperties(optionsData);
-                        }
-                        catch { /* Corrupt file, defaults will apply */ }
-                    }
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Could not read {profilePath}: {ex.Message}");
+                    hydrate = false;
                 }
-
-                // --- FIX: Universal File Hydration ---
-                // By unconditionally saving after loading the properties into memory, we guarantee:
-                // 1. 0-byte profile files are instantly populated with default JSON.
-                // 2. MasterOptions.json / options.json files from older app versions 
-                //    automatically get newly added settings injected into them.
-                SaveSettings();
             }
-            catch (Exception ex)
+
+            SharedOptionsPath = _usingMasterOptions ? store.MasterFilePath : app.CanWrite ? store.FilePath : null;
+            var effective = profileOptions == null ? new JObject() : (JObject)profileOptions.DeepClone();
+            if (!_usingMasterOptions)
+                foreach (string key in AppOptionsStore.SharedKeys)
+                    effective[key] = app.Application[key]?.DeepClone();
+            ApplyJsonToProperties(effective);
+            DisableSingleInstance = app.AllowsMultipleInstances;
+            _profileBaseline = JObject.FromObject(GetCurrentPropertiesAsObject());
+            _sharedBaseline = _usingMasterOptions ? null : _profileBaseline;
+
+            if (hydrate && app.CanWrite && (profileOptions == null || profileOptions.Count == 0))
             {
-                Console.WriteLine($"Error loading settings: {ex.Message}");
-                if (string.IsNullOrEmpty(_activeOptionsPath)) _activeOptionsPath = localPath;
-                SaveSettings();
+                try { SaveSettingsCore(hydrate: true); }
+                catch (Exception ex) when (AppOptionsStore.IsStorageError(ex))
+                {
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Settings, $"Could not initialize profile options: {ex.Message}");
+                }
             }
         }
 
         public static void SaveSettings()
         {
-            if (string.IsNullOrEmpty(_activeOptionsPath))
-            {
-                _activeOptionsPath = ProfileManager.GetProfileFilePath("options.json");
-            }
-
-            try
-            {
-                // 3. WRITE TO THE ACTIVE SOURCE (Includes AllowAutoReposition now)
-                var optionsData = GetCurrentPropertiesAsObject();
-                string formattedJson = JsonConvert.SerializeObject(optionsData, Formatting.Indented);
-                File.WriteAllText(_activeOptionsPath, formattedJson);
-            }
+            try { SaveSettingsStrict(); }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Failed to save settings to {_activeOptionsPath}: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Failed to save settings: {ex.Message}");
+            }
+        }
+
+        internal static void SaveSettingsStrict() => SaveSettingsCore(hydrate: false);
+
+        private static void SaveSettingsCore(bool hydrate)
+        {
+            if (string.IsNullOrEmpty(_activeOptionsPath))
+                _activeOptionsPath = ProfileManager.GetProfileFilePath("options.json");
+
+            var current = JObject.FromObject(GetCurrentPropertiesAsObject());
+            var sharedChanges = new JObject();
+            var profileChanges = new JObject();
+            foreach (var property in current.Properties())
+            {
+                if (_sharedBaseline != null && AppOptionsStore.SharedKeys.Contains(property.Name))
+                {
+                    if (!JToken.DeepEquals(_sharedBaseline[property.Name], property.Value))
+                        sharedChanges[property.Name] = property.Value.DeepClone();
+                    continue;
+                }
+
+                if (hydrate || _profileBaseline == null || !JToken.DeepEquals(_profileBaseline[property.Name], property.Value))
+                    profileChanges[property.Name] = property.Value.DeepClone();
+            }
+            if (sharedChanges.HasValues)
+            {
+                AppOptionsStore.Current.UpdateApplication(sharedChanges);
+                _sharedBaseline = current;
+                SharedOptionsPath = AppOptionsStore.Current.FilePath;
+            }
+            if (profileChanges.HasValues)
+            {
+                if (_usingMasterOptions)
+                {
+                    AppOptionsStore.Current.UpdateMasterOptions(profileChanges);
+                    _profileBaseline = current;
+                    return;
+                }
+                var profile = AppOptionsStore.ReadOptional(_activeOptionsPath);
+                bool writeProfile = profile == null;
+                profile ??= new JObject();
+                foreach (var property in profileChanges.Properties())
+                {
+                    if ((hydrate && profile.ContainsKey(property.Name)) || JToken.DeepEquals(profile[property.Name], property.Value)) continue;
+                    profile[property.Name] = property.Value.DeepClone();
+                    writeProfile = true;
+                }
+                if (writeProfile) AppOptionsStore.WriteAtomic(_activeOptionsPath, profile);
+                _profileBaseline = current;
             }
         }
 
         // --- Helpers ---
 
-        private static object GetCurrentPropertiesAsObject()
+        internal static string ActiveOptionsPath => _activeOptionsPath;
+        internal static object GetCurrentPropertiesAsObject()
         {
             return new
             {
                 IsSnapEnabled,
+                ScreenEdgeGap,
+                FrameSnapGap,
                 ShowBackgroundImageOnPortalFrames,
                 ShowInTray,
                 EnableSounds,
@@ -216,6 +263,7 @@ namespace Desktop_Frames
                 UseRecycleBin,
                 TintValue,
                 MenuTintValue,
+                IdleFrameHeaders = IdleFrameHeaders.ToString(),
                 MenuIcon,
                 LockIcon,
                 SelectedColor,
@@ -234,7 +282,6 @@ namespace Desktop_Frames
                 EnableBackgroundValidationLogging,
                 DisableSingleInstance,
                 DisableFrameScrollbars,
-                DisableNoteAutoSave,
                 ExportShortcutsOnFrameDeletion,
                 DeleteOriginalShortcutsOnDrop,
                 EnableSpotSearchHotkey,
@@ -295,6 +342,10 @@ namespace Desktop_Frames
             try { EnableAutoBackup = data.EnableAutoBackup ?? false; } catch { EnableAutoBackup = false; }
             try { LastAutoBackupDate = data.LastAutoBackupDate ?? DateTime.MinValue; } catch { LastAutoBackupDate = DateTime.MinValue; }
             try { IsSnapEnabled = data.IsSnapEnabled ?? true; } catch { IsSnapEnabled = true; }
+            try { ScreenEdgeGap = Math.Clamp((int?)data.ScreenEdgeGap ?? 0, 0, MaximumSnapGap); }
+            catch { ScreenEdgeGap = 0; }
+            try { FrameSnapGap = Math.Clamp((int?)data.FrameSnapGap ?? DefaultFrameSnapGap, 0, MaximumSnapGap); }
+            catch { FrameSnapGap = DefaultFrameSnapGap; }
             try { ShowBackgroundImageOnPortalFrames = data.ShowBackgroundImageOnPortalFrames ?? true; } catch { ShowBackgroundImageOnPortalFrames = true; }
             try { ShowInTray = data.ShowInTray ?? true; } catch { ShowInTray = true; }
             try { EnableSounds = data.EnableSounds ?? true; } catch { EnableSounds = true; }
@@ -324,6 +375,16 @@ namespace Desktop_Frames
             try { UseRecycleBin = data.UseRecycleBin ?? true; } catch { UseRecycleBin = true; }
             try { TintValue = data.TintValue ?? 85; } catch { TintValue = 85; }
             try { MenuTintValue = data.MenuTintValue ?? 30; } catch { MenuTintValue = 30; }
+            try
+            {
+                IdleFrameHeaders = data.IdleFrameHeaders?.ToString() switch
+                {
+                    nameof(IdleFrameHeaderMode.DimTitles) => IdleFrameHeaderMode.DimTitles,
+                    nameof(IdleFrameHeaderMode.HideTitles) => IdleFrameHeaderMode.HideTitles,
+                    _ => IdleFrameHeaderMode.AlwaysVisible
+                };
+            }
+            catch { IdleFrameHeaders = IdleFrameHeaderMode.AlwaysVisible; }
             try { MenuIcon = data.MenuIcon ?? 0; } catch { MenuIcon = 0; }
             try { LockIcon = data.LockIcon ?? 0; } catch { LockIcon = 0; }
             try { SelectedColor = data.SelectedColor ?? "Gray"; } catch { SelectedColor = "Gray"; }
@@ -333,7 +394,6 @@ namespace Desktop_Frames
             try { PortalBackgroundOpacity = data.PortalBackgroundOpacity ?? 30; } catch { PortalBackgroundOpacity = 30; }
             try { EnableIconGlowEffect = data.EnableIconGlowEffect ?? true; } catch { EnableIconGlowEffect = true; }
             try { DisableFrameScrollbars = data.DisableFrameScrollbars ?? false; } catch { DisableFrameScrollbars = false; }
-            try { DisableNoteAutoSave = data.DisableNoteAutoSave ?? false; } catch { DisableNoteAutoSave = false; }
             try { ExportShortcutsOnFrameDeletion = data.ExportShortcutsOnFrameDeletion ?? false; } catch { ExportShortcutsOnFrameDeletion = false; }
             try { DeleteOriginalShortcutsOnDrop = data.DeleteOriginalShortcutsOnDrop ?? false; } catch { DeleteOriginalShortcutsOnDrop = false; }
             try { EnableSpotSearchHotkey = data.EnableSpotSearchHotkey ?? true; } catch { EnableSpotSearchHotkey = true; }
@@ -466,7 +526,7 @@ namespace Desktop_Frames
         public static void SetEnabledLogCategories(List<LogManager.LogCategory> categories)
         {
             EnabledLogCategories = categories;
-            SaveSettings();
+            SaveSettingsStrict();
         }
 
         #region Global Hotkey Configurations
@@ -503,64 +563,6 @@ namespace Desktop_Frames
             if (FocusFrameKey <= 0 || FocusFrameKey > 254) FocusFrameKey = 0x5A;
         }
 
-        /// <summary>
-        /// Injects the current hotkey settings into every available profile's options.json.
-        /// This ensures uniform hotkey behavior regardless of the active profile, while respecting MasterOptions override.
-        /// </summary>
-        public static void BroadcastHotkeysToAllProfiles()
-        {
-            try
-            {
-                string appRoot = AppDomain.CurrentDomain.BaseDirectory;
-                string profilesDir = Path.Combine(appRoot, "Profiles");
-
-                if (!Directory.Exists(profilesDir)) return;
-
-                foreach (string dir in Directory.GetDirectories(profilesDir))
-                {
-                    string optionsFile = Path.Combine(dir, "options.json");
-                    if (File.Exists(optionsFile))
-                    {
-                        try
-                        {
-                            string jsonContent = File.ReadAllText(optionsFile);
-                            JObject data = JsonConvert.DeserializeObject<JObject>(jsonContent);
-                            if (data == null) continue;
-
-                            // Overwrite strictly the hotkey values
-                            data["ProfileSwitchModifier"] = ProfileSwitchModifier;
-                            data["ProfileSwitchKeys"] = JArray.FromObject(ProfileSwitchKeys ?? new int[] { 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39 });
-                            data["ProfilePrevModifier"] = ProfilePrevModifier;
-                            data["ProfilePrevKey"] = ProfilePrevKey;
-                            data["ProfileNextModifier"] = ProfileNextModifier;
-                            data["ProfileNextKey"] = ProfileNextKey;
-                            data["FocusFrameModifier"] = FocusFrameModifier;
-                            data["FocusFrameKey"] = FocusFrameKey;
-                            data["SpotSearchModifier"] = SpotSearchModifier;
-                            data["SpotSearchKey"] = SpotSearchKey;
-                            data["EnableProfileHotkeys"] = EnableProfileHotkeys;
-                            data["AltGrWarningShown"] = AltGrWarningShown; // --- NEW ---
-                            data["EnableFocusFrameHotkey"] = EnableFocusFrameHotkey;
-                            data["EnableSpotSearchHotkey"] = EnableSpotSearchHotkey;
-                            data["FramesFadeOutFx"] = FramesFadeOutFx;
-                            data["FadeOutFxTargetAlpha"] = FadeOutFxTargetAlpha;
-                            data["FadeOutTime"] = FadeOutTime;
-
-                            File.WriteAllText(optionsFile, JsonConvert.SerializeObject(data, Formatting.Indented));
-                        }
-                        catch (Exception ex)
-                        {
-                            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Failed to broadcast hotkeys to {optionsFile}: {ex.Message}");
-                        }
-                    }
-                }
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Settings, "Global hotkeys successfully broadcasted to all individual profiles.");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Critical failure broadcasting hotkeys: {ex.Message}");
-            }
-        }
         #endregion
 
     }

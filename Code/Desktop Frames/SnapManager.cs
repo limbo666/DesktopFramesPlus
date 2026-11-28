@@ -1,226 +1,99 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms; // For Screen.AllScreens
-using System.Windows.Media; // For VisualTreeHelper
+using System.Windows.Interop;
+using System.Windows.Media;
+using Desktop_Frames.Layouts;
+using PixelRect = System.Drawing.Rectangle;
 
 namespace Desktop_Frames
 {
     public static class SnapManager
     {
-        private const double SnapThreshold = 20; // Reduced slightly for tighter feel
-        private const double MinGap = 10;        // Gap between snapped frames
+        internal const double SnapThreshold = 20;
 
-        // Recursion guard to prevent the "fighting" loop
-        private static bool _isSnapping = false;
-
-
-
-
-        public static NonActivatingWindow ActiveDragWindow = null;
-
-        public static void StartDrag(NonActivatingWindow win)
+        internal static (PixelRect Bounds, List<string> Parents) ResolveMove(
+            NonActivatingWindow window, PixelRect proposed, bool lockX, bool lockY, DpiScale dpi)
         {
-            ActiveDragWindow = win;
-        }
-
-        public static void EndDrag(NonActivatingWindow win)
-        {
-            try
+            double thresholdX = SnapThreshold * dpi.DpiScaleX;
+            double thresholdY = SnapThreshold * dpi.DpiScaleY;
+            int gapX = (int)Math.Round(SettingsManager.FrameSnapGap * dpi.DpiScaleX);
+            int gapY = (int)Math.Round(SettingsManager.FrameSnapGap * dpi.DpiScaleY);
+            int rawTop = proposed.Top;
+            int? deltaX = null, deltaY = null;
+            var otherFrames = new List<(string Id, PixelRect Bounds)>();
+            foreach (var frame in Application.Current.Windows.OfType<NonActivatingWindow>())
             {
-                if (ActiveDragWindow != win) return;
+                if (frame == window || !frame.IsVisible) continue;
+                string id = GetFrameIdFromWindow(frame);
+                var handle = new WindowInteropHelper(frame).Handle;
+                if (string.IsNullOrEmpty(id) || !LayoutDisplays.GetWindowRect(handle, out var native)) continue;
+                var target = PixelRect.FromLTRB(native.Left, native.Top, native.Right, native.Bottom);
+                otherFrames.Add((id, target));
 
-                string myId = GetFrameIdFromWindow(win);
-                if (myId != null && FrameDataManager.DockingMap.TryGetValue(myId, out List<string> parentIds))
+                if (!lockX)
                 {
-                    AnimateSnapConfirmation(win);
-                    FrameDataManager.UpdateDockedRelationships(myId, parentIds);
+                    CheckSnap(target.Left - gapX - proposed.Right, thresholdX, ref deltaX);
+                    CheckSnap(target.Right + gapX - proposed.Left, thresholdX, ref deltaX);
+                    CheckSnap(target.Left - proposed.Left, thresholdX, ref deltaX);
+                    CheckSnap(target.Right - proposed.Right, thresholdX, ref deltaX);
                 }
-                else if (myId != null)
+                if (!lockY)
                 {
-                    ShowSnapPreview(win, false);
-                    FrameDataManager.UpdateDockedRelationships(myId, null);
+                    CheckSnap(target.Top - gapY - proposed.Bottom, thresholdY, ref deltaY);
+                    CheckSnap(target.Bottom + gapY - proposed.Top, thresholdY, ref deltaY);
+                    CheckSnap(target.Top - proposed.Top, thresholdY, ref deltaY);
+                    CheckSnap(target.Bottom - proposed.Bottom, thresholdY, ref deltaY);
                 }
             }
-            finally
+
+            proposed.Offset(deltaX ?? 0, deltaY ?? 0);
+            var parents = new List<string>();
+            if (!lockY)
             {
-                ActiveDragWindow = null;
-            }
-        }
-
-        public static void AddSnapping(NonActivatingWindow win, IDictionary<string, object> FrameData)
-        {
-            string myId = FrameData.ContainsKey("Id") ? FrameData["Id"].ToString() : null;
-
-            win.PreviewMouseLeftButtonUp += (sender, e) =>
-            {
-                if (myId != null && FrameDataManager.DockingMap.TryGetValue(myId, out List<string> parentIds))
+                string childId = GetFrameIdFromWindow(window);
+                int dockTop = int.MinValue;
+                foreach (var (parentId, target) in otherFrames)
                 {
-                    AnimateSnapConfirmation(win);
-                    FrameDataManager.UpdateDockedRelationships(myId, parentIds);
-                }
-                else if (myId != null)
-                {
-                    ShowSnapPreview(win, false);
-                    FrameDataManager.UpdateDockedRelationships(myId, null);
-                }
-            };
-
-            win.LocationChanged += (sender, e) =>
-            {
-                if (_isSnapping) return;
-                if (ActiveDragWindow != win || !Layouts.LayoutManager.IsEditing(win)) return;
-
-                _isSnapping = true;
-                try
-                {
-                    var allFrames = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
-                    var (newLeft, newTop) = CalculateSnapPosition(win, allFrames);
-
-                    if (Math.Abs(win.Left - newLeft) > 0.1 || Math.Abs(win.Top - newTop) > 0.1)
+                    double overlap = Math.Min(target.Right, proposed.Right) - Math.Max(target.Left, proposed.Left);
+                    int parentDockTop = target.Bottom + gapY;
+                    if (Math.Abs(parentDockTop - proposed.Top) < thresholdY &&
+                        Math.Abs(parentDockTop - rawTop) <= thresholdY &&
+                        overlap > Math.Min(target.Width, proposed.Width) * 0.2 &&
+                        !IsAncestor(childId, parentId))
                     {
-                        win.Left = newLeft;
-                        win.Top = newTop;
-                        FrameData["X"] = newLeft;
-                        FrameData["Y"] = newTop;
-                        FrameDataManager.SaveFrameData();
-
-                        if (myId != null)
-                        {
-                            // Find ALL co-parents sitting above this window that overlap horizontally by at least 20%
-                            var parents = allFrames.Where(f =>
-                            {
-                                if (f == win) return false;
-                                bool verticalMatch = Math.Abs(f.Top + f.Height + MinGap - newTop) < SnapThreshold;
-                                double overlapWidth = Math.Min(f.Left + f.Width, newLeft + win.Width) - Math.Max(f.Left, newLeft);
-                                return verticalMatch && overlapWidth > (Math.Min(f.Width, win.Width) * 0.2);
-                            }).ToList();
-
-                            var parentIds = parents.Select(p => GetFrameIdFromWindow(p)).Where(id => id != null).ToList();
-
-                            if (parentIds.Count > 0)
-                            {
-                                FrameDataManager.DockingMap[myId] = parentIds;
-                                ShowSnapPreview(win, true);
-                            }
-                            else
-                            {
-                                FrameDataManager.DockingMap.Remove(myId);
-                                ShowSnapPreview(win, false);
-                            }
-                        }
+                        parents.Add(parentId);
+                        dockTop = Math.Max(dockTop, parentDockTop);
                     }
                 }
-                finally
-                {
-                    _isSnapping = false;
-                }
-            };
+                if (parents.Count > 0) proposed.Y = dockTop;
+            }
+            return (proposed, parents);
         }
 
-
-
-        private static (double, double) CalculateSnapPosition(NonActivatingWindow current, List<NonActivatingWindow> allFrames)
+        private static void CheckSnap(int delta, double threshold, ref int? best)
         {
-            if (!SettingsManager.IsSnapEnabled) return (current.Left, current.Top);
-
-            double currentLeft = current.Left;
-            double currentTop = current.Top;
-            double currentRight = currentLeft + current.Width;
-            double currentBottom = currentTop + current.Height;
-
-            // We look for the SMALLEST adjustment needed to snap
-            double minDeltaX = double.MaxValue;
-            double minDeltaY = double.MaxValue;
-
-            // 1. Snap to Other Frames
-            foreach (var other in allFrames)
-            {
-                if (other == current) continue;
-
-                double otherLeft = other.Left;
-                double otherTop = other.Top;
-                double otherRight = otherLeft + other.Width;
-                double otherBottom = otherTop + other.Height;
-
-                // Horizontal Checks
-                // Snap Right Side to Other's Left
-                CheckSnap(currentRight, otherLeft - MinGap, ref minDeltaX);
-                // Snap Left Side to Other's Right
-                CheckSnap(currentLeft, otherRight + MinGap, ref minDeltaX);
-                // Align Lefts
-                CheckSnap(currentLeft, otherLeft, ref minDeltaX);
-                // Align Rights
-                CheckSnap(currentRight, otherRight, ref minDeltaX);
-
-                // Vertical Checks
-                // Snap Bottom to Other's Top
-                CheckSnap(currentBottom, otherTop - MinGap, ref minDeltaY);
-                // Snap Top to Other's Bottom
-                CheckSnap(currentTop, otherBottom + MinGap, ref minDeltaY);
-                // Align Tops
-                CheckSnap(currentTop, otherTop, ref minDeltaY);
-                // Align Bottoms
-                CheckSnap(currentBottom, otherBottom, ref minDeltaY);
-            }
-
-            // 2. Snap to Screen Edges (DPI Aware)
-            // We need to get the DPI scale factor. Assuming uniform scaling for simplicity, 
-            // but ideally should be per-monitor.
-            double dpiScale = GetDpiScale(current);
-
-            foreach (var screen in Screen.AllScreens)
-            {
-                // Convert Pixel bounds to WPF Coordinates
-                double sLeft = screen.Bounds.Left / dpiScale;
-                double sTop = screen.Bounds.Top / dpiScale;
-                double sRight = screen.Bounds.Right / dpiScale;
-                double sBottom = screen.Bounds.Bottom / dpiScale;
-
-                // Horizontal Screen Snaps
-                CheckSnap(currentLeft, sLeft, ref minDeltaX);
-                CheckSnap(currentRight, sRight, ref minDeltaX);
-
-                // Vertical Screen Snaps
-                CheckSnap(currentTop, sTop, ref minDeltaY);
-                CheckSnap(currentBottom, sBottom, ref minDeltaY);
-            }
-
-            // 3. Apply the smallest valid delta found
-            double finalX = (Math.Abs(minDeltaX) < double.MaxValue) ? currentLeft + minDeltaX : currentLeft;
-            double finalY = (Math.Abs(minDeltaY) < double.MaxValue) ? currentTop + minDeltaY : currentTop;
-
-            return (finalX, finalY);
+            if (Math.Abs(delta) <= threshold && (!best.HasValue || Math.Abs(delta) < Math.Abs(best.Value)))
+                best = delta;
         }
 
-        // Helper to check if a snap point is closer than the current best
-        private static void CheckSnap(double currentPos, double targetPos, ref double minDelta)
+        private static bool IsAncestor(string ancestor, string id)
         {
-            double delta = targetPos - currentPos;
-
-            // Check if within threshold AND closer than any previous match
-            if (Math.Abs(delta) <= SnapThreshold && Math.Abs(delta) < Math.Abs(minDelta))
+            var pending = new Stack<string>();
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            pending.Push(id);
+            while (pending.TryPop(out var next))
             {
-                minDelta = delta;
+                if (next == ancestor) return true;
+                if (visited.Add(next) && FrameDataManager.DockingMap.TryGetValue(next, out var parents) && parents != null)
+                    foreach (string parent in parents)
+                        pending.Push(parent);
             }
+            return false;
         }
 
-        // Helper to get DPI scaling
-        private static double GetDpiScale(Visual visual)
-        {
-            try
-            {
-                var source = PresentationSource.FromVisual(visual);
-                if (source != null && source.CompositionTarget != null)
-                {
-                    return source.CompositionTarget.TransformToDevice.M11;
-                }
-            }
-            catch { }
-            return 1.0; // Default if fails
-        }
         // --- CONSTRAINT-BASED MULTI-PARENT STACK RESOLVER ---
         public static void CascadeStack(string parentId, double deltaY)
         {
@@ -246,7 +119,7 @@ namespace Desktop_Frames
                     {
                         // The golden geometric rule: Anchor below the lowest unrolled bottom edge among all co-parents
                         double maxParentBottom = activeParents.Max(p => p.Top + p.Height);
-                        double targetTop = maxParentBottom + 10.0; // Standard 10px snap gap
+                        double targetTop = maxParentBottom + SettingsManager.FrameSnapGap;
 
                         if (Math.Abs(win.Top - targetTop) > 0.5)
                         {
@@ -286,15 +159,16 @@ namespace Desktop_Frames
 
                         border.BeginAnimation(Border.BorderBrushProperty, null);
                         border.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 210, 255));
-                        border.BorderThickness = new Thickness(Math.Max(3, _snapOrigThicknesses[win].Top + 2));
+                        if (win.HeaderAppearance?.IsRolled != true)
+                            border.BorderThickness = new Thickness(Math.Max(3, _snapOrigThicknesses[win].Top + 2));
                     }
                 }
                 else if (_inSnapPreview.Contains(win))
                 {
                     _inSnapPreview.Remove(win);
                     border.BeginAnimation(Border.BorderBrushProperty, null);
-                    if (_snapOrigBrushes.TryGetValue(win, out System.Windows.Media.Brush origB)) border.BorderBrush = origB;
-                    if (_snapOrigThicknesses.TryGetValue(win, out Thickness origT)) border.BorderThickness = origT;
+                    if (_snapOrigBrushes.Remove(win, out System.Windows.Media.Brush origB)) border.BorderBrush = origB;
+                    if (_snapOrigThicknesses.Remove(win, out Thickness origT)) border.BorderThickness = origT;
                 }
             }
             catch { }
@@ -306,8 +180,8 @@ namespace Desktop_Frames
                 if (win?.Content is not Border border || !_inSnapPreview.Contains(win)) return;
                 _inSnapPreview.Remove(win);
 
-                System.Windows.Media.Brush origBrush = _snapOrigBrushes.ContainsKey(win) ? _snapOrigBrushes[win] : border.BorderBrush;
-                Thickness origThick = _snapOrigThicknesses.ContainsKey(win) ? _snapOrigThicknesses[win] : border.BorderThickness;
+                System.Windows.Media.Brush origBrush = _snapOrigBrushes.Remove(win, out var previousBrush) ? previousBrush : border.BorderBrush;
+                Thickness origThick = _snapOrigThicknesses.Remove(win, out var previousThickness) ? previousThickness : border.BorderThickness;
 
                 var pulseBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 210, 255));
                 border.BorderBrush = pulseBrush;
@@ -324,7 +198,8 @@ namespace Desktop_Frames
                 fadePulse.Completed += (s, e) =>
                 {
                     pulseBrush.BeginAnimation(System.Windows.Media.Brush.OpacityProperty, null);
-                    border.BorderBrush = origBrush;
+                    if (ReferenceEquals(border.BorderBrush, pulseBrush))
+                        border.BorderBrush = origBrush;
                 };
 
                 pulseBrush.BeginAnimation(System.Windows.Media.Brush.OpacityProperty, fadePulse);

@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +29,8 @@ namespace Desktop_Frames
         private ComboBox _cmbFontSize;
         private ComboBox _cmbFontFamily;
         private ComboBox _cmbTextColor;
+        private Border _idlePreviewSurface;
+        private TextBox _idlePreview;
         private CheckBox _chkWordWrap;
         private CheckBox _chkSpellCheck;
 
@@ -39,12 +41,6 @@ namespace Desktop_Frames
 
         private Color _userAccentColor;
 
-        // Store original values for cancel functionality
-        private string _originalFontSize;
-        private string _originalFontFamily;
-        private string _originalTextColor;
-        private bool _originalWordWrap;
-        private bool _originalSpellCheck;
         #endregion
 
         #region Constructor
@@ -61,11 +57,10 @@ namespace Desktop_Frames
                 _frame = GetCurrentFrameData(frame);
                 _noteTextBox = noteTextBox;
 
-                // Store original values for cancel functionality
-                StoreOriginalValues();
-
                 InitializeComponent();
                 LoadCurrentValues();
+                _cmbTextColor.SelectionChanged += (_, _) => UpdateIdleColorPreview();
+                UpdateIdleColorPreview();
 
                 LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
                     $"Text Format form initialized for frame '{_frame.Title}'");
@@ -98,7 +93,7 @@ namespace Desktop_Frames
                 // Modern WPF window setup with DPI awareness (same as customize form)
                 this.Title = Strings.TextFormatTitle;
                 this.Width = 400;
-                this.Height = 400;
+                this.Height = 440;
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
                 this.WindowStyle = WindowStyle.None;
                 this.AllowsTransparency = true;
@@ -356,9 +351,30 @@ namespace Desktop_Frames
 
             StackPanel textAppearanceStack = new StackPanel { Orientation = Orientation.Vertical };
 
-            CreateDropdownField(textAppearanceStack, Strings.LblFontSize, _validFontSizes, out _cmbFontSize);
+            CreateDropdownField(textAppearanceStack, Strings.LblFontSize, _validFontSizes, out _cmbFontSize,
+                size => Strings.Get("Item" + size.Replace(" ", "")));
             CreateDropdownField(textAppearanceStack, Strings.LblFontFamily, _validFontFamilies, out _cmbFontFamily);
-            CreateDropdownField(textAppearanceStack, Strings.LblTextColor, _validTextColors, out _cmbTextColor);
+            CreateDropdownField(textAppearanceStack, Strings.Get("LblNoteIdleTextColor"), _validTextColors, out _cmbTextColor,
+                color => Strings.Get(color == "Teal" ? "ItemTeal" : "Color" + color));
+
+            _idlePreview = new TextBox
+            {
+                IsReadOnly = true,
+                IsHitTestVisible = false,
+                Focusable = false,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(8, 5, 8, 5),
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 12,
+                FontFamily = new FontFamily("Segoe UI"),
+                FontWeight = FontWeights.Normal
+            };
+            _idlePreviewSurface = new Border
+            {
+                Child = _idlePreview,
+                Margin = new Thickness(16, 2, 4, 8)
+            };
+            textAppearanceStack.Children.Add(_idlePreviewSurface);
 
             textAppearanceGroupBox.Content = textAppearanceStack;
             parent.Children.Add(textAppearanceGroupBox);
@@ -388,13 +404,14 @@ namespace Desktop_Frames
         }
 
         #region Helper Methods for Control Creation (copied exactly from CustomizeFrameFormManager)
-        private void CreateDropdownField(StackPanel parent, string labelText, string[] items, out ComboBox comboBox)
+        private void CreateDropdownField(StackPanel parent, string labelText, string[] items, out ComboBox comboBox,
+            Func<string, string>? display = null)
         {
             Grid fieldGrid = new Grid
             {
                 Margin = new Thickness(0, 5, 0, 5)
             };
-            fieldGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+            fieldGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(164) });
             fieldGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             TextBlock label = new TextBlock
@@ -405,6 +422,7 @@ namespace Desktop_Frames
                 FontWeight = FontWeights.Normal,
                 Foreground = new SolidColorBrush(Color.FromRgb(95, 99, 104)),
                 VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(16, 0, 0, 0)
             };
             Grid.SetColumn(label, 0);
@@ -414,15 +432,15 @@ namespace Desktop_Frames
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,
                 FontWeight = FontWeights.Normal,
-                Width = 180,
-                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 0, 4, 0),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            comboBox.Items.Add("Default");
+            comboBox.Items.Add(new ComboBoxItem { Content = Strings.Get("ItemDefault") });
             foreach (var item in items)
             {
-                comboBox.Items.Add(item);
+                comboBox.Items.Add(new ComboBoxItem { Content = display?.Invoke(item) ?? item, Tag = item });
             }
             comboBox.SelectedIndex = 0;
 
@@ -516,26 +534,6 @@ namespace Desktop_Frames
         #endregion
 
         #region Data Loading and Storage
-        private void StoreOriginalValues()
-        {
-            try
-            {
-                _originalFontSize = GetSafeNoteProperty(_frame, "NoteFontSize", "Medium");
-                _originalFontFamily = GetSafeNoteProperty(_frame, "NoteFontFamily", "Segoe UI");
-                _originalTextColor = GetSafeNoteProperty(_frame, "TextColor", "Default");
-                _originalWordWrap = GetSafeNoteProperty(_frame, "WordWrap", "true").ToLower() == "true";
-                _originalSpellCheck = GetSafeNoteProperty(_frame, "SpellCheck", "true").ToLower() == "true";
-
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                    $"Stored original values for frame '{_frame.Title}'");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
-                    $"Error storing original values: {ex.Message}");
-            }
-        }
-
         private void LoadCurrentValues()
         {
             try
@@ -572,7 +570,7 @@ namespace Desktop_Frames
         {
             try
             {
-                if (string.IsNullOrEmpty(currentValue))
+                if (string.IsNullOrEmpty(currentValue) || currentValue.Equals("Default", StringComparison.OrdinalIgnoreCase))
                 {
                     comboBox.SelectedIndex = 0; // Default
                     LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to Default (null/empty value)");
@@ -582,7 +580,8 @@ namespace Desktop_Frames
                     // Find matching item in ComboBox
                     for (int i = 0; i < comboBox.Items.Count; i++)
                     {
-                        if (comboBox.Items[i].ToString().Equals(currentValue, StringComparison.OrdinalIgnoreCase))
+                        if (comboBox.Items[i] is ComboBoxItem item &&
+                            string.Equals(item.Tag as string, currentValue, StringComparison.OrdinalIgnoreCase))
                         {
                             comboBox.SelectedIndex = i;
                             LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to '{currentValue}' (index {i})");
@@ -626,55 +625,22 @@ namespace Desktop_Frames
 
         private string GetDropdownValue(ComboBox comboBox)
         {
-            string selectedValue = comboBox.SelectedItem?.ToString() ?? "Default";
-            return selectedValue == "Default" ? null : selectedValue;
+            return (comboBox.SelectedItem as ComboBoxItem)?.Tag as string;
         }
 
-        // Safe property getter (local implementation)
-        private string GetSafeNoteProperty(dynamic frame, string propertyName, string fallbackValue)
+        private void UpdateIdleColorPreview()
         {
-            try
+            string selected = GetDropdownValue(_cmbTextColor);
+            string customColor = NoteFramemanager.GetSafeNoteProperty((object)_frame, "CustomColor", null);
+            Color theme = Utility.GetFrameThemeColor(customColor);
+            _idlePreviewSurface.Background = new SolidColorBrush(theme)
             {
-                // Method 1: Dictionary access  
-                try
-                {
-                    var frameDict = frame as IDictionary<string, object>;
-                    if (frameDict != null && frameDict.ContainsKey(propertyName))
-                    {
-                        return frameDict[propertyName]?.ToString() ?? fallbackValue;
-                    }
-                }
-                catch { }
-
-                // Method 2: JObject access (for JSON loaded frames)
-                try
-                {
-                    var jObject = frame as Newtonsoft.Json.Linq.JObject;
-                    if (jObject != null && jObject.ContainsKey(propertyName))
-                    {
-                        return jObject[propertyName]?.ToString() ?? fallbackValue;
-                    }
-                }
-                catch { }
-
-                return fallbackValue;
-            }
-            catch
-            {
-                return fallbackValue;
-            }
-        }
-
-        // Font size conversion (local implementation)
-        private double GetNoteFontSizeValue(string size)
-        {
-            switch (size?.ToLower())
-            {
-                case "small": return 11;
-                case "large": return 16;
-                case "extra large": return 20;
-                default: return 14; // Medium
-            }
+                Opacity = Math.Clamp(SettingsManager.TintValue / 100.0, 0, 1)
+            };
+            NoteFramemanager.RefreshNoteVisuals((object)_frame, _idlePreview, selected);
+            bool adjusted = selected != null && _idlePreview.Foreground is SolidColorBrush foreground &&
+                foreground.Color != Utility.GetColorFromName(selected);
+            _idlePreview.Text = Strings.Get(adjusted ? "NoteIdlePreviewAdjusted" : "NoteIdlePreview");
         }
         #endregion
 
@@ -689,8 +655,7 @@ namespace Desktop_Frames
         {
             try
             {
-                ApplyChanges();
-                SaveChangesToJson();
+                CommitChanges();
 
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
                     $"Applied text format changes for frame '{_frame.Title}' (form remains open)");
@@ -707,8 +672,7 @@ namespace Desktop_Frames
         {
             try
             {
-                ApplyChanges();
-                SaveChangesToJson();
+                CommitChanges();
                 _result = true;
                 Close();
 
@@ -727,7 +691,6 @@ namespace Desktop_Frames
         {
             try
             {
-               // RestoreOriginalValues();
                 _result = false;
                 Close();
 
@@ -744,141 +707,49 @@ namespace Desktop_Frames
         #endregion
 
         #region Apply and Save Logic
-        private void ApplyChanges()
+        private void CommitChanges()
         {
+            string frameId = _frame.Id?.ToString();
+            dynamic current = FrameDataManager.FindFrameById(frameId);
+            if (current == null || current.ItemsType?.ToString() != "Note")
+                throw new InvalidOperationException(Strings.DlgLoadError);
+
+            var json = current as JObject;
+            var fields = current as IDictionary<string, object>;
+            if (json == null && fields == null)
+                throw new InvalidOperationException(Strings.DlgLoadError);
+
+            string fontSize = GetDropdownValue(_cmbFontSize) ?? "Medium";
+            string fontName = GetDropdownValue(_cmbFontFamily) ?? "Segoe UI";
+            string textColor = GetDropdownValue(_cmbTextColor);
+            bool wordWrap = _chkWordWrap.IsChecked ?? true;
+            bool spellCheck = _chkSpellCheck.IsChecked ?? true;
+            var fontFamily = new FontFamily(fontName);
+            var rollback = new Stack<Action>();
+
             try
             {
-                //// Apply Font Size
-                string selectedFontSize = _cmbFontSize.SelectedItem?.ToString() ?? "Medium";
-                //if (selectedFontSize != "Default")
-                //{
-                //    double fontSize = GetNoteFontSizeValue(selectedFontSize);
-                //    _noteTextBox.FontSize = fontSize;
-                //}
-
-                //// Apply Font Family
-                string selectedFontFamily = _cmbFontFamily.SelectedItem?.ToString() ?? "Segoe UI";
-                //if (selectedFontFamily != "Default")
-                //{
-                //    _noteTextBox.FontFamily = new FontFamily(selectedFontFamily);
-                //}
-
-                // Apply Font Size - ALWAYS apply something
-                string fontSizeToApply = selectedFontSize == "Default" ? "Medium" : selectedFontSize;
-                double fontSize = GetNoteFontSizeValue(fontSizeToApply);
-                _noteTextBox.FontSize = fontSize;
-
-                // Apply Font Family - ALWAYS apply something  
-                string fontFamilyToApply = selectedFontFamily == "Default" ? "Segoe UI" : selectedFontFamily;
-                _noteTextBox.FontFamily = new FontFamily(fontFamilyToApply);
-
-
-
-                // Apply Text Color
-                string selectedTextColor = GetDropdownValue(_cmbTextColor);
-                if (!string.IsNullOrEmpty(selectedTextColor))
-                {
-                    var textColor = Utility.GetColorFromName(selectedTextColor);
-                    _noteTextBox.Foreground = new SolidColorBrush(textColor);
-                }
-                else
-                {
-                    // Use default white color
-                    _noteTextBox.Foreground = Brushes.White;
-                }
-
-                // Apply Word Wrap
-                bool wordWrapEnabled = _chkWordWrap.IsChecked ?? true;
-                _noteTextBox.TextWrapping = wordWrapEnabled ? TextWrapping.Wrap : TextWrapping.NoWrap;
-
-                // Apply Spell Check
-                bool spellCheckEnabled = _chkSpellCheck.IsChecked ?? true;
-                _noteTextBox.SpellCheck.IsEnabled = spellCheckEnabled;
-
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                    $"Applied all text format changes to TextBox for frame '{_frame.Title}'");
+                FrameDataManager.SetFrameValue(json, fields, "NoteFontSize", fontSize, rollback);
+                FrameDataManager.SetFrameValue(json, fields, "NoteFontFamily", fontName, rollback);
+                FrameDataManager.SetFrameValue(json, fields, "TextColor", textColor, rollback);
+                FrameDataManager.SetFrameValue(json, fields, "WordWrap", wordWrap ? "true" : "false", rollback);
+                FrameDataManager.SetFrameValue(json, fields, "SpellCheck", spellCheck ? "true" : "false", rollback);
+                if (rollback.Count > 0)
+                    FrameDataManager.SaveFrameData();
             }
-            catch (Exception ex)
+            catch
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
-                    $"Error applying changes to TextBox: {ex.Message}");
+                while (rollback.TryPop(out var restore)) restore();
                 throw;
             }
-        }
 
-        private void SaveChangesToJson()
-        {
-            try
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Saving text format properties to JSON for frame '{_frame.Title}'");
-
-                // Get values from all controls (same pattern as customize form)
-                string fontSizeValue = GetDropdownValue(_cmbFontSize);
-                string fontFamilyValue = GetDropdownValue(_cmbFontFamily);
-                string textColorValue = GetDropdownValue(_cmbTextColor);
-                string wordWrapValue = (_chkWordWrap.IsChecked ?? true).ToString().ToLower();
-                string spellCheckValue = (_chkSpellCheck.IsChecked ?? true).ToString().ToLower();
-
-                // Save all properties using existing UpdateFrameProperty method (same as customize form)
-                Framemanager.UpdateFrameProperty(_frame, "NoteFontSize", fontSizeValue ?? "Medium", $"NoteFontSize updated to '{fontSizeValue ?? "Medium"}'");
-                Framemanager.UpdateFrameProperty(_frame, "NoteFontFamily", fontFamilyValue ?? "Segoe UI", $"NoteFontFamily updated to '{fontFamilyValue ?? "Segoe UI"}'");
-                Framemanager.UpdateFrameProperty(_frame, "TextColor", textColorValue, $"TextColor updated to '{textColorValue}'");
-                Framemanager.UpdateFrameProperty(_frame, "WordWrap", wordWrapValue, $"WordWrap updated to '{wordWrapValue}'");
-                Framemanager.UpdateFrameProperty(_frame, "SpellCheck", spellCheckValue, $"SpellCheck updated to '{spellCheckValue}'");
-
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
-                    $"Saved all text format settings for frame '{_frame.Title}'");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
-                    $"Error saving changes to frame data: {ex.Message}");
-                throw;
-            }
-        }
-
-        private void RestoreOriginalValues()
-        {
-            try
-            {
-                // Restore Font Size
-                if (_originalFontSize != "Default")
-                {
-                    double fontSize = GetNoteFontSizeValue(_originalFontSize);
-                    _noteTextBox.FontSize = fontSize;
-                }
-
-                // Restore Font Family
-                if (_originalFontFamily != "Default")
-                {
-                    _noteTextBox.FontFamily = new FontFamily(_originalFontFamily);
-                }
-
-                // Restore Text Color
-                if (!string.IsNullOrEmpty(_originalTextColor) && _originalTextColor != "Default")
-                {
-                    var textColor = Utility.GetColorFromName(_originalTextColor);
-                    _noteTextBox.Foreground = new SolidColorBrush(textColor);
-                }
-                else
-                {
-                    _noteTextBox.Foreground = Brushes.White;
-                }
-
-                // Restore Word Wrap
-                _noteTextBox.TextWrapping = _originalWordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
-
-                // Restore Spell Check
-                _noteTextBox.SpellCheck.IsEnabled = _originalSpellCheck;
-
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                    $"Restored original values for frame '{_frame.Title}'");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
-                    $"Error restoring original values: {ex.Message}");
-            }
+            _frame = current;
+            _noteTextBox.FontSize = NoteFramemanager.GetNoteFontSizeValue(fontSize);
+            _noteTextBox.FontFamily = fontFamily;
+            _noteTextBox.TextWrapping = wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            _noteTextBox.SpellCheck.IsEnabled = spellCheck;
+            NoteFramemanager.RefreshNoteVisuals((object)_frame, _noteTextBox, textColor);
+            UpdateIdleColorPreview();
         }
         #endregion
 

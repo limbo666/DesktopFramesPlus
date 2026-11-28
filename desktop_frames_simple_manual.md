@@ -18,15 +18,15 @@ Desktop Frames + is a powerful desktop organization tool that creates virtual "F
 ### System Requirements
 
 - Windows 10 or Windows 11 operating system
-- .NET Framework support
+- Microsoft .NET 8 Desktop Runtime
 
 
 ### First Launch
 
 When you first start Desktop Frames +, the application will:
 
-1. Create necessary basic configuration files
-2. Add itself to the system tray
+1. Create its shared settings and the Default profile.
+2. Add a tray icon and create the starter frames on a fresh installation.
 
 ---
 
@@ -37,49 +37,28 @@ When you first start Desktop Frames +, the application will:
 **What are Frames?**
 Frames are containers on your desktop that group related shortcuts and files together. You can think of them as boxes that keep your desktop organized.
 
-**frame Types:**
+**Frame types**
 
-- **Frames (Data Frames)**: Regular containers for shortcuts targeting files or folders and web links
-- **Portal Frames**: Special Frames mirroring the contents of folders
-- **Note Frames**: Frames that display text.
+- **Data Frames** group shortcuts to apps, files, folders, and websites. Use tabs to keep multiple groups in one frame.
+- **Portal Frames** mirror a folder and offer navigation and filters.
+- **Note Frames** display and autosave text.
+- **Plugin Frames** display widgets available in the New Frame menu.
 
-**How to Create a frame:**
+**Create or rename a frame**
 
-1. The first two Frames are created automatically on first run. Look on the top left corner of your screen.
-2. From there clicking the heart menu you can select New frame to create a new frame, New Portal frame to create a new Portal frame or New Note frame to crete a new note frame.
+1. Open the heart menu on an existing frame and choose the frame type to create. You can also create a frame from the tray.
+2. Hold **Ctrl** and click the title to rename it. Press **Enter** or click outside the editor to finish.
 
-**Rename a frame:**
+### 2. Adding items
 
-- ~~Double click~~ CTRL: + Click the frame title. Type your preferred name and click out of the edit area to finish. Changed on v2.5.2.125
+Drag a shortcut, file, folder, or web link onto a Data Frame to add it to the active tab. You can also open `shell:AppsFolder` in Explorer and drag a Microsoft Store app directly into a Data Frame. Data Frames can hold Windows shortcuts such as `.lnk` and `.url` entries, including shortcuts to network locations, Steam, and Spotify.
 
-### 2. Adding Items to Frames
+### 3. Moving, copying, and exporting items
 
-**Adding Shortcuts:**
-
-- Drag and drop existing desktop shortcuts, folders, or files into any frame. This will generate automatically a shortcut for the target.
-
-  **Supported types**
-
-- Shortcuts (.lnk files)
-- Web links (.url files), shortcuts targeting web sites or links from web browsers
-- Folders and directories
-- Document files
-- Network targers
-
-### 3. Moving Items Between Frames
-
-**Using the Move Dialog:**
-
-1. Right-click on any item in a frame
-2. Select "Move to..." from the context menu
-3. Choose the destination frame from the hierarchical list
-4. Confirm the move operation
-
-**Using Copy Item:**
-
-1. Right-click on any item in a frame
-2. Select "Copy Item" from the context menu
-3. Right-click on any other frame and select "Paste Item"
+- **Reorder:** Hold **Ctrl**, drag a shortcut, and release where the insertion marker appears in the same Data Frame.
+- **Move between frames:** Hold **Ctrl** and drop the shortcut at the marker in the destination Data Frame's active tab. **Move to...** in the shortcut menu also lets you choose a destination.
+- **Export a copy:** Hold **Ctrl** and drop the shortcut on the desktop or in an Explorer folder. The original entry stays in its frame.
+- **Copy and paste:** Select **Copy Item** on the shortcut, then choose **Paste Item** from the destination frame's context menu.
 
 ---
 
@@ -87,8 +66,7 @@ Frames are containers on your desktop that group related shortcuts and files tog
 
 ### 1. frame Appearance
 
-Access frame customization by right-clicking on a frame title bar and selecting "Customize...":
-This will show the Customize frame window.
+Right-click the frame title bar and choose **Customize...**. **Apply** updates the current frame immediately. **Save** applies and closes. Hold **Ctrl** when clicking **Apply** or **Save** to copy applicable settings to other frames.
 
 
 
@@ -97,7 +75,7 @@ This will show the Customize frame window.
 - **Custom Color**: Choose from 13 preset colors (Red, Green, Teal, Blue, Bismark, White, Beige, Gray, Black, Purple, Fuchsia, Yellow, Orange)
 - **Custom Launch Effect**: Customize the effect on icon click. See Launch Effects below
 - **Border Color**: Customize the frame border appearance
-- **Border Thickness**: Adjust border width (1-5 pixels)
+- **Border Thickness**: Adjust border width (0–5)
 
 **Title**
 
@@ -111,7 +89,7 @@ This will show the Customize frame window.
 - **Icon Spacing**: Adjust space between icons (0-20 pixels)
 - **Text Color**: Color for item labels
 - **Disable Text Shadow**: Remove shadow effects from text
-- **Grayscale Icons**: Convert all icons to grayscale ()
+- **Grayscale Icons**: Convert all icons to grayscale
 
 ### 2. Launch Effects
 
@@ -134,10 +112,15 @@ When you click on items in Frames, choose from these visual effects:
 - **Teleport**: Items teleport with particle effects
 
 
-## Change Icon Order
+## Move and resize frames
 
-Hold down the CTRL button and drag the icon to its new position within the frame.
+Drag the title to move the frame. Resize an unlocked, expanded frame from any edge or corner. Cyan guides show nearby edges as you resize. **Enable Snap Near Frames** aligns close edges. **Enable Dimension Snap** rounds free resizing to ten-unit increments.
 
+Under **Options → General**, choose a **Screen edge gap** and a **Gap between frames**. Both accept 0–16. The screen-edge gap defaults to 0 for flush placement. The frame gap defaults to 10 and also sets the spacing in existing docked stacks.
+
+### Notes
+
+Click in a Note to edit it. Changes autosave. After five seconds without editing, the editor blends into the frame. Clicking or typing brings back the editing appearance. Right-click the Note and choose **Text Format** to set font, word wrap, spell check, and **Idle text color**. The preview shows the resulting color, including any contrast adjustment.
 
 ## Customize Shortcuts
 
@@ -157,15 +140,15 @@ The icons on the Frames which are targeting files and folders are getting contin
 
 ## Convenient Usage Functions
 
-**Hide frame**: Right click a frame an select "Hide frame". This sets the frame as hidden and the number of hidden Frames increases ion the tray icon. To show the frame again you can use the tray icon context menu where the hidden Frames are shown as items on "Show Hidden Frames" menu
+**Hide a frame:** Right-click it and choose **Hide frame**. Use **Show Hidden Frames** in the tray menu to bring it back.
 
-**Peek Behind**: Right click a frame an select "Hide frame". The frame hides for 10 second to help access the desktop behind the frame. This feature is helpful if for some reason you need to see behind the frame for a short time. A count down timer is shown in place.
+**Peek Behind:** Right-click a frame and select **Peek Behind** to temporarily access the desktop behind it. A countdown appears until the frame returns.
 
 **Hide/Unhide All Frames**: Double click the tray icon. All Frames will toggle. Note: This function doesn't change the status of hidden Frames with teh above mentioned "Hide frame" function.
 
-**Rollup/RollDown a frame**: ~~Ctrl + Click~~ Double click on frame title. The frame will rollup into its title. To Roll down again to frame previous height ~~Ctrl + Click~~ Double click again the title area. Changed on v2.5.2.125
+**Roll up or expand:** Double-click the title to switch between a compact header and the original frame size. Enable **Auto Roll** in the frame menu to collapse the frame on idle and expand it on hover.
 
-**frame Lock**: Click on the shield icon🛡️on top right corner of the frame. This locks frame position and size. Rollup/Rolldown is still available when locked.
+**Lock a frame:** Click the shield in the top-right corner to lock the frame position and size. You can still roll it up or expand it.
 
 
 
@@ -184,9 +167,9 @@ Right clicking any shortcut the following usage options are available:
 
 
 
-## Search (v2.5.2.135)
-Double click ta any enpty arean on any frame or ``CTRL + ``` to see the search window. Search is performed on all data Frames and matching shortcuts are displayed below the search field.  
+## Search
 
+Triple-click an empty area of a frame or press the SpotSearch hotkey to find shortcuts across Data Frames, including hidden frames. Set the hotkey in **Options → Hotkeys**.
 
 ## Import/Export Frames
 
@@ -201,100 +184,42 @@ To import a frame exported previously click on the heart ❤️ menu and select 
 
 Access settings through the system tray icon → "Options":
 
-### General Tab
+### General
 
-**Startup:**
+- **Start with Windows** launches the app when you sign in.
+- **Allow multiple instances** applies on the next launch. Use separate profile folders when running instances in parallel.
+- **Single Click to Launch**, **Enable Snap Near Frames**, **Screen edge gap**, **Gap between frames**, and **Enable Dimension Snap** control everyday interaction.
+- **Use Recycle Bin** controls how Portal deletion handles files.
+- **Integration** enables local CLI access and offers a connection test and command history. See the [CLI guide](CLI.md).
 
-- **Start with Windows**: Automatically launch with system startup
+### Interface and Appearance
 
-  
+**Interface** includes language, tray visibility, Portal view, scrollbars, sounds, and **Idle frame headers**. Choose **Always visible**, **Dim titles**, or **Hide titles**. Hover to restore the header controls. Rolled frames keep their title and locked frames keep the shield.
 
-**Selections:**
+**Appearance** includes frame tint, menu tint, default color, launch effect, menu and lock icons, and **Chameleon Mode**.
 
-- **Single Click to Launch:** Enables single click on icons, otherwise double click is needed. Change requires program restart. 
+### Other tabs
 
-- **Enable Snap Near Frames**: Automatically align Frames to each other
-
-- **Enable Dimension Snap**: Automatically snaps size to the closest value of multiple of 10
-
-- **Enable Tray Icon**: Display icon in system notification area
-
-- **Use Recycle Bin on Portal Frames 'Delete Item' command:** Send files to recycle bin instead of deleting them
-  
-  
-
-**Style:**
-
-- **Enable Portal Frames Watermark:** Enables the "portal" watermark image on portal Frames
-- **Enable Note Frames Watermark:** To be added
-- **Disable Frames Scrollbars:** Hides scrollbars from Frames when contents exceed the available display area
-- **Enable Sounds:**  Toggles program ability to make sound on message boxes 
-
-- **frame Tint **: Adjust overall Frames tint (0-100%)
-- **Menu Tint **: Adjust menu icons base tint (0-100%)
-- **Color**: Sets the default Frames color
-- **Launch Effect**: Sets the default launch effect
-
-
-- **Menu Icon**: Select the  menu icon
-- **Lock Icon**: Select the lock icon
-
-### Tools Tab
-
-**Backup and Restore:**
-
-- **Backup Data**: Create timestamped backups of all Frames and shortcuts
-- **Import Backup**: Restore from previous backup files
-- **Open Backups Folder:** Opens backups folder in file explorer
-
-
-
-### Look Deeper Tab
-
-- **Enable Logging **: Enable detailed logging
-
-- **Open Log **: Open log file for viewing
-
-  
-
----
-
-
+- **Idle Behaviors** controls auto-hide, idle fading, and the auto-roll delay.
+- **Tools** provides backups, restore, and saved display layouts.
+- **Profiles**, **Hotkeys**, and **Smart Desktop** handle profile automation, shortcut keys, and organizer rules.
+- **Look Deeper** contains logging controls.
 
 ---
 
 ## Troubleshooting
 
-### Common Issues
+### Configuration issues
 
-**Elements on help forms are not aligned properly **
+Back up the installation before editing settings. A missing profile options file is recreated with defaults. If shared settings are missing or damaged, check the available backup and legacy files. See [Settings and JSON tweaks](tweaks.md) for the file layout, optional unified settings, and recovery steps.
 
-1. Check the resolution scaling.
+### Portal issues
 
-2. Set scaling to 100% if it is possible.
+Check that the target path exists and is accessible. If a filter is active, clear it to see the current folder contents.
 
-   This is an ongoing development and will be fixed in future versions 
+### Performance or display issues
 
-**Performance Issues**
-
-1. Disable logging if enabled. Log can delay the program performance
-
-2. Set launch effect to Zoom or FadeOut
-
-   
-
-**Configuration Issues**
-
-1. Reset the program! Delete options.json and Frames.json from progarm fodler and try again
-
-
-
-**Portal Frames Issues**
-
-1. Delete portal frame from Frames.json and try creating again
-2. Verify the path exists and it is accessible
-
-
+Try a lighter launch effect or turn off detailed logging when you finish troubleshooting. When reporting a display issue, include the monitor layout and Windows scaling used.
 
 ---
 
@@ -326,30 +251,16 @@ Access settings through the system tray icon → "Options":
 
 ## Technical Information
 
-### File Locations
+### File locations
 
-**Configuration Files:**
+- `AppOptions.json` is beside the executable and holds shared settings and profile metadata.
+- `Profiles/<name>/options.json` holds individual preferences. An optional `MasterOptions.json` beside the executable supplies unified preferences for every profile.
+- `Profiles/<name>/frames.json` stores that profile's frames and content. Its `Shortcuts`, `Backups`, and `Layouts` folders hold shortcut files, backups, and saved layouts.
+- Use **Look Deeper → Open Log** to find the desktop application log.
 
-- `Frames.json`: Main frame configuration and layout
-- `Desktop_Frames.log`: Application log file
-- `Shortcuts/`: Folder containing frame shortcut files
-
-**Backup Structure:**
-
-- `Backups/[TIMESTAMP]_backup/`: Timestamped backup folders
-- Contains both configuration and shortcut files
-- Compressed archives for easy storage and transfer
-
-**Dependencies:**
-
-- .NET Framework
-- Windows Forms and WPF libraries
-- Icon extraction libraries
-- JSON processing components
+Desktop Frames + runs on .NET 8 with WPF and Windows Forms. See the [settings guide](tweaks.md) for migration and recovery details.
 
 ---
-
-
 
 ### Version Information
 
@@ -364,4 +275,3 @@ The application version is displayed in the About dialog, accessible through the
 
 Nov 2025 Nikos Georgousis
 Hand Water Pump
-

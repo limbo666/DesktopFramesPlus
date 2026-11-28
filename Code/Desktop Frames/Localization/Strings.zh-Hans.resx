@@ -2199,4 +2199,88 @@
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>显示器布局预览</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>集成</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>启用本地 CLI 访问（立即生效）</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>测试连接</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>打开 CLI 历史记录</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>删除 CLI 历史记录</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI 访问已关闭</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>缺少 CLI 客户端。请将 dfp.exe 放回 Desktop Frames+ 所在的文件夹。</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>正在测试 CLI 连接…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>CLI 连接服务不可用</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI 已正常响应</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>CLI 客户端未正常响应。请检查客户端文件，然后重试。</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI 正在等待连接</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>CLI 集成错误：{0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>是否删除当前和上一个 CLI 历史记录文件？</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>空闲时的文字颜色</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>空闲状态文字预览</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>空闲状态文字预览 · 已调整对比度</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>空闲时的框架标题栏</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>始终显示</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>淡化标题</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>隐藏标题</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>距屏幕边缘的间距</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>框架之间的间距</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>特大</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>框架已锁定（单击解锁）</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>框架未锁定（单击锁定）</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>允许多个实例（下次启动时生效）</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>无法打开或保存共享设置。Desktop Frames+ 正在使用可用的旧版设置。请检查应用程序文件夹中的 AppOptions.json 及其备份。</value>
+  </data>
 </root>

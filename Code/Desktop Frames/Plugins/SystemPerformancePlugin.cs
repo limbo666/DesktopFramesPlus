@@ -83,7 +83,6 @@ namespace Desktop_Frames.Plugins
         {
             _layoutGrid = new Grid
             {
-                Margin = new Thickness(5, 5, 25, 10), // Master UI Spacing Blueprint
                 MinWidth = 240 // Matches SystemQueueSaturation limits
             };
 
@@ -156,7 +155,7 @@ namespace Desktop_Frames.Plugins
                 {
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
-                    Margin = new Thickness(10, 5, 10, 15),
+                    Margin = new Thickness(10, 5, 10, 5),
                     Padding = new Thickness(10, 5, 10, 5)
                 };
 

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -29,11 +30,17 @@ namespace Desktop_Frames
         private readonly ScrollViewer _parentScrollViewer; // --- NEW: Track parent for dual-mode switching ---
         private ListView _detailsListView; // --- NEW: Tabular view control ---
         private bool _isDetailsView = false; // --- NEW: Active mode flag ---
-        private readonly FileSystemWatcher _watcher;
+        private FileSystemWatcher _watcher;
         private string _targetFolderPath;
         private readonly Dispatcher _dispatcher;
         private readonly DispatcherTimer _debounceTimer;
-        private int _navigationGeneration = 0; // Tracks active navigation to prevent thread collisions
+        private readonly DispatcherTimer _retryTimer;
+        private readonly TextBlock _targetStatus;
+        private Dictionary<string, (bool IsFolder, DateTime Modified, long Size, bool IsNetwork)> _entries;
+        private int _navigationGeneration;
+        private int? _runningGeneration;
+        private bool _syncRequested;
+        private bool _disposed;
 
 
         private Style GetThemedContextMenuStyle()
@@ -282,6 +289,23 @@ namespace Desktop_Frames
 
 
         // --- SORTING ENGINE START ---
+        internal string CurrentFolder => _targetFolderPath;
+        internal string Availability => _targetStatus?.Visibility == Visibility.Collapsed
+            ? "ready" : _targetStatus?.Text == Strings.NetOffline ? "offline" : "checking";
+        internal void RequestRefresh() => TriggerSync(immediate: true);
+
+        internal object[] WorkspaceItems()
+        {
+            if (Availability != "ready" || _entries == null) return Array.Empty<object>();
+            return _entries.Where(item => ShouldShowItem(item.Key))
+                .OrderBy(item => Path.GetFileName(item.Key), StringComparer.OrdinalIgnoreCase)
+                .Select(item => (object)new
+                {
+                    Name = Path.GetFileName(item.Key), Path = item.Key, item.Value.IsFolder,
+                    ModifiedUtc = item.Value.Modified, Size = item.Value.IsFolder ? (long?)null : item.Value.Size
+                }).ToArray();
+        }
+
         public bool IsDetailsView => _isDetailsView; // --- STEP 6: Expose view mode cleanly ---
 
         public string CycleSortMode()
@@ -508,7 +532,7 @@ namespace Desktop_Frames
                 {
                     case 1: // Date Modified (Newest first)
                         sorted = children.OrderByDescending(IsFolder)
-                                         .ThenByDescending(sp => { try { return System.IO.File.GetLastWriteTime(GetPath(sp)); } catch { return DateTime.MinValue; } });
+                                         .ThenByDescending(sp => _entries != null && _entries.TryGetValue(GetPath(sp), out var entry) ? entry.Modified : DateTime.MinValue);
                         break;
                     case 2: // Type (A-Z)
                         sorted = children.OrderByDescending(IsFolder)
@@ -516,7 +540,7 @@ namespace Desktop_Frames
                         break;
                     case 3: // Size (Largest first)
                         sorted = children.OrderByDescending(IsFolder)
-                                         .ThenByDescending(sp => { try { return IsFolder(sp) ? 0 : new System.IO.FileInfo(GetPath(sp)).Length; } catch { return 0; } });
+                                         .ThenByDescending(sp => _entries != null && _entries.TryGetValue(GetPath(sp), out var entry) ? entry.Size : 0);
                         break;
                     default: // 0 = Name (A-Z)
                         sorted = children.OrderByDescending(IsFolder)
@@ -562,53 +586,43 @@ namespace Desktop_Frames
             if (string.IsNullOrEmpty(activeViewMode)) activeViewMode = SettingsManager.DefaultPortalView;
             _isDetailsView = string.Equals(activeViewMode, "Details", StringComparison.OrdinalIgnoreCase);
 
-            if (string.IsNullOrEmpty(_targetFolderPath))
+            _retryTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher)
             {
-                throw new Exception("No folder path defined for Portal Frame. Please recreate the frame.");
-            }
-
-            if (!Directory.Exists(_targetFolderPath))
-            {
-                throw new Exception($"The folder '{_targetFolderPath}' does not exist. Please update the Portal Frame settings.");
-            }
-
-            _watcher = new FileSystemWatcher(_targetFolderPath)
-            {
-                EnableRaisingEvents = true,
-                IncludeSubdirectories = false,
-                InternalBufferSize = 65536 // --- BUG FIX: Maximize buffer to survive massive I/O operations ---
+                Interval = TimeSpan.FromSeconds(5)
             };
+            _retryTimer.Tick += CheckFolderAvailability;
 
-            // --- BUG FIX: Simplified "State Reconciler" Trigger ---
-            // The watcher is now just a "ping" to tell us something changed. 
-            // We listen to the Error event to specifically catch buffer overflows!
-            _watcher.Created += (s, e) => TriggerSync();
-            _watcher.Deleted += (s, e) => TriggerSync();
-            _watcher.Renamed += (s, e) => TriggerSync();
-            _watcher.Error += (s, e) => TriggerSync();
+            if (_parentScrollViewer?.Parent is DockPanel host)
+            {
+                _targetStatus = new TextBlock
+                {
+                    Text = Strings.NetChecking,
+                    Foreground = Brushes.White,
+                    Margin = new Thickness(8, 8, 8, 0),
+                    TextWrapping = TextWrapping.Wrap,
+                    IsHitTestVisible = false
+                };
+                DockPanel.SetDock(_targetStatus, Dock.Top);
+                host.Children.Insert(host.Children.IndexOf(_parentScrollViewer), _targetStatus);
+            }
+
+            if (_isDetailsView)
+                BuildOrSwitchToDetailsView();
 
             InitializeFrameContents();
-            //  // --- TEST CODE START ---
-            //  // Hardcode a filter to prove the engine works.
-            //   // This simulates a user typing "*.txt" into the filter bar.
-            //   ApplyFilter("*.txt");
-            //  // --- TEST CODE END ---
         }
 
         private void TriggerSync(bool immediate = false)
         {
             _dispatcher.InvokeAsync(() =>
             {
+                if (_disposed) return;
                 _debounceTimer.Stop();
                 if (immediate)
-                {
                     _ = RunReconcilerAsync();
-                }
                 else
-                {
                     _debounceTimer.Start();
-                }
-            });
+            }, DispatcherPriority.Background);
         }
 
         private void ProcessPendingEvents(object sender, EventArgs e)
@@ -617,138 +631,179 @@ namespace Desktop_Frames
             _ = RunReconcilerAsync();
         }
 
-        private async System.Threading.Tasks.Task RunReconcilerAsync()
+        private async void CheckFolderAvailability(object sender, EventArgs e)
         {
-            int myGeneration = ++_navigationGeneration;
+            _retryTimer.Stop();
+            if (_disposed || _runningGeneration == _navigationGeneration) return;
+
+            var watcher = _watcher;
+            if (watcher == null)
+            {
+                await RunReconcilerAsync();
+                return;
+            }
+
+            // A watcher can remain open after its folder is renamed, without notifying us.
+            string path = _targetFolderPath;
+            bool available = await Task.Run(() => Directory.Exists(path));
+            if (_disposed || _watcher != watcher) return;
+
+            if (!available)
+                ShowUnavailable();
+            ScheduleAvailabilityCheck();
+        }
+
+        private void ScheduleAvailabilityCheck()
+        {
+            if (string.IsNullOrWhiteSpace(_targetFolderPath)) return;
+            _retryTimer.Interval = TimeSpan.FromSeconds(_watcher == null ? 5 : 10);
+            _retryTimer.Start();
+        }
+
+        private FileSystemWatcher TryWatchFolder(string path)
+        {
+            FileSystemWatcher watcher = null;
+            try
+            {
+                watcher = new FileSystemWatcher(path)
+                {
+                    IncludeSubdirectories = false,
+                    InternalBufferSize = 65536
+                };
+                watcher.Created += (s, e) => TriggerSync();
+                watcher.Deleted += (s, e) => TriggerSync();
+                watcher.Renamed += (s, e) => TriggerSync();
+                watcher.Error += (s, e) => _dispatcher.InvokeAsync(() =>
+                {
+                    if (_disposed || _watcher != watcher) return;
+                    _watcher.Dispose();
+                    _watcher = null;
+                    TriggerSync(immediate: true);
+                });
+                watcher.EnableRaisingEvents = true;
+                return watcher;
+            }
+            catch (Exception)
+            {
+                watcher?.Dispose();
+                // If the watcher cannot be installed, periodic scans still keep the frame current.
+                return null;
+            }
+        }
+
+        private async Task RunReconcilerAsync()
+        {
+            if (_disposed) return;
+            int generation = _navigationGeneration;
+            if (_runningGeneration == generation)
+            {
+                _syncRequested = true;
+                return;
+            }
+            _runningGeneration = generation;
+            _syncRequested = false;
+            _retryTimer.Stop();
             string targetPath = _targetFolderPath;
+            bool shouldWatch = _watcher == null;
+            FileSystemWatcher newWatcher = null;
 
             try
             {
-                if (!Directory.Exists(targetPath)) return;
-
-                // 1. Read Disk & UI State (Background Thread)
-                var diff = await System.Threading.Tasks.Task.Run(() =>
+                var entries = await Task.Run(() =>
                 {
-                    // --- PERFORMANCE FIX: Use EnumerateFileSystemInfos to avoid N+1 disk I/O calls ---
-                    // This fetches attributes instantly during the directory scan instead of hitting the disk for every single file.
-                    var currentDiskFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    try
+                    if (string.IsNullOrWhiteSpace(targetPath)) return null;
+                    if (shouldWatch)
                     {
-                        var dirInfo = new DirectoryInfo(targetPath);
-                        foreach (var fsi in dirInfo.EnumerateFileSystemInfos())
-                        {
-                            if (CoreUtilities.IsTemporaryFile(fsi.FullName)) continue;
-
-                            // Attributes are pre-cached in 'fsi', ZERO extra disk I/O required!
-                            if ((fsi.Attributes & FileAttributes.Hidden) == 0 &&
-                                (fsi.Attributes & FileAttributes.System) == 0)
-                            {
-                                currentDiskFiles.Add(fsi.FullName);
-                            }
-                        }
+                        if (!Directory.Exists(targetPath)) return null;
+                        newWatcher = TryWatchFolder(targetPath);
                     }
-                    catch { } // Handle access denied gracefully
 
-                    List<string> currentUIFiles = new List<string>();
-                    _dispatcher.Invoke(() =>
+                    var files = new Dictionary<string, (bool IsFolder, DateTime Modified, long Size, bool IsNetwork)>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var item in new DirectoryInfo(targetPath).EnumerateFileSystemInfos())
                     {
-                        // --- STEP 5: Scan Details View if active ---
-                        if (_isDetailsView && _detailsListView != null)
-                        {
-                            currentUIFiles = _detailsListView.Items.OfType<PortalItemModel>()
-                                .Select(i => i.FullPath)
-                                .Where(p => p != null).ToList();
-                        }
-                        else
-                        {
-                            currentUIFiles = _wpcont.Children.OfType<StackPanel>()
-                                .Select(sp => sp.Tag?.GetType().GetProperty("FilePath")?.GetValue(sp.Tag)?.ToString())
-                                .Where(p => p != null).ToList();
-                        }
-                    });
+                        FileAttributes attributes = item.Attributes;
+                        if (CoreUtilities.IsTemporaryFile(item.FullName, attributes)) continue;
 
-                    var uiSet = currentUIFiles.ToHashSet(StringComparer.OrdinalIgnoreCase);
-                    return new
-                    {
-                        ToRemove = currentUIFiles.Where(p => !currentDiskFiles.Contains(p)).ToList(),
-                        ToAdd = currentDiskFiles.Where(p => !uiSet.Contains(p)).ToList()
-                    };
+                        bool isFolder = (attributes & FileAttributes.Directory) != 0;
+                        long size = !isFolder && item is FileInfo file ? file.Length : 0;
+                        files[item.FullName] = (isFolder, item.LastWriteTimeUtc, size, Framemanager.IsNetworkPath(item.FullName));
+                    }
+                    return files;
                 });
 
-                // Abort if the user navigated away while we were scanning!
-                if (myGeneration != _navigationGeneration) return;
-
-                // 2. Remove old icons instantly
-                if (diff.ToRemove.Count > 0)
+                if (_disposed || generation != _navigationGeneration) return;
+                if (entries == null)
                 {
-                    _dispatcher.Invoke(() =>
-                    {
-                        foreach (var path in diff.ToRemove) RemoveIcon(path);
-                    });
+                    ShowUnavailable();
+                    return;
                 }
 
-                if (myGeneration != _navigationGeneration) return;
-
-                // 3. Add new icons (SMOOTH CHUNKING)
-                // Instead of locking the UI thread to load 100 icons at once, we yield to the Background priority.
-                // This keeps the app responsive during massive folder loads and avoids freezing.
-                if (diff.ToAdd.Count > 0)
+                if (newWatcher != null)
                 {
-                    foreach (var path in diff.ToAdd)
-                    {
-                        // Stop immediately if user navigated to another folder
-                        if (myGeneration != _navigationGeneration) break;
+                    _watcher = newWatcher;
+                    newWatcher = null;
+                }
+                if (_targetStatus != null) _targetStatus.Visibility = Visibility.Collapsed;
+                _entries = entries;
 
-                        await _dispatcher.InvokeAsync(() =>
-                        {
+                var currentUIFiles = _isDetailsView && _detailsListView != null
+                    ? _detailsListView.Items.OfType<PortalItemModel>().Select(item => item.FullPath)
+                    : _wpcont.Children.OfType<StackPanel>()
+                        .Select(tile => tile.Tag?.GetType().GetProperty("FilePath")?.GetValue(tile.Tag)?.ToString());
+                var current = currentUIFiles.Where(path => path != null).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (string path in current.Where(path => !entries.ContainsKey(path)))
+                    RemoveIcon(path);
+
+                bool added = false;
+                foreach (string path in entries.Keys.Where(path => !current.Contains(path)))
+                {
+                    await _dispatcher.InvokeAsync(() =>
+                    {
+                        if (!_disposed && generation == _navigationGeneration)
                             AddIcon(path);
-                        }, DispatcherPriority.Background);
-                    }
-
-                    if (myGeneration == _navigationGeneration)
-                    {
-                        _dispatcher.Invoke(() => SortContents());
-                    }
+                    }, DispatcherPriority.Background);
+                    if (_disposed || generation != _navigationGeneration) return;
+                    added = true;
                 }
+                if (added) SortContents();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
+            {
+                if (!_disposed && generation == _navigationGeneration)
+                    ShowUnavailable();
             }
             catch (Exception ex)
             {
                 LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Portal Sync Error: {ex.Message}");
             }
+            finally
+            {
+                newWatcher?.Dispose();
+                if (!_disposed && generation == _navigationGeneration)
+                {
+                    _runningGeneration = null;
+                    if (_syncRequested)
+                        TriggerSync(immediate: true);
+                    else
+                        ScheduleAvailabilityCheck();
+                }
+            }
+        }
+
+        private void ShowUnavailable()
+        {
+            _watcher?.Dispose();
+            _watcher = null;
+            if (_targetStatus == null) return;
+            _targetStatus.Text = Strings.NetOffline;
+            _targetStatus.Visibility = Visibility.Visible;
         }
 
         private void AddIcon(string path)
         {
-
-
-
-            // Enhanced filter during add to prevent duplicates
-            FileAttributes attributes;
-            bool isFolder = false;
-
-            try
-            {
-                // --- PERFORMANCE FIX: 1 Disk Read instead of 4 ---
-                // We grab attributes once. This immediately tells us if it exists, is a folder, and if it's hidden/system.
-                attributes = System.IO.File.GetAttributes(path);
-                isFolder = (attributes & FileAttributes.Directory) == FileAttributes.Directory;
-
-                if (CoreUtilities.IsTemporaryFile(path)) return;
-                if ((attributes & FileAttributes.Hidden) == FileAttributes.Hidden) return;
-                if ((attributes & FileAttributes.System) == FileAttributes.System) return;
-
-                // Check if icon already exists in UI (Safety Check)
-                var existingPanel = _wpcont.Children.OfType<StackPanel>()
-                    .FirstOrDefault(sp => sp.Tag != null &&
-                                    sp.Tag.GetType().GetProperty("FilePath")?.GetValue(sp.Tag)?.ToString() == path);
-
-                if (existingPanel != null) return;
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, $"Inaccessible or missing item {path}: {ex.Message}");
-                return;
-            }
+            if (!_entries.TryGetValue(path, out var entry)) return;
+            bool isFolder = entry.IsFolder;
 
             dynamic icon = new System.Dynamic.ExpandoObject();
             IDictionary<string, object> iconDict = icon;
@@ -760,7 +815,7 @@ namespace Desktop_Frames
 
 
             // --- RESTORED: Network Path Detection ---
-            iconDict["IsNetwork"] = Framemanager.IsNetworkPath(path);
+            iconDict["IsNetwork"] = entry.IsNetwork;
 
 
             string displayName;
@@ -810,7 +865,6 @@ namespace Desktop_Frames
                     Name = displayName,
                     FullPath = path,
                     IsFolder = isFolder,
-                    Icon = Utility.GetShellIcon(path, isFolder),
                     Type = isFolder ? "File folder" : "Loading...",
                     Size = isFolder ? "" : "..."
                 };
@@ -974,7 +1028,7 @@ namespace Desktop_Frames
                 // FIX: Apply filter immediately upon creation
                 sp.Visibility = ShouldShowItem(path) ? Visibility.Visible : Visibility.Collapsed;
 
-                Framemanager.ClickEventAdder(sp, path, Directory.Exists(path));
+                Framemanager.ClickEventAdder(sp, path, isFolder);
 
 
                 // Create and attach context menu
@@ -1363,7 +1417,6 @@ namespace Desktop_Frames
             public string Name { get; set; }
             public string FullPath { get; set; }
             public bool IsFolder { get; set; }
-            public System.Windows.Media.ImageSource Icon { get; set; }
             public ContextMenu RowMenu { get; set; } // --- NEW: Binds item context menu ---
 
             private string _dateModified;
@@ -1392,8 +1445,7 @@ namespace Desktop_Frames
                     Foreground = System.Windows.Media.Brushes.White,
                     FontFamily = new System.Windows.Media.FontFamily(SettingsManager.GlobalFontFamily),
                     FontSize = SettingsManager.DefaultItemFontSize,
-                    SelectionMode = SelectionMode.Single,
-                    Margin = new Thickness(5, 0, 24, 8) // --- VISUAL BALANCE: Prevents right/bottom edge collision ---
+                    SelectionMode = SelectionMode.Single
                 };
 
                 // --- THEME FIX: Strip Windows OS chrome and apply semi-transparent adaptive styling ---
@@ -1498,8 +1550,8 @@ namespace Desktop_Frames
 
                 var nameFactory = new FrameworkElementFactory(typeof(StackPanel));
                 nameFactory.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
-                var imgFactory = new FrameworkElementFactory(typeof(Image));
-                imgFactory.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("Icon"));
+                var imgFactory = new FrameworkElementFactory(typeof(FrameIconImage));
+                imgFactory.SetBinding(FrameIconImage.ShellPathProperty, new System.Windows.Data.Binding("FullPath"));
                 imgFactory.SetValue(Image.WidthProperty, 16.0);
                 imgFactory.SetValue(Image.HeightProperty, 16.0);
                 imgFactory.SetValue(Image.MarginProperty, new Thickness(0, 0, 5, 0));
@@ -1630,7 +1682,6 @@ namespace Desktop_Frames
                 // grant infinite layout space or intercept the wheel, allowing the ListView's internal scroll viewer to work.
                 _parentScrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
                 _parentScrollViewer.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
-                _parentScrollViewer.Margin = new Thickness(0);
             }
 
             // --- SCROLLBAR FIX: Apply setting to the ListView's internal ScrollViewer ---
@@ -1774,6 +1825,7 @@ namespace Desktop_Frames
         /// </summary>
         public void SetViewMode(string viewMode)
         {
+            _navigationGeneration++;
             _isDetailsView = string.Equals(viewMode, "Details", StringComparison.OrdinalIgnoreCase);
 
             _dispatcher.Invoke(() =>
@@ -1789,7 +1841,6 @@ namespace Desktop_Frames
                         // Restore Icon Grid View
                         _parentScrollViewer.Content = _wpcont;
                         _parentScrollViewer.VerticalScrollBarVisibility = SettingsManager.DisableFrameScrollbars ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto;
-                        _parentScrollViewer.Margin = new Thickness(0);
                         if (_detailsListView != null) _detailsListView.Visibility = Visibility.Collapsed;
                         _wpcont.Visibility = Visibility.Visible;
                     }
@@ -1825,50 +1876,33 @@ namespace Desktop_Frames
         /// </summary>
         public void NavigateTo(string newPath)
         {
-            if (string.IsNullOrEmpty(newPath) || !System.IO.Directory.Exists(newPath))
+            if (_disposed || string.IsNullOrWhiteSpace(newPath)) return;
+
+            _navigationGeneration++;
+            _targetFolderPath = newPath;
+            _watcher?.Dispose();
+            _watcher = null;
+            _entries = null;
+            if (_targetStatus != null)
             {
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General, $"Cannot navigate to invalid path: {newPath}");
-                return;
+                _targetStatus.Text = Strings.NetChecking;
+                _targetStatus.Visibility = Visibility.Visible;
             }
 
-            try
-            {
-                _targetFolderPath = newPath;
-
-                if (_watcher != null)
-                {
-                    _watcher.EnableRaisingEvents = false;
-                    _watcher.Path = newPath;
-                    _watcher.EnableRaisingEvents = true;
-                }
-
-                _dispatcher.Invoke(() =>
-                {
-                    _wpcont.Children.Clear();
-                    if (_detailsListView != null) _detailsListView.Items.Clear();
-                });
-
-                InitializeFrameContents();
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Navigated portal frame to: {newPath}");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error navigating to {newPath}: {ex.Message}");
-            }
+            InitializeFrameContents();
         }
 
         public void Dispose()
         {
-            if (_watcher != null)
-            {
-                _watcher.EnableRaisingEvents = false;
-                _watcher.Dispose();
-            }
-            if (_debounceTimer != null)
-            {
-                _debounceTimer.Stop();
-                _debounceTimer.Tick -= ProcessPendingEvents;
-            }
+            if (_disposed) return;
+            _disposed = true;
+            _watcher?.Dispose();
+            _watcher = null;
+            _retryTimer.Stop();
+            _retryTimer.Tick -= CheckFolderAvailability;
+            _debounceTimer.Stop();
+            _debounceTimer.Tick -= ProcessPendingEvents;
         }
+
     }
 }

@@ -2,11 +2,28 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
+using Desktop_Frames.Layouts;
 using Desktop_Frames;
+
+[Flags]
+internal enum FrameResizeEdges
+{
+    None = 0,
+    Left = 1,
+    Top = 2,
+    Right = 4,
+    Bottom = 8
+}
 
 public class NonActivatingWindow : Window
 {
     private const int WM_SYSCOMMAND = 0x0112;
+    private const int WM_NCHITTEST = 0x0084;
+    private const int WM_SIZING = 0x0214;
+    private const int WM_ENTERSIZEMOVE = 0x0231;
+    private const int WM_EXITSIZEMOVE = 0x0232;
+    private const int SC_SIZE = 0xF000;
     private const int SC_MAXIMIZE = 0xF030;
     private const int SC_RESTORE = 0xF120;
 
@@ -15,6 +32,16 @@ public class NonActivatingWindow : Window
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private bool _focusPreventionEnabled = true;
+
+    private FrameResizeEdges resizeEdges;
+    private ResizeAlignmentGuides resizeGuides;
+    private LayoutDisplays.NativeRect? resizeStart;
+    internal bool IsNativeResizing => resizeEdges != FrameResizeEdges.None;
+    internal FrameHeaderAppearance? HeaderAppearance { get; set; }
+
+    private bool CanResizeFromBorder =>
+        (ResizeMode == ResizeMode.CanResizeWithGrip || ResizeMode == ResizeMode.CanResize) &&
+        ActualHeight > 30 && HeaderAppearance?.IsRolled != true && !Framemanager.IsFrameAutoRolled(Tag?.ToString());
 
     // --- Idle Fade-Out Fields ---
     private System.Windows.Threading.DispatcherTimer _idleTimer;
@@ -30,21 +57,102 @@ public class NonActivatingWindow : Window
         SetupIdleTimer();
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        DisposeResizeGuides();
+        base.OnClosed(e);
+    }
+
+    private void DisposeResizeGuides()
+    {
+        resizeGuides?.Dispose();
+        resizeGuides = null;
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
 
-        const int WM_ENTERSIZEMOVE = 0x0231; // Resizing starts
-        const int WM_EXITSIZEMOVE = 0x0232;  // Resizing ends
-
-        if (msg == WM_ENTERSIZEMOVE)
+        if (msg == WM_NCHITTEST && CanResizeFromBorder &&
+            LayoutDisplays.GetWindowRect(hwnd, out var windowRect))
         {
-            Desktop_Frames.Layouts.LayoutManager.BeginEdit(this);
-            Framemanager.OnResizingStarted(this);
+            int x = unchecked((short)lParam.ToInt64());
+            int y = unchecked((short)(lParam.ToInt64() >> 16));
+            var dpi = VisualTreeHelper.GetDpi(this);
+            int hit = ResizeHitTest(x, y, windowRect, dpi.DpiScaleX, dpi.DpiScaleY);
+            if (hit != 0)
+            {
+                handled = true;
+                return new IntPtr(hit);
+            }
+        }
+        else if (msg == WM_ENTERSIZEMOVE)
+        {
+            HeaderAppearance?.SetMoving(true);
+            DisposeResizeGuides();
+            resizeEdges = FrameResizeEdges.None;
+            resizeStart = LayoutDisplays.GetWindowRect(hwnd, out var initial) ? initial : null;
+            LayoutManager.BeginEdit(this);
+        }
+        else if (msg == WM_SIZING)
+        {
+            var edges = wParam.ToInt32() switch
+            {
+                1 => FrameResizeEdges.Left,
+                2 => FrameResizeEdges.Right,
+                3 => FrameResizeEdges.Top,
+                4 => FrameResizeEdges.Top | FrameResizeEdges.Left,
+                5 => FrameResizeEdges.Top | FrameResizeEdges.Right,
+                6 => FrameResizeEdges.Bottom,
+                7 => FrameResizeEdges.Bottom | FrameResizeEdges.Left,
+                8 => FrameResizeEdges.Bottom | FrameResizeEdges.Right,
+                _ => FrameResizeEdges.None
+            };
+            if (edges != FrameResizeEdges.None)
+            {
+                bool starting = !IsNativeResizing;
+                resizeEdges = edges;
+                try
+                {
+                    if (starting)
+                    {
+                        Framemanager.OnResizingStarted(this);
+                        resizeGuides = new ResizeAlignmentGuides(this);
+                    }
+
+                    if (resizeGuides?.Update(lParam, edges) == true)
+                    {
+                        handled = true;
+                        return new IntPtr(1);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DisposeResizeGuides();
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameUpdate,
+                        $"Could not show resize guides: {ex.Message}");
+                }
+            }
         }
         else if (msg == WM_EXITSIZEMOVE)
         {
-            Framemanager.OnResizingEnded(this);
-            Desktop_Frames.Layouts.LayoutManager.EndEdit(this);
+            try
+            {
+                if (IsNativeResizing)
+                {
+                    bool changed = LayoutDisplays.GetWindowRect(hwnd, out var current) &&
+                        (!resizeStart.HasValue || !resizeStart.Value.Equals(current));
+                    var alignedEdges = resizeGuides?.GetSnappedEdges(current) ?? FrameResizeEdges.None;
+                    Framemanager.OnResizingEnded(this, resizeEdges, alignedEdges, changed);
+                }
+            }
+            finally
+            {
+                DisposeResizeGuides();
+                resizeEdges = FrameResizeEdges.None;
+                resizeStart = null;
+                HeaderAppearance?.SetMoving(false);
+                LayoutManager.EndEdit(this);
+            }
         }
 
         // Handle existing focus prevention
@@ -59,7 +167,7 @@ public class NonActivatingWindow : Window
         if (msg == WM_SYSCOMMAND)
         {
             int command = wParam.ToInt32() & 0xFFF0;
-            if (command == SC_MAXIMIZE || command == SC_RESTORE)
+            if (command == SC_MAXIMIZE || command == SC_RESTORE || (command == SC_SIZE && !CanResizeFromBorder))
             {
                 handled = true;
                 return IntPtr.Zero;
@@ -67,6 +175,19 @@ public class NonActivatingWindow : Window
         }
 
         return IntPtr.Zero;
+    }
+
+    private static int ResizeHitTest(int x, int y, LayoutDisplays.NativeRect bounds, double scaleX, double scaleY)
+    {
+        if (x < bounds.Left || x >= bounds.Right || y < bounds.Top || y >= bounds.Bottom) return 0;
+
+        int horizontalBand = Math.Max(1, Math.Min((int)Math.Ceiling(5 * scaleX), (bounds.Right - bounds.Left) / 2));
+        int verticalBand = Math.Max(1, Math.Min((int)Math.Ceiling(5 * scaleY), (bounds.Bottom - bounds.Top) / 2));
+        bool left = x < bounds.Left + horizontalBand;
+        bool right = x >= bounds.Right - horizontalBand;
+        if (y < bounds.Top + verticalBand) return left ? 13 : right ? 14 : 12; // HTTOPLEFT, HTTOPRIGHT, HTTOP
+        if (y >= bounds.Bottom - verticalBand) return left ? 16 : right ? 17 : 15; // HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
+        return left ? 10 : right ? 11 : 0; // HTLEFT, HTRIGHT, or let WPF handle it
     }
 
     public void EnableFocusPrevention(bool enable)

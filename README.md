@@ -58,32 +58,29 @@ If you prefer to make a single, one-time contribution, you can use PayPal:
 **$\color{green}{\text{The list of changes is moved here:}}$**    
 https://github.com/limbo666/DesktopFramesPlus/blob/main/VersionHistory.md
 
-##  Manual  
-**$\color{blue}{\text{A simple how to use guide is located here:}}$**   
-[https://github.com/limbo666/DesktopFramesPlus/blob/main/desktop_Frames_simple_manual.md](https://github.com/limbo666/DesktopFramesPlus/blob/main/desktop_frames_simple_manual.md)
+## Manual
 
+[Simple user manual](desktop_frames_simple_manual.md) · [Tips & Tricks](TIPS.md) · [Settings and JSON tweaks](tweaks.md) · [Command-line guide](CLI.md)
 
-##  Tips 
-**$\color{red}{\text{Also some advanced usage tips:}}$**  
-https://github.com/limbo666/DesktopFramesPlus/blob/main/TIPS.md
-<br> Read them before starting an issue. 
-
-
-
+Read the manual and tips before opening an issue.
 
 ## Features
 
--   **Multiple Frame Types:** Create Data Frames for custom shortcuts, Portal Frames that actively mirror folder contents (with internal navigation and filters), and Note Frames for quick text.  
+-   **Multiple Frame Types:** Create Data Frames for shortcuts, Portal Frames for live folder contents, Note Frames for autosaved text, and Plugin Frames for desktop widgets.
 -   **Tabs Engine:** Keep your desktop clean by organizing shortcuts into multiple tabs within a single frame, complete with tab overflow management.
 -   **Workspace Profiles:** Create independent layouts for different workflows (e.g., Work, Gaming). Switch profiles manually via hotkeys, or use Profile Automation to switch automatically when specific programs are launched.
 -   **Smart Desktop Engine:** Automatically sort and move incoming files into specific Portal Frames or folders based on custom user rules.
--   **SpotSearch:** A built-in quick-search pane invoked by a hotkey to instantly find and launch shortcuts across all your frames.  
+-   **SpotSearch:** Triple-click an empty area of a frame or use the configurable hotkey to search shortcuts across your frames, including hidden frames.
 -   **Dynamic Visibility:** Temporarily "Peek Behind" frames to see the desktop, "Rollup" frames to hide their contents, or enable Auto-hide to conceal frames after a period of inactivity.    
 -   **Focus Mode:** Highlight a specific frame using the tray menu or a hotkey combination. 
--   **Universal Support:** Fully supports standard files, folders, web links, MS Store apps, Steam games, and Spotify URIs. Includes advanced execution options like "Run as Administrator" and "Run as different user".
+-   **Windows Shortcuts:** Use files, folders, web links, Microsoft Store apps, Steam, and Spotify shortcuts. Drag Store apps directly from `shell:AppsFolder` into a Data Frame.
 -   **Theming:** Customize individual frame background colors, set global tint levels, or use **Chameleon Mode** to automatically match your frames to your wallpaper's dominant color.   
 -   **Launch Animations:** Select from multiple visual effects (Zoom, Bounce, Fadeout, SlideUp, Rotate, Elastic) when launching applications.
--   **Precision Layouts:** Utilize "Snap to Dimension" for perfect alignment, easily reorder icons with `CTRL + Drag`, and insert blank spacers to position your icons exactly where you want them.
+-   **Precision Layouts:** Move frames flush to a screen edge or set a gap. Resize from any edge or corner, align with guides, and dock frames into stacks.
+-   **Shortcut Dragging:** Use `Ctrl + Drag` to reorder shortcuts, move them between Data Frames, or export a copy to Explorer.
+-   **Idle Appearance:** Reveal quieter headers on hover. Notes fade into the frame theme after editing and let you preview the idle text color.
+-   **Interface Languages:** Choose an interface language in **Options → Interface** or follow Windows.
+-   **Local CLI:** Control frames, notes, shortcuts, profiles, layouts, and Desktop Organizer rules through `dfp.exe`. Enable access and test the connection under **Options → General → Integration**.
 -   **Icon Customization:** Extract and assign custom icons from executables, DLLs, or image files for any shortcut, folder, or web link.
 -   **Automated Backups:** Features a daily automatic backup mechanism that saves your layouts, configurations, and shortcuts.   
 -   **Export & Import:** Easily move your setup across different computers by exporting individual frames or entire tabs.
@@ -92,37 +89,31 @@ https://github.com/limbo666/DesktopFramesPlus/blob/main/TIPS.md
 
 ---
 
-##  Download
-Get the latest release from releases section:
-https://github.com/limbo666/DesktopFramesPlus/releases
-**UPDATE: Release 2.7.8.376 is out**
+## Download
+
+Get the current package from [Releases](https://github.com/limbo666/DesktopFramesPlus/releases).
 
 ---
 
-##  Installation
->  Compatible with Windows 10/11  
->  Fully portable
+## Installation
 
- - Download the release package
- - Extract the all files contained in zip package into a folder 
- - Run `Desktop Frames.exe` .  
-   _All necessary configuration files and folders will be created on first run._
-   
-**Attention:** Only user-writable locations are compatible.  
-_See (https://github.com/limbo666/DesktopFramesPlus/issues/51)_
+> Windows 10 or 11  
+> Microsoft .NET 8 Desktop Runtime
 
+- Extract the whole release package into a folder you can write to.
+- Run `Desktop Frames.exe`. The app creates its configuration on first launch.
+- For command-line access, keep `dfp.exe` beside the desktop app and follow the [CLI guide](CLI.md).
 
-##  Update existing installation
+## Update an existing installation
 
- - Download the release package
- - Extract the all files contained in zip package and overwrite existing int your Desktop Frames + folder 
- - Run `Desktop Frames.exe` .  
-   _Some releases may convert your configuration files and/or folders to be compatible with new functions_  
-   _As a safety measure it is suggested to backup your Desktop Frames + folder before updating_
+1. Exit Desktop Frames + from the tray and back up its folder.
+2. Extract the new program files over the existing installation. Keep your `Profiles` folder and configuration files.
+3. Run `Desktop Frames.exe`. The first launch migrates legacy shared settings and profile metadata into `AppOptions.json`.
+4. Check your profiles and frames before retiring the backup.
 
+Individual settings live in each profile. A valid, optional `MasterOptions.json` supplies one set of preferences for all profiles. [Settings setup and recovery](tweaks.md#settings-files).
 
 ---
-
 
 ##  License
 
@@ -135,12 +126,3 @@ This project is licensed under the [MIT License](License.md).
 Based on the original **BirdyFences** by HakanKokcu  
 Desktop Frames + is Enhanced and maintained by Nikos Georgousis.  
 Hand Water Pump 2025-2026
-
-
-
-
-
-
-
-
-

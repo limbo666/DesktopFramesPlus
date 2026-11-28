@@ -197,6 +197,16 @@ namespace Desktop_Frames
             );
         }
 
+        internal static Color GetFrameThemeColor(string customColor)
+        {
+            if (!string.IsNullOrEmpty(customColor) && customColor != "Default")
+                return GetColorFromName(customColor);
+
+            return SettingsManager.EnableChameleonMode
+                ? WallpaperColorManager.CurrentWallpaperColor
+                : GetColorFromName(SettingsManager.SelectedColor);
+        }
+
         public static void ApplyTintAndColorToFrame(Window frame, string colorName = null)
         {
             var frameControl = frame.Content as Border; // Matches your structure
@@ -206,25 +216,18 @@ namespace Desktop_Frames
             // We now properly distinguish between an explicit custom color and a global fallback
             bool isDefault = string.IsNullOrEmpty(colorName) || colorName == "Default";
 
-            Color finalColor;
-            if (isDefault)
-            {
-                finalColor = SettingsManager.EnableChameleonMode
-                             ? WallpaperColorManager.CurrentWallpaperColor
-                             : GetColorFromName(SettingsManager.SelectedColor);
-            }
-            else
-            {
-                finalColor = GetColorFromName(colorName);
-            }
+            Color finalColor = GetFrameThemeColor(colorName);
 
             LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Settings,
                 $"ApplyTintAndColorToFrame: TintValue={SettingsManager.TintValue}, Color={(isDefault ? "Default" : colorName)}, Opacity={SettingsManager.TintValue / 100.0}");
 
             // Use TintValue from SettingsManager to determine if tint is applied
-            frameControl.Background = SettingsManager.TintValue > 0
+            frameControl.Background = SettingsManager.TintValue > 0 && finalColor.A > 0
                 ? new SolidColorBrush(finalColor) { Opacity = SettingsManager.TintValue / 100.0 }
-                : Brushes.Transparent;
+                : SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible
+                    ? Brushes.Transparent
+                    // Layered windows need a nonzero pixel alpha to receive mouse input.
+                    : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
 
             // TABS FEATURE: Refresh tab colors when frame color changes
             if (frame is NonActivatingWindow frameWindow)
@@ -282,7 +285,6 @@ namespace Desktop_Frames
 
                 string menuSymbol = menuSymbols[menuIdx];
                 string lockSymbol = lockSymbols[lockIdx];
-                double iconOpacity = (double)SettingsManager.MenuTintValue / 100.0;
 
                 // Get Data List Once
                 var allFrames = Framemanager.GetFrameData();
@@ -347,16 +349,12 @@ namespace Desktop_Frames
                     if (menuIcon != null)
                     {
                         menuIcon.Text = menuSymbol;
-                        menuIcon.BeginAnimation(UIElement.OpacityProperty, null);
-                        menuIcon.Opacity = iconOpacity;
                     }
 
                     var lockIcon = FindChild<TextBlock>(win, "FrameLockIcon");
                     if (lockIcon != null)
                     {
                         lockIcon.Text = lockSymbol;
-                        lockIcon.BeginAnimation(UIElement.OpacityProperty, null);
-                        lockIcon.Opacity = iconOpacity;
 
                         // Re-apply Lock Color (Red/White)
                         bool isLocked = false;
@@ -368,7 +366,9 @@ namespace Desktop_Frames
                             isLocked = lockedStr?.ToLower() == "true";
                         }
                         lockIcon.Foreground = isLocked ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.White;
+                        win.HeaderAppearance?.SetLocked(isLocked);
                     }
+                    win.HeaderAppearance?.ApplySettings();
 
                     // 5. Update Note Text Contrast (if applicable)
                     try
@@ -545,6 +545,9 @@ namespace Desktop_Frames
         private const uint SHGFI_USEFILEATTRIBUTES = 0x10;
         private const uint SHGFI_LINKOVERLAY = 0x000008000; // Show shortcut overlay? Optional.
 
+        [DllImport("user32.dll")]
+        private static extern bool DestroyIcon(IntPtr handle);
+
         public static ImageSource GetShellIcon(string path, bool isFolder)
         {
             try
@@ -592,18 +595,14 @@ namespace Desktop_Frames
 
                 if (shinfo.hIcon == IntPtr.Zero) return null;
 
-                var img = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
-                    shinfo.hIcon,
-                    Int32Rect.Empty,
-                    BitmapSizeOptions.FromEmptyOptions());
-
-                if (img.CanFreeze)
+                try
                 {
+                    var img = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+                        shinfo.hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
                     img.Freeze();
+                    return img;
                 }
-
-                DeleteObject(shinfo.hIcon);
-                return img;
+                finally { DestroyIcon(shinfo.hIcon); }
             }
             catch (Exception ex)
             {

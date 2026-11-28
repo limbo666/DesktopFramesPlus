@@ -29,6 +29,7 @@ namespace Desktop_Frames
 
         private OrganizeRule _selectedRule;
         private List<OrganizeRule> _localRules;
+        private OrganizerRulesSnapshot _rulesSnapshot;
         private bool _isLoadingRule = false; // Prevents dropdowns from overwriting data during load
 
         /// <summary>The preset that lets the user type an extension list by hand.</summary>
@@ -46,20 +47,13 @@ namespace Desktop_Frames
         public AutoOrganizeForm()
         {
             AutoOrganizeManager.Pause(); // Pause while editing rules!
-                                         // Clone rules for safe editing
-            _localRules = AutoOrganizeManager.Rules.Select(r => new OrganizeRule
+            _rulesSnapshot = AutoOrganizeManager.ReadRules();
+            _localRules = _rulesSnapshot.Rules.ToList();
+            Closed += (s, e) =>
             {
-                Id = r.Id,
-                Name = r.Name,
-                Extensions = r.Extensions,
-                NameContains = r.NameContains,
-                TargetFolderPath = r.TargetFolderPath,
-                ConflictAction = r.ConflictAction,
-                AutoCreateFrame = r.AutoCreateFrame,
-                IsEnabled = r.IsEnabled,
-                Priority = r.Priority,
-                LastRun = r.LastRun // <--- FIX: Actually copy the timestamp!
-            }).OrderBy(r => r.Priority).ToList();
+                if (string.Equals(_rulesSnapshot.ProfileDirectory, ProfileManager.CurrentProfileDir, StringComparison.OrdinalIgnoreCase))
+                    AutoOrganizeManager.Resume();
+            };
 
             InitializeModernComponent();
             RefreshList();
@@ -121,7 +115,6 @@ namespace Desktop_Frames
             }
             else if (e.Key == Key.Escape)
             {
-                AutoOrganizeManager.Resume();
                 DialogResult = false;
                 Close();
                 e.Handled = true;
@@ -182,7 +175,7 @@ namespace Desktop_Frames
 
             closeButton.MouseEnter += (s, e) => closeButton.Background = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255));
             closeButton.MouseLeave += (s, e) => closeButton.Background = Brushes.Transparent;
-            closeButton.Click += (s, e) => { AutoOrganizeManager.Resume(); DialogResult = false; Close(); };
+            closeButton.Click += (s, e) => { DialogResult = false; Close(); };
 
             headerGrid.Children.Add(titleText);
             headerGrid.Children.Add(closeButton);
@@ -396,7 +389,7 @@ namespace Desktop_Frames
             Button closeButton = CreateModernSecondaryButton(Strings.BtnClose);
             closeButton.MinWidth = 80;
             closeButton.Margin = new Thickness(0, 0, 10, 0);
-            closeButton.Click += (s, e) => { AutoOrganizeManager.Resume(); DialogResult = false; Close(); };
+            closeButton.Click += (s, e) => { DialogResult = false; Close(); };
 
             Button saveButton = new Button
             {
@@ -666,16 +659,15 @@ namespace Desktop_Frames
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            for (int i = 0; i < _localRules.Count; i++) _localRules[i].Priority = i;
-            AutoOrganizeManager.Rules = _localRules;
-            AutoOrganizeManager.SaveRules();
-
-            // FIX: We removed Stop() and Start() here. 
-            // We want the engine to remain paused until you actually close the window.
-            // When you close it, Resume() will run and process the new rules instantly.
-
-            // Stay open, but confirm save!
-            MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgRulesSaved, Strings.DlgSaved);
+            try
+            {
+                _rulesSnapshot = AutoOrganizeManager.ReplaceRules(_rulesSnapshot.ProfileDirectory, _rulesSnapshot.Revision, _localRules);
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgRulesSaved, Strings.DlgSaved);
+            }
+            catch (Exception ex)
+            {
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgSaveChangesFailed", ex.Message), Strings.DlgSaveError);
+            }
         }
     }
 }

@@ -19,6 +19,8 @@ namespace Desktop_Frames.Layouts
         private static List<LayoutMonitor> displays = new();
         private static readonly HashSet<Window> editing = new();
         private static readonly Dictionary<Window, string> editTopology = new();
+        private static readonly Dictionary<Window, DispatcherTimer> settling = new();
+        private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(500);
         private static readonly TimeSpan SnapshotDelay = TimeSpan.FromSeconds(5);
         private static DispatcherTimer? displayTimer;
         private static DispatcherTimer? dailyTimer;
@@ -46,6 +48,7 @@ namespace Desktop_Frames.Layouts
 
         public static void BeginLoad()
         {
+            FlushWindowEdits();
             FlushPendingSnapshot();
             snapshotTimer?.Stop();
             snapshotDueUtc = DateTime.MinValue;
@@ -140,6 +143,7 @@ namespace Desktop_Frames.Layouts
                 var current = ReadDisplays();
                 if (!LayoutResolver.CanRestore(intended!, current)) { Pause(); return; }
                 displays = current;
+                StopSettling(window);
                 editing.Add(window);
                 editTopology[window] = Topology(current);
             }
@@ -148,16 +152,102 @@ namespace Desktop_Frames.Layouts
 
         public static void EndEdit(Window window)
         {
-            bool wasEditing = editing.Remove(window);
-            editTopology.Remove(window, out var started);
-            if (!wasEditing || !Ready || paused || loading || applying) return;
+            if (!editing.Remove(window) || !Ready || paused || loading || applying) return;
+            // FancyZones can place the window after the native move loop ends.
+            var timer = new DispatcherTimer { Interval = SettleDelay };
+            timer.Tick += (_, _) => CommitWindowEdit(window);
+            settling.Add(window, timer);
+            window.LocationChanged += GeometryChanged;
+            window.SizeChanged += GeometryChanged;
+            window.Closing += ClosingAfterEdit;
+            timer.Start();
+        }
+
+        internal static void EndFrameMove(Window window, bool commit, IReadOnlyList<string>? dockParents)
+        {
+            if (!editing.Remove(window)) return;
+            if (commit)
+                CommitWindowEdit(window, dockParents ?? Array.Empty<string>());
+            else
+                editTopology.Remove(window);
+        }
+
+        private static void GeometryChanged(object sender, EventArgs e)
+        {
+            if (sender is Window window && settling.TryGetValue(window, out var timer))
+            {
+                timer.Stop();
+                timer.Start();
+            }
+        }
+
+        private static void ClosingAfterEdit(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (sender is Window window) CommitWindowEdit(window);
+        }
+
+        private static void StopSettling(Window window)
+        {
+            if (!settling.Remove(window, out var timer)) return;
+            timer.Stop();
+            window.LocationChanged -= GeometryChanged;
+            window.SizeChanged -= GeometryChanged;
+            window.Closing -= ClosingAfterEdit;
+        }
+
+        public static void FlushWindowEdits()
+        {
+            foreach (var window in settling.Keys.ToArray()) CommitWindowEdit(window);
+        }
+
+        private static void CommitWindowEdit(Window window, IReadOnlyList<string>? dockParents = null)
+        {
+            StopSettling(window);
+            if (!editTopology.Remove(window, out var started) || !Ready || paused || loading || applying ||
+                profile != ProfileManager.CurrentProfileDir) return;
             try
             {
                 var current = ReadDisplays();
                 if (Topology(current) != started || !LayoutResolver.CanRestore(intended!, current)) { Pause(); return; }
                 var frame = intended!.Frames.FirstOrDefault(f => f.Id == window.Tag?.ToString());
-                if (frame == null) return;
-                CaptureWindow(frame, window, current);
+                var raw = FrameDataManager.FindFrameById(window.Tag?.ToString());
+                if (frame == null || raw == null) return;
+                var captured = new LayoutFrame { Id = frame.Id, Height = frame.Height };
+                CaptureWindow(captured, window, current);
+                var monitor = current.First(m => m.Id == captured.MonitorId);
+                var json = raw as JObject;
+                var fields = raw as IDictionary<string, object>;
+                if (json == null && fields == null) return;
+                var rollback = new Stack<Action>();
+                try
+                {
+                    FrameDataManager.SetFrameValue(json, fields, "X", (monitor.Left + captured.X * monitor.Width) / monitor.Scale, rollback);
+                    FrameDataManager.SetFrameValue(json, fields, "Y", (monitor.Top + captured.Y * monitor.Height) / monitor.Scale, rollback);
+                    FrameDataManager.SetFrameValue(json, fields, "Width", captured.Width, rollback);
+                    FrameDataManager.SetFrameValue(json, fields, "UnrolledHeight", captured.Height, rollback);
+                    double activeHeight = raw.IsRolled?.ToString().ToLowerInvariant() == "true"
+                        ? Framemanager.GetRolledFrameHeight((object)raw, window as NonActivatingWindow) : captured.Height;
+                    FrameDataManager.SetFrameValue(json, fields, "Height", activeHeight, rollback);
+                    if (dockParents != null)
+                    {
+                        string? parentIds = dockParents.Count == 0 ? null : string.Join(",", dockParents);
+                        FrameDataManager.SetFrameValue(json, fields, "DockedParentId", parentIds, rollback);
+                    }
+                    if (rollback.Count > 0) FrameDataManager.SaveFrameData();
+                }
+                catch
+                {
+                    while (rollback.TryPop(out var restore)) restore();
+                    throw;
+                }
+
+                if (dockParents is { Count: > 0 }) FrameDataManager.DockingMap[frame.Id] = dockParents.ToList();
+                else if (dockParents != null) FrameDataManager.DockingMap.Remove(frame.Id);
+                frame.MonitorId = captured.MonitorId;
+                frame.X = captured.X;
+                frame.Y = captured.Y;
+                frame.Width = captured.Width;
+                frame.Height = captured.Height;
                 // Use current physical identities/origins after a driver re-enumeration.
                 RebindMonitors(current);
                 store!.SaveIntended(intended);
@@ -174,12 +264,13 @@ namespace Desktop_Frames.Layouts
             frame.MonitorId = monitor.Id;
             frame.X = (rect.Left - monitor.Left) / monitor.Width;
             frame.Y = (rect.Top - monitor.Top) / monitor.Height;
-            frame.Width = window.Width;
+            frame.Width = (rect.Right - rect.Left) / monitor.Scale;
             // Roll-up is a visual state; retain the intended expanded height.
             var raw = FrameDataManager.FrameData.FirstOrDefault(f => f.Id?.ToString() == frame.Id);
             var data = raw == null ? new JObject() : JObject.FromObject((object)raw);
-            bool rolled = data["IsRolled"]?.ToString().Equals("true", StringComparison.OrdinalIgnoreCase) == true || window.Height <= 33;
-            frame.Height = rolled ? Number(data, "UnrolledHeight", frame.Height) : window.Height;
+            bool rolled = data["IsRolled"]?.ToString().Equals("true", StringComparison.OrdinalIgnoreCase) == true ||
+                Framemanager.IsFrameAutoRolled(frame.Id) || Framemanager.IsFrameInTransition(frame.Id);
+            frame.Height = rolled ? Number(data, "UnrolledHeight", frame.Height) : (rect.Bottom - rect.Top) / monitor.Scale;
         }
 
         private static void RebindMonitors(List<LayoutMonitor> current)
@@ -260,7 +351,8 @@ namespace Desktop_Frames.Layouts
                 raw.Y = rect.Y / target.Scale;
                 raw.Width = saved.Width;
                 raw.UnrolledHeight = saved.Height;
-                raw.Height = raw.IsRolled?.ToString().ToLowerInvariant() == "true" ? 28 : saved.Height;
+                raw.Height = raw.IsRolled?.ToString().ToLowerInvariant() == "true"
+                    ? Framemanager.GetRolledFrameHeight((object)raw) : saved.Height;
             }
         }
 
@@ -321,7 +413,7 @@ namespace Desktop_Frames.Layouts
                     window.Width = rect.Width / target.Scale;
                     if (!autoRolled)
                     {
-                        window.Height = rolled ? 28 : rect.Height / target.Scale;
+                        window.Height = rolled ? Framemanager.GetRolledFrameHeight((object)raw, window) : rect.Height / target.Scale;
                     }
 
                     // Horizontal position (Left/Width) is always safe: it is
@@ -396,7 +488,7 @@ namespace Desktop_Frames.Layouts
                     if (activeParents.Count == 0) continue;
 
                     double maxParentBottom = activeParents.Max(p => p.Top + p.Height);
-                    double targetTop = maxParentBottom + 10.0;
+                    double targetTop = maxParentBottom + SettingsManager.FrameSnapGap;
 
                     if (Math.Abs(childWindow.Top - targetTop) > 0.5)
                     {
@@ -417,6 +509,7 @@ namespace Desktop_Frames.Layouts
         private static void Pause()
         {
             paused = true;
+            foreach (var window in settling.Keys.ToArray()) StopSettling(window);
             editing.Clear();
             editTopology.Clear();
             SetStatus("LayoutDisplayChanged");
@@ -437,7 +530,7 @@ namespace Desktop_Frames.Layouts
 
         private static void CheckDisplays()
         {
-            if (!Ready || loading || editing.Count > 0) return;
+            if (!Ready || loading || editing.Count > 0 || settling.Count > 0) return;
             try
             {
                 var current = ReadDisplays();
@@ -524,6 +617,7 @@ namespace Desktop_Frames.Layouts
 
         public static void SaveManual(string name)
         {
+            FlushWindowEdits();
             SyncMembership();
             Store.Snapshot(Intended, "manual", string.IsNullOrWhiteSpace(name) ? Strings.LayoutSavedName : name.Trim());
         }
@@ -531,6 +625,7 @@ namespace Desktop_Frames.Layouts
         public static void UseCurrentArrangement()
         {
             var current = ReadDisplays();
+            FlushWindowEdits();
             var replacement = CaptureData(current);
             foreach (var window in Windows)
             {
@@ -549,8 +644,58 @@ namespace Desktop_Frames.Layouts
             SetStatus("LayoutAdopted");
         }
 
+        internal static void SetFrameBounds(string id, string? monitorId, double? x, double? y, double? width, double? height)
+        {
+            FlushWindowEdits();
+            SyncMembership();
+            if (!Ready || Paused)
+                throw new OrganizerRuleConflictException("The saved layout is not ready for geometry changes.");
+            if (FrameDataManager.DockingMap.TryGetValue(id, out var parents) && parents.Count > 0)
+                throw new OrganizerRuleConflictException("Undock the frame before setting its bounds directly.");
+
+            var current = ReadDisplays();
+            var next = Intended;
+            if (!LayoutResolver.CanRestore(next, current))
+                throw new OrganizerRuleConflictException("The monitor layout changed. Restore a compatible layout first.");
+            var frame = next.Frames.FirstOrDefault(candidate => candidate.Id == id)
+                ?? throw new ArgumentException("The frame has no intended geometry.");
+            var monitor = monitorId == null ? next.Monitors.First(m => m.Id == frame.MonitorId) :
+                next.Monitors.FirstOrDefault(m => m.Id == monitorId)
+                ?? throw new ArgumentException("Monitor not found. Use layout monitors.");
+
+            frame.MonitorId = monitor.Id;
+            if (x.HasValue) frame.X = x.Value * monitor.Scale / monitor.Width;
+            if (y.HasValue) frame.Y = y.Value * monitor.Scale / monitor.Height;
+            frame.Width = Math.Min(width ?? frame.Width, monitor.Width / monitor.Scale);
+            frame.Height = Math.Min(height ?? frame.Height, monitor.Height / monitor.Scale);
+            var resolved = LayoutResolver.Resolve(frame, monitor);
+            frame.X = (resolved.X - monitor.Left) / monitor.Width;
+            frame.Y = (resolved.Y - monitor.Top) / monitor.Height;
+            next.Validate();
+
+            var previous = intended!;
+            var previousDisplays = displays;
+            Store.SaveIntended(next);
+            intended = next;
+            displays = current;
+            try
+            {
+                ApplyWindows();
+                QueueSnapshot();
+            }
+            catch
+            {
+                intended = previous;
+                displays = previousDisplays;
+                try { Store.SaveIntended(previous); ApplyWindows(); }
+                catch (Exception rollbackError) { Report(rollbackError); }
+                throw;
+            }
+        }
+
         public static int Restore(SavedLayout selected)
         {
+            FlushWindowEdits();
             selected.Validate();
             var current = ReadDisplays();
             if (!LayoutResolver.CanRestore(selected, current))

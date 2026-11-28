@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,11 +13,12 @@ using System.Windows.Media.Imaging;
 
 namespace Desktop_Frames
 {
-    public static class OptionsFormManager
+    public static partial class OptionsFormManager
     {
         private static int _lastSelectedTabIndex = 0;
         private static TabControl _tabControl;
         private static Window _optionsWindow;
+        internal static bool IsOptionsOpen => _optionsWindow?.IsVisible == true;
         private static Color _userAccentColor;
 
         // Colors for tabs
@@ -249,6 +250,8 @@ namespace Desktop_Frames
 
             if (!MessageBoxesManager.ShowCustomYesNoMessageBox(Strings.MsgRestartForLanguage, Strings.DlgRestartRequired))
                 return;
+
+            if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
 
             try
             {
@@ -572,12 +575,25 @@ namespace Desktop_Frames
 
             CreateSectionHeader(c, Strings.SecStartup, _userAccentColor);
             CreateCheckBox(c, Strings.OptStartWithWindows, "StartWithWindows", TrayManager.IsStartWithWindows);
+            CreateCheckBox(c, Strings.Get("OptAllowMultipleInstances"), "AllowMultipleInstances", SettingsManager.DisableSingleInstance);
 
             CreateSectionHeader(c, Strings.SecSelections, _userAccentColor);
             CreateCheckBox(c, Strings.OptSingleClick, "SingleClickToLaunch", SettingsManager.SingleClickToLaunch);
-            CreateCheckBox(c, Strings.OptSnapNearFrames, "EnableSnapNearFrames", SettingsManager.IsSnapEnabled);
+            var snapNearFrames = CreateCheckBoxReturn(c, Strings.OptSnapNearFrames, "EnableSnapNearFrames", SettingsManager.IsSnapEnabled);
+            var screenEdgeGap = CreateSliderControl(c, Strings.Get("LblScreenEdgeGap"), "ScreenEdgeGap",
+                SettingsManager.ScreenEdgeGap, SettingsManager.MaximumSnapGap, min: 0);
+            var frameSnapGap = CreateSliderControl(c, Strings.Get("LblFrameSnapGap"), "FrameSnapGap",
+                SettingsManager.FrameSnapGap, SettingsManager.MaximumSnapGap, min: 0);
+            void UpdateGapControls()
+            {
+                screenEdgeGap.IsEnabled = frameSnapGap.IsEnabled = snapNearFrames.IsChecked == true;
+            }
+            UpdateGapControls();
+            snapNearFrames.Checked += (_, _) => UpdateGapControls();
+            snapNearFrames.Unchecked += (_, _) => UpdateGapControls();
             CreateCheckBox(c, Strings.OptDimensionSnap, "EnableDimensionSnap", SettingsManager.EnableDimensionSnap);
             CreateCheckBox(c, Strings.OptRecycleBin, "UseRecycleBin", SettingsManager.UseRecycleBin);
+            AddIntegrationSection(c);
 
             t.Content = new ScrollViewer { Content = c, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             _tabControl.Items.Add(t);
@@ -714,6 +730,27 @@ namespace Desktop_Frames
             portalViewGrid.Children.Add(lblPortalView);
             portalViewGrid.Children.Add(cbPortalView);
             c.Children.Add(portalViewGrid);
+
+            Grid idleHeaderGrid = new Grid { Margin = new Thickness(15, 8, 0, 8) };
+            idleHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(205) });
+            idleHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
+            idleHeaderGrid.Children.Add(new TextBlock
+            {
+                Text = Strings.Get("LblIdleFrameHeaders"), FontFamily = new FontFamily("Segoe UI"), FontSize = 13,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            var idleHeaders = new ComboBox
+            {
+                Name = "IdleFrameHeadersComboBox", Height = 25, FontFamily = new FontFamily("Segoe UI"), FontSize = 13,
+                VerticalAlignment = VerticalAlignment.Center, SelectedValuePath = "Tag"
+            };
+            idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersAlwaysVisible"), Tag = IdleFrameHeaderMode.AlwaysVisible });
+            idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersDimTitles"), Tag = IdleFrameHeaderMode.DimTitles });
+            idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersHideTitles"), Tag = IdleFrameHeaderMode.HideTitles });
+            idleHeaders.SelectedValue = SettingsManager.IdleFrameHeaders;
+            Grid.SetColumn(idleHeaders, 1);
+            idleHeaderGrid.Children.Add(idleHeaders);
+            c.Children.Add(idleHeaderGrid);
 
             CreateCheckBox(c, Strings.OptPortalWatermark, "EnablePortalWatermark", SettingsManager.ShowBackgroundImageOnPortalFrames);
             var n = CreateCheckBoxReturn(c, Strings.OptNoteWatermark, "EnableNoteWatermark", false);
@@ -1234,7 +1271,7 @@ namespace Desktop_Frames
         private static CheckBox CreateCheckBoxReturn(StackPanel p, string t, string n, bool c) { var cb = new CheckBox { Name = n, Content = t, IsChecked = c, FontFamily = new FontFamily("Segoe UI"), FontSize = 13, Margin = new Thickness(15, 8, 0, 8) }; p.Children.Add(cb); return cb; }
 
         // FIX: Added 'max' parameter (defaulting to 100) to fix the Tint sliders while supporting AutoHideTime
-        private static void CreateSliderControl(StackPanel p, string l, string n, int v, int max = 100)
+        private static Grid CreateSliderControl(StackPanel p, string l, string n, int v, int max = 100, int min = 1)
         {
             Grid g = new Grid { Margin = new Thickness(15, 5, 0, 5) };
 
@@ -1246,12 +1283,12 @@ namespace Desktop_Frames
 
             // UI FIX: Changed HorizontalAlignment to Left so labels sit flush on the left margin
             TextBlock lbl = new TextBlock { Text = l, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 10, 0) };
-            Slider sl = new Slider { Name = n, Minimum = 1, Maximum = max, Value = v, TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+            Slider sl = new Slider { Name = n, Minimum = min, Maximum = max, Value = v, TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
 
             // --- TRIAL: Replaced TextBlock with interconnected NumericTextBox for micro-adjustments ---
             NumericTextBox nud = new NumericTextBox
             {
-                Minimum = 1,
+                Minimum = min,
                 Maximum = max,
                 Value = v,
                 Width = 55, // Exactly half of the standard width used in CustomizeFrameForm, plus a tiny bit for 3-digit numbers
@@ -1267,6 +1304,7 @@ namespace Desktop_Frames
             Grid.SetColumn(lbl, 0); Grid.SetColumn(sl, 1); Grid.SetColumn(nud, 2);
             g.Children.Add(lbl); g.Children.Add(sl); g.Children.Add(nud);
             p.Children.Add(g);
+            return g;
         }
 
         private static void CreateIconRadioButtonGroup(StackPanel p, string gName, Dictionary<string, int> icons, int sel)
@@ -1366,6 +1404,7 @@ namespace Desktop_Frames
                 bool tempPortalImageState = SettingsManager.ShowBackgroundImageOnPortalFrames;
                 bool newPortalWatermarkState = false;
                 bool newShowInTrayState = false;
+                int previousFrameGap = SettingsManager.FrameSnapGap;
 
                 // 1. General (Tab 0)
                 var generalContent = (StackPanel)((ScrollViewer)((TabItem)_tabControl.Items[0]).Content).Content;
@@ -1374,10 +1413,19 @@ namespace Desktop_Frames
                     if (child is CheckBox cb)
                     {
                         if (cb.Name == "StartWithWindows" && cb.IsChecked != TrayManager.IsStartWithWindows) TrayManager.Instance?.ToggleStartWithWindows(cb.IsChecked == true);
+                        if (cb.Name == "AllowMultipleInstances") SettingsManager.DisableSingleInstance = cb.IsChecked == true;
                         if (cb.Name == "SingleClickToLaunch") SettingsManager.SingleClickToLaunch = cb.IsChecked == true;
                         if (cb.Name == "EnableSnapNearFrames") SettingsManager.IsSnapEnabled = cb.IsChecked == true;
                         if (cb.Name == "EnableDimensionSnap") SettingsManager.EnableDimensionSnap = cb.IsChecked == true;
                         if (cb.Name == "UseRecycleBin") SettingsManager.UseRecycleBin = cb.IsChecked == true;
+                    }
+                    else if (child is Grid row)
+                    {
+                        foreach (var gap in row.Children.OfType<Slider>())
+                        {
+                            if (gap.Name == "ScreenEdgeGap") SettingsManager.ScreenEdgeGap = (int)gap.Value;
+                            if (gap.Name == "FrameSnapGap") SettingsManager.FrameSnapGap = (int)gap.Value;
+                        }
                     }
                 }
 
@@ -1429,6 +1477,9 @@ namespace Desktop_Frames
                         {
                             SettingsManager.DefaultPortalView = (pvCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? SettingsManager.DefaultPortalView;
                         }
+                        var idleHeaders = intGrid.Children.OfType<ComboBox>().FirstOrDefault(c => c.Name == "IdleFrameHeadersComboBox");
+                        if (idleHeaders?.SelectedValue is IdleFrameHeaderMode headerMode)
+                            SettingsManager.IdleFrameHeaders = headerMode;
                     }
                 }
 
@@ -1539,7 +1590,6 @@ namespace Desktop_Frames
 
                 if (hotkeysChanged)
                 {
-                    SettingsManager.BroadcastHotkeysToAllProfiles();
                     MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgHotkeysSavedRestartNeeded, Strings.DlgRestartRequired);
                 }
 
@@ -1595,6 +1645,7 @@ namespace Desktop_Frames
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Settings, "Options saved successfully");
 
                 if (tempPortalImageState != newPortalWatermarkState) TrayManager.reloadallFrames();
+                if (SettingsManager.FrameSnapGap != previousFrameGap) Layouts.LayoutManager.RepositionDockedChildren();
                 TrayManager.Instance?.UpdateTrayIcon();
                 Utility.UpdateFrameVisuals();
 
@@ -1697,6 +1748,8 @@ namespace Desktop_Frames
         {
             if (MessageBoxesManager.ShowCustomYesNoMessageBox(Strings.MsgConfirmFactoryReset, Strings.DlgFactoryReset))
             {
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
+
                 // KISS: Hijack cursor to show processing
                 System.Windows.Application.Current?.Dispatcher.Invoke(() => System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait);
                 try

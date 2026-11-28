@@ -131,7 +131,7 @@ namespace Desktop_Frames
 
             if (meta.ForceKillSwitch)
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() => System.Windows.Application.Current.Shutdown());
+                System.Windows.Application.Current.Dispatcher.Invoke(App.RequestShutdown);
                 return;
             }
 

@@ -1,4 +1,4 @@
-﻿using DesktopFrames;
+using DesktopFrames;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Linq;
@@ -21,33 +21,16 @@ namespace Desktop_Frames
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
-            // --- 1. INITIALIZE PROFILES & SETTINGS FIRST ---
-            // This ensures we know the user's true DisableSingleInstance preference immediately
-            try
+            var appOptions = AppOptionsStore.Current.Load();
+            bool isNewInstance;
+            try { _mutex = new Mutex(false, UNIQUE_APP_NAME, out isNewInstance); }
+            catch (Exception ex) when (AppOptionsStore.IsStorageError(ex))
             {
-                ProfileManager.Initialize();
-                System.IO.Directory.SetCurrentDirectory(ProfileManager.CurrentProfileDir);
-                SettingsManager.LoadSettings();
-                // Before any window is built, or half the interface would be
-                // laid out in the language the setting is replacing.
-                Desktop_Frames.Localization.Strings.SetLanguage(SettingsManager.Language);
-            }
-            catch (Exception ex)
-            {
-                // English on purpose, and it has to stay that way: this runs when the
-                // block above failed, and that block is what loads the settings and the
-                // language. Strings would have nothing to read.
-                MessageBox.Show($"Profile Initialization Error: {ex.Message}", "Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Strings.Get("MsgProfileSystemError", ex.Message), Strings.DlgError);
                 Shutdown();
                 return;
             }
-
-            // --- 2. SINGLE INSTANCE PROTECTION START ---
-            bool isNewInstance;
-            _mutex = new Mutex(true, UNIQUE_APP_NAME, out isNewInstance);
-
-            // Only exit if it's not a new instance AND the user hasn't explicitly disabled the check
-            if (!isNewInstance && !SettingsManager.DisableSingleInstance)
+            if (!isNewInstance && !appOptions.AllowsMultipleInstances)
             {
                 // --- DEBUGGING GHOSTS START ---
                 try
@@ -78,6 +61,10 @@ namespace Desktop_Frames
 
             try
             {
+                ProfileManager.Initialize();
+                System.IO.Directory.SetCurrentDirectory(ProfileManager.CurrentProfileDir);
+                SettingsManager.LoadSettings();
+                Strings.SetLanguage(SettingsManager.Language);
                 // --- NEW: Sanitize Registry on Startup ---
                 RegistryHelper.DeleteTrigger();
 
@@ -86,9 +73,6 @@ namespace Desktop_Frames
 
                 // 3. Continue Normal Startup
                 {
-                    // Initialize settings (Now loads from Profile/options.json)
-                    SettingsManager.LoadSettings();
-
                     // --- NEW: Self-Heal Context Menu Path ---
                     // Ensures the registry key points to the current EXE location
                     RegistryHelper.RefreshContextMenuPath();
@@ -166,6 +150,15 @@ namespace Desktop_Frames
 
 
 
+                    DesktopFrames.CommandLine.CliIntegration.Initialize(Dispatcher,
+                        e.Args.Contains("--enable-cli", StringComparer.OrdinalIgnoreCase));
+
+                    if (!appOptions.CanWrite)
+                        Dispatcher.BeginInvoke(new Action(() => MessageBoxesManager.ShowOKOnlyMessageBoxForm(
+                            Strings.Get("MsgAppOptionsFallback"), Strings.DlgError)));
+                    if (appOptions.RecoveryNotice != null)
+                        LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Settings,
+                            $"AppOptions startup recovery: {appOptions.RecoveryNotice}");
                     // --- NEW: Direct Draw Mode Check ---
                     // If this MAIN instance was started via Context Menu, trigger draw mode now.
                     // Use the same robust check as above.
@@ -187,8 +180,23 @@ namespace Desktop_Frames
             }
         }
 
+        internal static void RequestShutdown()
+        {
+            if (NoteFramemanager.TryFlushPendingNotes(showError: true))
+                Current.Shutdown();
+        }
+
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            base.OnSessionEnding(e);
+            if (!e.Cancel && !NoteFramemanager.TryFlushPendingNotes())
+                e.Cancel = true;
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
+            DesktopFrames.CommandLine.CliIntegration.Stop();
+            AutoOrganizeManager.Stop();
             InterCore.Cleanup();
             try
             {
@@ -204,6 +212,7 @@ namespace Desktop_Frames
             catch { }
 
             _trayManager?.Dispose();
+            _mutex?.Dispose();
             base.OnExit(e);
         }
 

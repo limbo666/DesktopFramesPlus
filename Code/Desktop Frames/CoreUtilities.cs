@@ -90,7 +90,9 @@ namespace Desktop_Frames
         /// Category: File Filtering
         /// Moved from: PortalFramemanager.IsTemporaryFile
         /// </summary>
-        public static bool IsTemporaryFile(string filePath)
+        public static bool IsTemporaryFile(string filePath) => IsTemporaryFile(filePath, null);
+
+        internal static bool IsTemporaryFile(string filePath, FileAttributes? attributes)
         {
             if (string.IsNullOrEmpty(filePath))
                 return true;
@@ -118,26 +120,19 @@ namespace Desktop_Frames
             if (fileName == "Thumbs.db" || fileName == "desktop.ini" || fileName == ".DS_Store")
                 return true;
 
-            // Try to check file attributes if file exists
-            try
+            if (attributes == null)
             {
-                if (System.IO.File.Exists(filePath) || Directory.Exists(filePath))
+                try
                 {
-                    FileAttributes attributes = System.IO.File.GetAttributes(filePath);
-                    if ((attributes & FileAttributes.Hidden) == FileAttributes.Hidden ||
-                        (attributes & FileAttributes.System) == FileAttributes.System ||
-                        (attributes & FileAttributes.Temporary) == FileAttributes.Temporary)
-                    {
-                        return true;
-                    }
+                    attributes = System.IO.File.GetAttributes(filePath);
+                }
+                catch
+                {
+                    return false;
                 }
             }
-            catch
-            {
-                // If we can't check attributes, continue with other checks
-            }
 
-            return false;
+            return (attributes.Value & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.Temporary)) != 0;
         }
         #endregion
 

@@ -78,9 +78,7 @@ namespace Desktop_Frames.Plugins
             {
                 Background = new SolidColorBrush(Color.FromArgb(200, 10, 10, 10)),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment = VerticalAlignment.Stretch,
-                // Adjust this global margin to center the whole terminal block inside the frame safely
-                Margin = new Thickness(4, 4, 20, 18)
+                VerticalAlignment = VerticalAlignment.Stretch
             };
 
             _rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Output area
@@ -97,7 +95,6 @@ namespace Desktop_Frames.Plugins
                 FontSize = _fontSize,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Padding = new Thickness(5),
-                Margin = new Thickness(0, 0, 6, 0),
                 Document = new FlowDocument { PagePadding = new Thickness(0), LineHeight = 1.5 }
             };
 
@@ -116,8 +113,7 @@ namespace Desktop_Frames.Plugins
             // Input Area
             Grid inputGrid = new Grid
             {
-                Background = new SolidColorBrush(Color.FromArgb(255, 20, 20, 20)),
-                Margin = new Thickness(0, 0, 6, 12) // Clears the bottom edge and the resize grip
+                Background = new SolidColorBrush(Color.FromArgb(255, 20, 20, 20))
             };
             inputGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             inputGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

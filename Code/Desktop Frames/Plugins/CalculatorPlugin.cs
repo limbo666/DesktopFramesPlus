@@ -121,9 +121,6 @@ namespace Desktop_Frames.Plugins
             _rootGrid = new Grid
             {
                 Background = _rootBgBrush,
-                // Thickness(Left, Top, Right, Bottom)
-                // Increase the 3rd (Right) and 4th (Bottom) values to pull the entire plugin inward away from the frame edges:
-                Margin = new Thickness(5, 5, 25, 10),
                 MinWidth = 220
             };
 
@@ -166,7 +163,7 @@ namespace Desktop_Frames.Plugins
                 BorderBrush = _displayBorderBrush,
                 BorderThickness = new Thickness(1.5),
                 CornerRadius = new CornerRadius(6),
-                Margin = new Thickness(10, 5, 10, 15), // The Memorized Margin Blueprint
+                Margin = new Thickness(10, 5, 10, 5),
                 Height = 80,
                 Padding = new Thickness(10)
             };
@@ -272,7 +269,7 @@ namespace Desktop_Frames.Plugins
             {
                 Background = new SolidColorBrush(Color.FromArgb(10, 255, 255, 255)),
                 CornerRadius = new CornerRadius(4),
-                Margin = new Thickness(10, 5, 10, 15), // The Memorized Margin Blueprint
+                Margin = new Thickness(10, 5, 10, 5),
                 Padding = new Thickness(5),
                 Height = 65,
                 Visibility = Visibility.Collapsed
@@ -311,7 +308,7 @@ namespace Desktop_Frames.Plugins
             // --- 3. Virtual Keypad Card ---
             _keypadCard = new Border
             {
-                Margin = new Thickness(10, 5, 10, 15), // The Memorized Margin Blueprint
+                Margin = new Thickness(10, 5, 10, 5),
                 Visibility = Visibility.Collapsed,
                 MinHeight = 200
             };

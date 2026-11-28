@@ -72,8 +72,6 @@ namespace Desktop_Frames.Plugins
 
             _rootGrid = new Grid
             {
-                // Master UI Spacing Blueprint
-                Margin = new Thickness(5, 5, 25, 10),
                 MinWidth = 240
             };
 
@@ -82,7 +80,7 @@ namespace Desktop_Frames.Plugins
                 Background = Brushes.Transparent, // Matches the frame's background
                 BorderThickness = new Thickness(0), // Removed the inner border
                 // Internal Card Blueprint
-                Margin = new Thickness(10, 5, 10, 15),
+                Margin = new Thickness(10, 5, 10, 5),
                 Padding = new Thickness(10, 5, 10, 5)
             };
 

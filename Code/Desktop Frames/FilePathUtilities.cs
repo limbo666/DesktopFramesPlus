@@ -14,6 +14,15 @@ namespace Desktop_Frames
     /// </summary>
     public static class FilePathUtilities
     {
+        internal static void WriteShortcutFile(string shortcutPath, string targetPath, bool isFolder)
+        {
+            WshShell shell = new WshShell();
+            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
+            shortcut.TargetPath = targetPath;
+            if (isFolder) shortcut.WorkingDirectory = targetPath;
+            shortcut.Save();
+        }
+
 
         #region Unicode Shortcut Resolution - Used by: Framemanager (UpdateIcon, ClickEventAdder, LaunchItem)
         /// <summary>

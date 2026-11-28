@@ -2199,4 +2199,88 @@ Manual, pinned and the newest automatic/safety snapshot will be kept.</value>
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Monitor Layout Preview</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Integration</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Enable local CLI access (takes effect immediately)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>Open CLI history</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>Delete CLI history</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI is off</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>CLI client is missing. Restore dfp.exe beside Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>Testing CLI connection…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>CLI listener is unavailable</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI responded successfully</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>CLI client did not respond successfully. Check the client files and try again.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI is listening</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>CLI integration error: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Delete the current and previous CLI history files?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Idle text color</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Idle text preview</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Idle text preview · Adjusted for contrast</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Idle frame headers</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Always visible</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Dim titles</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Hide titles</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Screen edge gap</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Gap between frames</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Extra Large</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Frame is locked (click to unlock)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Frame is unlocked (click to lock)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Allow multiple instances (next launch)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Shared settings could not be opened or saved. Desktop Frames+ is using the available legacy settings. Check AppOptions.json and its backup beside the executable.</value>
+  </data>
 </root>

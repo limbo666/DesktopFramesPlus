@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -264,7 +264,17 @@ namespace Desktop_Frames
                 }
 
                 string formattedJson = JsonConvert.SerializeObject(serializedData, Formatting.Indented);
-                File.WriteAllText(_jsonFilePath, formattedJson);
+                string temporary = _jsonFilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    File.WriteAllText(temporary, formattedJson);
+                    if (File.Exists(_jsonFilePath)) File.Replace(temporary, _jsonFilePath, null);
+                    else File.Move(temporary, _jsonFilePath);
+                }
+                finally
+                {
+                    if (File.Exists(temporary)) File.Delete(temporary);
+                }
                 Layouts.LayoutManager.ConfigurationSaved();
 
                 LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Settings,
@@ -284,6 +294,25 @@ namespace Desktop_Frames
         /// Creates new frame with proper defaults - moved from Framemanager.CreateNewFrame
         /// Category: Frame Creation
         /// </summary>
+        internal static System.Dynamic.ExpandoObject BuildFrame(string title, string itemsType, double x, double y,
+            string customColor = null, string customLaunchEffect = null)
+        {
+            var frame = new System.Dynamic.ExpandoObject();
+            IDictionary<string, object> properties = frame;
+            properties["Id"] = Guid.NewGuid().ToString();
+            properties["Title"] = title;
+            properties["ItemsType"] = itemsType;
+            properties["X"] = x;
+            properties["Y"] = y;
+            properties["Width"] = 230;
+            properties["Height"] = 130;
+            properties["Items"] = itemsType == "Portal" ? "" : new JArray();
+            properties["IsLocked"] = "false";
+            properties["AutoRoll"] = "false";
+            ApplyFrameDefaults(properties, customColor, customLaunchEffect);
+            return frame;
+        }
+
         public static dynamic CreateNewFrame(string title, string itemsType, double x = 20, double y = 20,
             string customColor = null, string customLaunchEffect = null)
         {
@@ -293,24 +322,7 @@ namespace Desktop_Frames
                 string frameName = (itemsType != "Portal") ?
                     CoreUtilities.GenerateRandomName() : title;
 
-                // Create new frame object
-                dynamic newFrame = new System.Dynamic.ExpandoObject();
-                newFrame.Id = Guid.NewGuid().ToString();
-                IDictionary<string, object> newframeDict = newFrame;
-
-                // Set basic properties
-                newframeDict["Title"] = frameName;
-                newframeDict["X"] = x;
-                newframeDict["Y"] = y;
-                newframeDict["Width"] = 230;
-                newframeDict["Height"] = 130;
-                newframeDict["ItemsType"] = itemsType;
-
-                // Set items based on frame type
-                newframeDict["Items"] = itemsType == "Portal" ? "" : new JArray();
-
-                // Apply default properties with simple validation
-                ApplyFrameDefaults(newframeDict, customColor, customLaunchEffect);
+                dynamic newFrame = BuildFrame(frameName, itemsType, x, y, customColor, customLaunchEffect);
 
                 // Add to data collection and save
                 _frameData.Add(newFrame);
@@ -491,6 +503,34 @@ namespace Desktop_Frames
         #endregion
 
         #region Data Access Helpers - Used by: Various managers
+        internal static void SetFrameValue(JObject json, IDictionary<string, object> fields, string key,
+            object value, Stack<Action> rollback)
+        {
+            if (json != null)
+            {
+                var previous = json[key];
+                var next = value == null ? JValue.CreateNull() : JToken.FromObject(value);
+                if (JToken.DeepEquals(previous, next)) return;
+                rollback.Push(() =>
+                {
+                    if (previous == null) json.Remove(key);
+                    else json[key] = previous;
+                });
+                json[key] = next;
+            }
+            else
+            {
+                bool existed = fields.TryGetValue(key, out var previous);
+                if (existed && Equals(previous, value)) return;
+                rollback.Push(() =>
+                {
+                    if (existed) fields[key] = previous;
+                    else fields.Remove(key);
+                });
+                fields[key] = value;
+            }
+        }
+
         /// <summary>
         /// Finds frame by ID with null safety
         /// Used by: Framemanager, CustomizeFrameForm, various operations
@@ -522,13 +562,21 @@ namespace Desktop_Frames
                 if (index >= 0)
                 {
                     dynamic actualFrame = _frameData[index];
-                    IDictionary<string, object> dict = actualFrame is IDictionary<string, object> d ?
-                        d : ((JObject)actualFrame).ToObject<IDictionary<string, object>>();
-
-                    if (parentIds != null && parentIds.Count > 0) dict["DockedParentId"] = string.Join(",", parentIds);
-                    else if (dict.ContainsKey("DockedParentId")) dict.Remove("DockedParentId");
-
-                    _frameData[index] = JObject.FromObject(dict);
+                    string parents = parentIds == null ? "" : string.Join(",", parentIds);
+                    if (actualFrame is JObject json)
+                    {
+                        if ((json.Value<string>("DockedParentId") ?? "") == parents) return;
+                        if (parents.Length == 0) json.Remove("DockedParentId");
+                        else json["DockedParentId"] = parents;
+                    }
+                    else if (actualFrame is IDictionary<string, object> fields)
+                    {
+                        fields.TryGetValue("DockedParentId", out var previous);
+                        if ((previous?.ToString() ?? "") == parents) return;
+                        if (parents.Length == 0) fields.Remove("DockedParentId");
+                        else fields["DockedParentId"] = parents;
+                    }
+                    else return;
                     SaveFrameData();
                     LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Saved persistent multi-snap: '{childId}' -> '{string.Join(",", parentIds ?? new List<string>())}'");
                 }
@@ -592,10 +640,11 @@ namespace Desktop_Frames
                                 bool isParentRolled = false;
                                 try { isParentRolled = parentFrame.IsRolled?.ToString().ToLower() == "true"; } catch { }
 
-                                double activeParentHeight = isParentRolled ? 28.0 : Convert.ToDouble(parentFrame.UnrolledHeight?.ToString() ?? "130");
+                                double activeParentHeight = isParentRolled
+                                    ? Framemanager.GetRolledFrameHeight((object)parentFrame)
+                                    : Convert.ToDouble(parentFrame.UnrolledHeight?.ToString() ?? "130");
 
-                                // Anchor exactly 10px below the active bottom edge (matching runtime CascadeStack)
-                                double expectedMinY = parentY + activeParentHeight + 10.0;
+                                double expectedMinY = parentY + activeParentHeight + SettingsManager.FrameSnapGap;
 
                                 if (expectedMinY > maxExpectedMinY) maxExpectedMinY = expectedMinY;
                             }

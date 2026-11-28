@@ -50,8 +50,7 @@ namespace Desktop_Frames.Plugins
             {
                 Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(8)
+                VerticalAlignment = VerticalAlignment.Center
             };
 
             _layoutGrid = new Grid();

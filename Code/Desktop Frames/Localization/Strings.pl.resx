@@ -2199,4 +2199,88 @@ Migawki ręczne, przypięte oraz najnowsza migawka automatyczna lub bezpieczeńs
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Podgląd układu monitorów</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Integracja</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Włącz lokalny dostęp przez CLI (działa od razu)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Sprawdź połączenie</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>Otwórz historię CLI</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>Usuń historię CLI</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>Dostęp przez CLI jest wyłączony</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>Brakuje klienta CLI. Przywróć plik dfp.exe w folderze Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>Sprawdzanie połączenia z CLI…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>Usługa połączeń CLI jest niedostępna</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI odpowiedział prawidłowo</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>Klient CLI nie odpowiedział prawidłowo. Sprawdź pliki klienta i spróbuj ponownie.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI oczekuje na połączenia</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Błąd integracji CLI: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Usunąć bieżący i poprzedni plik historii CLI?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Kolor tekstu w spoczynku</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Podgląd tekstu w spoczynku</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Podgląd tekstu w spoczynku · Dostosowano kontrast</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Nagłówki ramek w spoczynku</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Zawsze widoczne</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Przyciemnij tytuły</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Ukryj tytuły</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Odstęp od krawędzi ekranu</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Odstęp między ramkami</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Bardzo duży</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Ramka jest zablokowana (kliknij, aby odblokować)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Ramka jest odblokowana (kliknij, aby zablokować)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Zezwalaj na wiele instancji (od następnego uruchomienia)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Nie udało się otworzyć lub zapisać wspólnych ustawień. Desktop Frames+ korzysta z dostępnych wcześniejszych ustawień. Sprawdź plik AppOptions.json i jego kopię zapasową w folderze programu.</value>
+  </data>
 </root>

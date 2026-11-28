@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -636,6 +636,7 @@ namespace Desktop_Frames
                 _cmbTitleTextColor.SelectedIndex = 0;
                 _cmbTitleTextSize.SelectedIndex = 0;
                 _cmbIconSize.SelectedIndex = 0;
+                _cmbPortalView.SelectedIndex = 0;
                 _cmbTextColor.SelectedIndex = 0;
 
                 // Reset numeric controls to specified defaults
@@ -656,50 +657,23 @@ namespace Desktop_Frames
             }
         }
 
-        private void SaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                if (_isCtrlPressed)
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Save to all clicked");
-                    ApplyChangesToAll();
-                }
-                else
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Save button clicked for frame '{_frame.Title}'");
-                    ApplyChanges(); // Call shared logic
-                }
-                this.Close();   // Close the form
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error saving settings: {ex.Message}");
-                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgSaveSettingsFailed", ex.Message), Strings.DlgSaveError);
-            }
-        }
+        private void SaveButton_Click(object sender, RoutedEventArgs e) => CommitFromButton(closeAfterSave: true);
 
-        private void ApplyButton_Click(object sender, RoutedEventArgs e)
+        private void ApplyButton_Click(object sender, RoutedEventArgs e) => CommitFromButton(closeAfterSave: false);
+
+        private void CommitFromButton(bool closeAfterSave)
         {
             try
             {
-                if (_isCtrlPressed)
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Apply to all clicked");
-                    ApplyChangesToAll();
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Global changes applied successfully without closing form");
-                }
-                else
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Apply button clicked for frame '{_frame.Title}'");
-                    ApplyChanges(); // Call shared logic (Does NOT close the form)
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Changes applied successfully without closing form");
-                }
+                ApplyChanges((Keyboard.Modifiers & ModifierKeys.Control) != 0);
+                if (closeAfterSave) Close();
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying settings: {ex.Message}");
-                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgApplySettingsFailed", ex.Message), Strings.DlgApplyError);
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error saving customization: {ex.Message}");
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(
+                    Strings.Get(closeAfterSave ? "MsgSaveSettingsFailed" : "MsgApplySettingsFailed", ex.Message),
+                    closeAfterSave ? Strings.DlgSaveError : Strings.DlgApplyError);
             }
         }
 
@@ -807,143 +781,89 @@ namespace Desktop_Frames
         #endregion
 
         #region Value Loading and Saving Methods - Helper Methods for Loading Values
-        /// <summary>
-        /// Shared logic to commit changes to JSON and update the runtime UI
-        /// </summary>
-        private void ApplyChanges()
+        private void ApplyChanges(bool allFrames)
         {
-            ApplyRuntimeChanges(); // --- SPEED FIX: Update visuals instantly first ---
-            SaveAllPropertiesToJson(); // Then save to JSON
-            _result = true; // Mark as successful so if they close later, it counts as saved
-        }
+            string sourceId = _frame.Id?.ToString();
+            dynamic source = FrameDataManager.FindFrameById(sourceId);
+            if (source == null) throw new InvalidOperationException(Strings.DlgLoadError);
 
-        /// <summary>
-        /// Commits changes to ALL frames globally and updates their runtime UI
-        /// </summary>
-        private async void ApplyChangesToAll()
-        {
+            string sourceType = source.ItemsType?.ToString();
+            var commonSettings = new Dictionary<string, object>
+            {
+                ["CustomColor"] = GetDropdownValue(_cmbCustomColor),
+                ["FrameBorderColor"] = GetDropdownValue(_cmbframeBorderColor),
+                ["FrameBorderThickness"] = _nudframeBorderThickness.Value,
+                ["TitleTextColor"] = GetDropdownValue(_cmbTitleTextColor),
+                ["TitleTextSize"] = GetDropdownValue(_cmbTitleTextSize),
+                ["BoldTitleText"] = (_chkBoldTitleText.IsChecked == true) ? "true" : "false"
+            };
+            var iconSettings = new Dictionary<string, object>();
+            if (sourceType == "Data" && _cmbIconSize.IsEnabled)
+            {
+                iconSettings["CustomLaunchEffect"] = GetDropdownValue(_cmbCustomLaunchEffect);
+                iconSettings["IconSize"] = GetDropdownValue(_cmbIconSize);
+                iconSettings["IconSpacing"] = _nudIconSpacing.Value;
+                iconSettings["TextColor"] = GetDropdownValue(_cmbTextColor);
+                iconSettings["DisableTextShadow"] = _chkDisableTextShadow.IsChecked == true ? "true" : "false";
+                iconSettings["GrayscaleIcons"] = _chkGrayscaleIcons.IsChecked == true ? "true" : "false";
+            }
+            string portalView = sourceType == "Portal" && _cmbPortalView.IsEnabled
+                ? GetDropdownValue(_cmbPortalView) ?? SettingsManager.DefaultPortalView : null;
+
+            var rollback = new Stack<Action>();
+            var windows = Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
+            var updates = new List<(NonActivatingWindow Window, object Frame, bool PortalViewChanged, bool IconAppearanceChanged)>();
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Applying customization changes to ALL frames globally.");
-
-                // 1. Gather values from UI once
-                string customColor = GetDropdownValue(_cmbCustomColor);
-                string customLaunchEffect = GetDropdownValue(_cmbCustomLaunchEffect);
-                string frameBorderColor = GetDropdownValue(_cmbframeBorderColor);
-                string frameBorderThickness = _nudframeBorderThickness.Value.ToString();
-                string titleTextColor = GetDropdownValue(_cmbTitleTextColor);
-                string titleTextSize = GetDropdownValue(_cmbTitleTextSize);
-                string boldTitleText = (_chkBoldTitleText.IsChecked ?? false).ToString().ToLower();
-                string portalView = GetDropdownValue(_cmbPortalView); // --- NEW: Get Portal View for broadcast ---
-                string iconSize = GetDropdownValue(_cmbIconSize);
-                string iconSpacing = _nudIconSpacing.Value.ToString();
-                string textColor = GetDropdownValue(_cmbTextColor);
-                string disableTextShadow = (_chkDisableTextShadow.IsChecked ?? false).ToString().ToLower();
-                string grayscaleIcons = (_chkGrayscaleIcons.IsChecked ?? false).ToString().ToLower();
-
-                // 2. Iterate through all frames (Isolating the collection to prevent enumeration crashes)
-                var allFramesRaw = Framemanager.GetFrameData();
-                var allFrames = new System.Collections.Generic.List<dynamic>();
-                foreach (var f in allFramesRaw) allFrames.Add(f);
-
-                var windows = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
-
-                // TEST
-
-
-                // --- PHASE 1: INSTANT VISUAL UPDATE ---
-                // We update the screen first before touching the heavy JSON data engine
-                foreach (dynamic targetFrame in allFrames)
+                foreach (object target in FrameDataManager.FrameData)
                 {
-                    string frameId = targetFrame.Id?.ToString();
-                    if (string.IsNullOrEmpty(frameId)) continue;
+                    var json = target as JObject;
+                    var fields = target as IDictionary<string, object>;
+                    if (json == null && fields == null) continue;
 
-                    var win = windows.FirstOrDefault(w => w.Tag?.ToString() == frameId);
-                    if (win != null)
+                    object Read(string key)
                     {
-                        var originalFrame = _frame;
-                        _frame = targetFrame;
-
-                        ApplyFrameBorderSettings(win);
-                        ApplyTitleSettings(win);
-                        ApplyCustomColorSetting(win);
-
-                        string itemsType = targetFrame.ItemsType?.ToString();
-                        if (itemsType == "Note")
-                        {
-                            ApplyNoteSettings(win);
-                        }
-                        else if (itemsType == "Portal")
-                        {
-                            // --- ULTRA FIX: Live switch Portal View without destroying the active manager ---
-                            string targetView = GetDropdownValue(_cmbPortalView) ?? SettingsManager.DefaultPortalView;
-
-                            // 1. Force update in-memory property immediately so internal syncs read the new state
-                            Framemanager.UpdateFrameProperty(targetFrame, "ViewMode", targetView, "Global live view update");
-
-                            // 2. Trigger live switch on the active window manager (Bulletproof against CS0165)
-                            var pManagers = Framemanager.GetPortalFrames();
-                            var targetKey = pManagers.Keys.FirstOrDefault(k => k.Id?.ToString() == frameId);
-
-                            PortalFramemanager pManager = null; // Explicitly initialized to satisfy C# compiler
-                            if (targetKey != null && pManagers.TryGetValue(targetKey, out pManager))
-                            {
-                                pManager?.SetViewMode(targetView);
-                            }
-                        }
-                        else
-                        {
-                            ApplyIconSettings(win);
-                        }
-
-                        _frame = originalFrame;
+                        if (json != null) return json[key];
+                        return fields.TryGetValue(key, out var value) ? value : null;
                     }
+
+                    string id = Read("Id")?.ToString();
+                    if (string.IsNullOrEmpty(id) || (!allFrames && id != sourceId)) continue;
+
+                    string type = Read("ItemsType")?.ToString();
+                    bool portalChanged = false;
+                    foreach (var entry in commonSettings)
+                        FrameDataManager.SetFrameValue(json, fields, entry.Key, entry.Value, rollback);
+                    int beforeIcons = rollback.Count;
+                    if (type == "Data")
+                    {
+                        foreach (var entry in iconSettings)
+                            FrameDataManager.SetFrameValue(json, fields, entry.Key, entry.Value, rollback);
+                    }
+                    bool iconsChanged = rollback.Count != beforeIcons;
+                    if (type == "Portal" && portalView != null)
+                    {
+                        string previous = Read("ViewMode")?.ToString();
+                        if (string.IsNullOrEmpty(previous)) previous = SettingsManager.DefaultPortalView;
+                        portalChanged = !string.Equals(previous, portalView, StringComparison.OrdinalIgnoreCase);
+                        FrameDataManager.SetFrameValue(json, fields, "ViewMode", portalView, rollback);
+                    }
+                    var window = windows.FirstOrDefault(w => w.Tag?.ToString() == id);
+                    if (window != null) updates.Add((window, target, portalChanged, iconsChanged));
                 }
-
-                // Force the UI to repaint the new visuals immediately
-                await System.Threading.Tasks.Task.Delay(10); // A short delay forces the WPF render thread to flush
-
-                // --- PHASE 2: BACKGROUND DATA SAVE ---
-                // Offload the massive JSON disk writes to a background queue so the UI never freezes
-                await System.Threading.Tasks.Task.Run(() =>
-                {
-                    foreach (dynamic targetFrame in allFrames)
-                    {
-                        string frameId = targetFrame.Id?.ToString();
-                        if (string.IsNullOrEmpty(frameId)) continue;
-
-                        // Safely execute the writes on the dispatcher, but chunked as Background Priority
-                        System.Windows.Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            if (targetFrame.ItemsType?.ToString() == "Portal")
-                            {
-                                Framemanager.UpdateFrameProperty(targetFrame, "ViewMode", portalView, "Global Apply: ViewMode updated");
-                            }
-                            Framemanager.UpdateFrameProperty(targetFrame, "CustomColor", customColor, "Global Apply: CustomColor updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "CustomLaunchEffect", customLaunchEffect, "Global Apply: CustomLaunchEffect updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "FrameBorderColor", frameBorderColor, "Global Apply: FrameBorderColor updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "FrameBorderThickness", frameBorderThickness, "Global Apply: FrameBorderThickness updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "TitleTextColor", titleTextColor, "Global Apply: TitleTextColor updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "TitleTextSize", titleTextSize, "Global Apply: TitleTextSize updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "BoldTitleText", boldTitleText, "Global Apply: BoldTitleText updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "IconSize", iconSize, "Global Apply: IconSize updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "IconSpacing", iconSpacing, "Global Apply: IconSpacing updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "TextColor", textColor, "Global Apply: TextColor updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "DisableTextShadow", disableTextShadow, "Global Apply: DisableTextShadow updated");
-                            Framemanager.UpdateFrameProperty(targetFrame, "GrayscaleIcons", grayscaleIcons, "Global Apply: GrayscaleIcons updated");
-                        }, System.Windows.Threading.DispatcherPriority.Background);
-                    }
-                });
-
-                _result = true;
+                if (rollback.Count != 0) FrameDataManager.SaveFrameData();
             }
-            catch (Exception ex)
+            catch
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying changes to all frames: {ex.Message}");
-                // Throw removed intentionally to avoid unhandled exception crashes in async void
+                while (rollback.TryPop(out var restore)) restore();
+                throw;
             }
-        }
 
+            _frame = source;
+            foreach (var update in updates)
+                ApplyRuntimeChanges(update.Window, update.Frame, update.PortalViewChanged, update.IconAppearanceChanged);
+            _result = true;
+        }
 
         private void LoadCurrentValues()
         {
@@ -986,7 +906,7 @@ namespace Desktop_Frames
                 LoadCheckboxValue(_chkBoldTitleText, GetSafeProp("BoldTitleText"), "BoldTitleText");
 
                 // Load Icons Section properties
-                if (isnoteFrame || isPortalFrame)
+                if (itemsType != "Data")
                 {
                     DisableIconControls();
                     if (isPortalFrame)
@@ -1186,193 +1106,44 @@ namespace Desktop_Frames
 
 
 
-        private void SaveAllPropertiesToJson()
+        private void ApplyRuntimeChanges(NonActivatingWindow win, dynamic frame, bool portalChanged, bool iconsChanged)
         {
-            try
+            ApplyFrameBorderSettings(win, (object)frame);
+            ApplyTitleSettings(win, (object)frame);
+            Framemanager.RefreshRolledFrameHeight(win, (object)frame);
+            Utility.ApplyTintAndColorToFrame(win, (string)frame.CustomColor?.ToString());
+
+            switch ((string)frame.ItemsType?.ToString())
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Saving all properties to JSON for frame '{_frame.Title}'");
-
-                // Get values from all 12 controls
-                string customColor = GetDropdownValue(_cmbCustomColor);
-                string customLaunchEffect = GetDropdownValue(_cmbCustomLaunchEffect);
-                string frameBorderColor = GetDropdownValue(_cmbframeBorderColor);
-                string frameBorderThickness = _nudframeBorderThickness.Value.ToString();
-
-                string titleTextColor = GetDropdownValue(_cmbTitleTextColor);
-                string titleTextSize = GetDropdownValue(_cmbTitleTextSize);
-                string boldTitleText = (_chkBoldTitleText.IsChecked ?? false).ToString().ToLower();
-
-                string portalView = GetDropdownValue(_cmbPortalView); // --- NEW: Get Portal View selection ---
-                string iconSize = GetDropdownValue(_cmbIconSize);
-                string iconSpacing = _nudIconSpacing.Value.ToString();
-                string textColor = GetDropdownValue(_cmbTextColor);
-                string disableTextShadow = (_chkDisableTextShadow.IsChecked ?? false).ToString().ToLower();
-                string grayscaleIcons = (_chkGrayscaleIcons.IsChecked ?? false).ToString().ToLower();
-
-                // Save all 12 properties using existing UpdateFrameProperty method
-                Framemanager.UpdateFrameProperty(_frame, "CustomColor", customColor, $"CustomColor updated to '{customColor}'");
-                Framemanager.UpdateFrameProperty(_frame, "CustomLaunchEffect", customLaunchEffect, $"CustomLaunchEffect updated to '{customLaunchEffect}'");
-                Framemanager.UpdateFrameProperty(_frame, "FrameBorderColor", frameBorderColor, $"FrameBorderColor updated to '{frameBorderColor}'");
-                Framemanager.UpdateFrameProperty(_frame, "FrameBorderThickness", frameBorderThickness, $"FrameBorderThickness updated to '{frameBorderThickness}'");
-                Framemanager.UpdateFrameProperty(_frame, "TitleTextColor", titleTextColor, $"TitleTextColor updated to '{titleTextColor}'");
-                Framemanager.UpdateFrameProperty(_frame, "TitleTextSize", titleTextSize, $"TitleTextSize updated to '{titleTextSize}'");
-                Framemanager.UpdateFrameProperty(_frame, "BoldTitleText", boldTitleText, $"BoldTitleText updated to '{boldTitleText}'");
-                if (_frame.ItemsType?.ToString() == "Portal")
-                {
-                    Framemanager.UpdateFrameProperty(_frame, "ViewMode", portalView, $"ViewMode updated to '{portalView}'");
-                }
-                Framemanager.UpdateFrameProperty(_frame, "IconSize", iconSize, $"IconSize updated to '{iconSize}'");
-                Framemanager.UpdateFrameProperty(_frame, "IconSpacing", iconSpacing, $"IconSpacing updated to '{iconSpacing}'");
-                Framemanager.UpdateFrameProperty(_frame, "TextColor", textColor, $"TextColor updated to '{textColor}'");
-                Framemanager.UpdateFrameProperty(_frame, "DisableTextShadow", disableTextShadow, $"DisableTextShadow updated to '{disableTextShadow}'");
-                Framemanager.UpdateFrameProperty(_frame, "GrayscaleIcons", grayscaleIcons, $"GrayscaleIcons updated to '{grayscaleIcons}'");
-
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"All 12 properties saved to JSON for frame '{_frame.Title}'");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error saving properties to JSON: {ex.Message}");
-                throw;
+                case "Data" when iconsChanged:
+                    var wrap = Framemanager.FindFrameIconPanel(win);
+                    if (wrap != null)
+                    {
+                        foreach (var tile in wrap.Children.OfType<StackPanel>())
+                            Framemanager.ApplyIconAppearance(tile, (object)frame);
+                    }
+                    break;
+                case "Note":
+                    if (win.Content is Border { Child: DockPanel dock })
+                    {
+                        var note = dock.Children.OfType<TextBox>().FirstOrDefault();
+                        if (note != null) NoteFramemanager.RefreshNoteVisuals(frame, note);
+                    }
+                    break;
+                case "Portal" when portalChanged:
+                    string id = (string)frame.Id.ToString();
+                    var manager = Framemanager.GetPortalFrames().FirstOrDefault(entry => entry.Key.Id?.ToString() == id).Value;
+                    manager?.SetViewMode((string)frame.ViewMode?.ToString());
+                    break;
             }
         }
 
-        private void ApplyRuntimeChanges()
+        private void ApplyFrameBorderSettings(NonActivatingWindow win, object frame)
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Applying ALL runtime changes for frame '{_frame.Title}'");
-
-                string frameId = _frame.Id?.ToString();
-                if (string.IsNullOrEmpty(frameId)) return;
-
-                var windows = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>();
-                var win = windows.FirstOrDefault(w => w.Tag?.ToString() == frameId);
-
-                if (win != null)
-                {
-                    ApplyFrameBorderSettings(win);
-                    ApplyTitleSettings(win);
-                    ApplyCustomColorSetting(win);
-
-                    // --- CHANGED LOGIC START ---
-                    string itemsType = _frame.ItemsType?.ToString();
-
-                    if (itemsType == "Note")
-                    {
-                        // Explicitly update Note visuals
-                        ApplyNoteSettings(win);
-                    }
-                    else if (itemsType == "Portal")
-                    {
-                        // --- ULTRA FIX: Live switch Portal View without destroying the active manager ---
-                        string targetView = GetDropdownValue(_cmbPortalView) ?? SettingsManager.DefaultPortalView;
-
-                        var pManagers = Framemanager.GetPortalFrames();
-                        var targetKey = pManagers.Keys.FirstOrDefault(k => k.Id?.ToString() == frameId);
-
-                        PortalFramemanager pManager = null; // Explicitly initialized to satisfy C# compiler
-                        if (targetKey != null && pManagers.TryGetValue(targetKey, out pManager))
-                        {
-                            pManager?.SetViewMode(targetView);
-                        }
-                    }
-                    else
-                    {
-                        // Update Icon visuals for standard shortcut frames
-                        ApplyIconSettings(win);
-                    }
-                    // --- CHANGED LOGIC END ---
-
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Applied all runtime changes to frame '{_frame.Title}'");
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying runtime changes: {ex.Message}");
-            }
-        }
-
-
-        // In CustomizeFrameFormManager.cs
-
-        private void ApplyNoteSettings(NonActivatingWindow win)
-        {
-            try
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Refreshing Note visuals for frame '{_frame.Title}'");
-
-                var border = win.Content as Border;
-                var dockPanel = border?.Child as DockPanel;
-
-                if (dockPanel != null)
-                {
-                    var noteTextBox = dockPanel.Children.OfType<TextBox>().FirstOrDefault();
-
-                    if (noteTextBox != null)
-                    {
-                        // --- ROBUST FIX START ---
-                        // Create a temporary "Effective Frame" object using the CURRENT FORM VALUES.
-                        // This ensures the visual update uses exactly what the user just clicked "Save" on,
-                        // ignoring any stale data in the global list.
-
-                        // 1. Clone properties from the original _frame into a dictionary
-                        var effectiveFrame = new Dictionary<string, object>();
-                        try
-                        {
-                            IDictionary<string, object> originalDict = null;
-                            // Handle JObject vs ExpandoObject
-                            if (_frame is Newtonsoft.Json.Linq.JObject jObj)
-                                originalDict = jObj.ToObject<Dictionary<string, object>>();
-                            else if (_frame is IDictionary<string, object> dict)
-                                originalDict = dict;
-
-                            if (originalDict != null)
-                            {
-                                foreach (var kvp in originalDict) effectiveFrame[kvp.Key] = kvp.Value;
-                            }
-                        }
-                        catch { }
-
-						// 2. OVERRIDE with values from the FORM CONTROLS
-						effectiveFrame["CustomColor"] = GetDropdownValue(_cmbCustomColor);
-						effectiveFrame["TextColor"] = GetDropdownValue(_cmbTextColor);
-						// Map TitleTextSize dropdown to NoteFontSize property
-						effectiveFrame["NoteFontSize"] = GetDropdownValue(_cmbTitleTextSize);
-
-                        // 3. Convert to ExpandoObject for dynamic compatibility
-                        dynamic dynamicFrame = new System.Dynamic.ExpandoObject();
-                        var dynamicDict = (IDictionary<string, object>)dynamicFrame;
-                        foreach (var kvp in effectiveFrame) dynamicDict[kvp.Key] = kvp.Value;
-                        // --- ROBUST FIX END ---
-
-                        // 4. Force NoteFramemanager to repaint using this fresh data
-                        NoteFramemanager.RefreshNoteVisuals(dynamicFrame, noteTextBox);
-
-                        // 5. Update font settings directly
-                        try
-                        {
-                            string fontSizeStr = GetDropdownValue(_cmbTitleTextSize);
-                            if (!string.IsNullOrEmpty(fontSizeStr))
-                                noteTextBox.FontSize = NoteFramemanager.GetNoteFontSizeValue(fontSizeStr);
-                        }
-                        catch { }
-
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Successfully refreshed Note TextBox visuals using form values");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying note settings: {ex.Message}");
-            }
-        }
-
-        private void ApplyFrameBorderSettings(NonActivatingWindow win)
-        {
-            try
-            {
-                string borderColor = GetDropdownValue(_cmbframeBorderColor);
-                int borderThickness = _nudframeBorderThickness.Value;
+                string borderColor = Framemanager.ReadFrameSetting(frame, "FrameBorderColor");
+                int.TryParse(Framemanager.ReadFrameSetting(frame, "FrameBorderThickness"), out int borderThickness);
 
                 if (win.Content is System.Windows.Controls.Border frameBorder)
                 {
@@ -1402,56 +1173,23 @@ namespace Desktop_Frames
             }
         }
 
-        private void ApplyTitleSettings(NonActivatingWindow win)
+        private void ApplyTitleSettings(NonActivatingWindow win, object frame)
         {
             try
             {
-                string titleColor = GetDropdownValue(_cmbTitleTextColor);
-                string titleSize = GetDropdownValue(_cmbTitleTextSize);
-                bool boldTitle = _chkBoldTitleText.IsChecked ?? false;
+                string titleColor = Framemanager.ReadFrameSetting(frame, "TitleTextColor");
+                string titleSize = Framemanager.ReadFrameSetting(frame, "TitleTextSize");
+                bool.TryParse(Framemanager.ReadFrameSetting(frame, "BoldTitleText"), out bool boldTitle);
 
-                var titleGrid = FindVisualChild<System.Windows.Controls.Grid>(win);
-                if (titleGrid != null)
+                var titleLabel = FindVisualChild<Label>(win, "FrameTitleLabel");
+                if (titleLabel != null)
                 {
-                    var titleLabel = FindVisualChildInParent<System.Windows.Controls.Label>(titleGrid);
-                    if (titleLabel != null)
-                    {
-                        if (!string.IsNullOrEmpty(titleColor) && titleColor != "Default")
-                        {
-                            var color = Utility.GetColorFromName(titleColor);
-                            titleLabel.Foreground = new System.Windows.Media.SolidColorBrush(color);
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Applied title color '{titleColor}' to frame");
-                        }
-                        else
-                        {
-                            titleLabel.Foreground = System.Windows.Media.Brushes.White;
-                        }
+                    titleLabel.Foreground = string.IsNullOrEmpty(titleColor)
+                        ? Brushes.White : new SolidColorBrush(Utility.GetColorFromName(titleColor));
+                    double fontSize = Framemanager.GetTitleFontSize(titleSize);
+                    titleLabel.FontSize = fontSize;
+                    titleLabel.FontWeight = boldTitle ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal;
 
-                        double fontSize = 12;
-                        if (!string.IsNullOrEmpty(titleSize) && titleSize != "Default")
-                        {
-                            fontSize = titleSize switch
-                            {
-                                "Small" => 10,
-                                "Medium" => 12,
-                                "Large" => 14,
-                                _ => 12
-                            };
-                        }
-                        titleLabel.FontSize = fontSize;
-
-                        titleLabel.FontWeight = boldTitle ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal;
-
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Applied title font size {fontSize} and bold={boldTitle} to frame");
-                    }
-                    else
-                    {
-                        LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"Could not find title Label in titleGrid for frame '{_frame.Title}'");
-                    }
-                }
-                else
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"Could not find titleGrid for frame '{_frame.Title}'");
                 }
             }
             catch (Exception ex)
@@ -1460,225 +1198,15 @@ namespace Desktop_Frames
             }
         }
 
-        private void ApplyCustomColorSetting(NonActivatingWindow win)
+        private static T FindVisualChild<T>(DependencyObject parent, string name) where T : FrameworkElement
         {
-            try
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
             {
-                string customColor = GetDropdownValue(_cmbCustomColor);
-
-                if (!string.IsNullOrEmpty(customColor) && customColor != "Default")
-                {
-                    Utility.ApplyTintAndColorToFrame(win, customColor);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Applied custom color '{customColor}' to frame");
-                }
-                else
-                {
-                    Utility.ApplyTintAndColorToFrame(win, null);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Applied default color to frame");
-                }
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T match && match.Name == name) return match;
+                var nested = FindVisualChild<T>(child, name);
+                if (nested != null) return nested;
             }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying custom color: {ex.Message}");
-            }
-        }
-
-        private void ApplyIconSettings(NonActivatingWindow win)
-        {
-            try
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Refreshing icons for frame '{_frame.Title}' to apply icon settings");
-
-                var wrapPanel = FindVisualChild<System.Windows.Controls.WrapPanel>(win);
-                if (wrapPanel != null)
-                {
-                    var FrameData = Framemanager.GetFrameData();
-                    dynamic currentFrame = FrameData.FirstOrDefault(f => f.Id?.ToString() == _frame.Id?.ToString());
-
-                    if (currentFrame != null)
-                    {
-                        string itemsType = currentFrame.ItemsType?.ToString();
-
-                        if (itemsType == "Portal")
-                        {
-                            RefreshPortalFrameIcons(wrapPanel, currentFrame);
-                        }
-                        else
-                        {
-                            RefreshRegularFrameIcons(wrapPanel, currentFrame);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error applying icon settings: {ex.Message}");
-            }
-        }
-
-        private void RefreshPortalFrameIcons(System.Windows.Controls.WrapPanel wrapPanel, dynamic portalFrame)
-        {
-            try
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Refreshing Portal Frame icons for '{portalFrame.Title}'");
-
-                wrapPanel.Children.Clear();
-
-                var portalManagers = Framemanager.GetPortalFrames();
-                if (portalManagers.ContainsKey(portalFrame))
-                {
-                    portalManagers[portalFrame].Dispose();
-                    portalManagers[portalFrame] = new PortalFramemanager(portalFrame, wrapPanel);
-
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Successfully refreshed Portal Frame icons for '{portalFrame.Title}'");
-                }
-                else
-                {
-                    var newManager = new PortalFramemanager(portalFrame, wrapPanel);
-                    portalManagers[portalFrame] = newManager;
-
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Created new PortalFramemanager for '{portalFrame.Title}'");
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error refreshing Portal Frame icons: {ex.Message}");
-            }
-        }
-
-        private void RefreshRegularFrameIcons(System.Windows.Controls.WrapPanel wrapPanel, dynamic regularFrame)
-        {
-            try
-            {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Refreshing regular frame icons for '{regularFrame.Title}'");
-
-                wrapPanel.Children.Clear();
-
-                bool tabsEnabled = regularFrame.TabsEnabled?.ToString().ToLower() == "true";
-                Newtonsoft.Json.Linq.JArray items = null;
-
-                if (tabsEnabled)
-                {
-                    var tabs = regularFrame.Tabs as Newtonsoft.Json.Linq.JArray ?? new Newtonsoft.Json.Linq.JArray();
-                    int currentTab = Convert.ToInt32(regularFrame.CurrentTab?.ToString() ?? "0");
-
-                    if (currentTab >= 0 && currentTab < tabs.Count)
-                    {
-                        var activeTab = tabs[currentTab] as Newtonsoft.Json.Linq.JObject;
-                        if (activeTab != null)
-                        {
-                            items = activeTab["Items"] as Newtonsoft.Json.Linq.JArray ?? new Newtonsoft.Json.Linq.JArray();
-                            string tabName = activeTab["TabName"]?.ToString() ?? $"Tab {currentTab}";
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                                $"Refreshing icons from tab '{tabName}' for frame '{regularFrame.Title}'");
-                        }
-                    }
-                }
-                else
-                {
-                    items = regularFrame.Items as Newtonsoft.Json.Linq.JArray;
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                        $"Refreshing icons from main Items for frame '{regularFrame.Title}'");
-                }
-
-                if (items != null)
-                {
-                    var sortedItems = items
-                        .OfType<Newtonsoft.Json.Linq.JObject>()
-                        .OrderBy(item => item["DisplayOrder"]?.Value<int>() ?? 0)
-                        .ToList();
-
-                    foreach (dynamic item in sortedItems)
-                    {
-						// FIX: Pass 'regularFrame' context here too!
-						Framemanager.AddIcon(item, wrapPanel, regularFrame);
-
-                        if (wrapPanel.Children.Count > 0)
-                        {
-                            var sp = wrapPanel.Children[wrapPanel.Children.Count - 1] as System.Windows.Controls.StackPanel;
-                            if (sp != null)
-                            {
-                                string filePath = item.Filename?.ToString() ?? "Unknown";
-                                bool isFolder = item.IsFolder?.ToString().ToLower() == "true";
-                                // FIX: Extract arguments
-                                string arguments = Utility.GetShortcutArguments(filePath);
-
-                                Framemanager.ClickEventAdder(sp, filePath, isFolder, arguments);
-
-                                // FIX: Attach the centralized context menu
-                                // We need to find the parent window (NonActivatingWindow) of the WrapPanel
-                                var parentWindow = Window.GetWindow(wrapPanel) as NonActivatingWindow;
-                                if (parentWindow != null)
-                                {
-                                    Framemanager.AttachIconContextMenu(sp, item, regularFrame, parentWindow);
-                                }
-                            }
-                        }
-                    }
-
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
-                        $"Successfully refreshed {sortedItems.Count} icons for frame '{regularFrame.Title}' {(tabsEnabled ? "(from active tab)" : "(from main Items)")}");
-                }
-                else
-                {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"No items found for frame '{regularFrame.Title}'");
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error refreshing regular frame icons: {ex.Message}");
-            }
-        }
-
-        private T FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
-        {
-            try
-            {
-                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-                {
-                    var child = VisualTreeHelper.GetChild(parent, i);
-
-                    if (child is T typedChild)
-                    {
-                        return typedChild;
-                    }
-
-                    var result = FindVisualChild<T>(child);
-                    if (result != null)
-                        return result;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error finding visual child: {ex.Message}");
-            }
-
-            return null;
-        }
-
-        private T FindVisualChildInParent<T>(DependencyObject parent) where T : DependencyObject
-        {
-            try
-            {
-                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-                {
-                    var child = VisualTreeHelper.GetChild(parent, i);
-
-                    if (child is T typedChild)
-                    {
-                        return typedChild;
-                    }
-
-                    var result = FindVisualChildInParent<T>(child);
-                    if (result != null)
-                        return result;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error finding visual child in parent: {ex.Message}");
-            }
-
             return null;
         }
 

@@ -697,6 +697,8 @@ namespace Desktop_Frames
                     return;
                 }
 
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
+
                 bool restartRequired = false;
 
                 // 2. Handle options.json

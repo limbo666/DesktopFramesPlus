@@ -2216,4 +2216,88 @@ Handmatige, vastgezette en de nieuwste automatische/veiligheidsmomentopname blij
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Voorbeeld van monitorindeling</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Integratie</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Lokale CLI-toegang inschakelen (direct van kracht)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Verbinding testen</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>CLI-geschiedenis openen</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>CLI-geschiedenis verwijderen</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI-toegang is uitgeschakeld</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>De CLI-client ontbreekt. Plaats dfp.exe terug in de map van Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>CLI-verbinding wordt getest…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>De verbindingsservice van de CLI is niet beschikbaar</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>De CLI heeft correct gereageerd</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>De CLI-client heeft niet correct gereageerd. Controleer de clientbestanden en probeer het opnieuw.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>De CLI wacht op verbindingen</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Fout bij CLI-integratie: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Het huidige en vorige CLI-geschiedenisbestand verwijderen?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Tekstkleur in ruststand</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Voorbeeld van tekst in ruststand</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Voorbeeld van tekst in ruststand · Contrast aangepast</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Framekoppen in ruststand</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Altijd zichtbaar</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Titels dimmen</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Titels verbergen</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Afstand tot schermrand</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Afstand tussen frames</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Extra groot</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Frame is vergrendeld (klik om te ontgrendelen)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Frame is ontgrendeld (klik om te vergrendelen)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Meerdere instanties toestaan (vanaf de volgende start)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>De gedeelde instellingen konden niet worden geopend of opgeslagen. Desktop Frames+ gebruikt de beschikbare oudere instellingen. Controleer AppOptions.json en de reservekopie in de programmamap.</value>
+  </data>
 </root>

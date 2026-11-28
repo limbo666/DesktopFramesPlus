@@ -2199,4 +2199,88 @@
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Предпросмотр компоновки мониторов</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Интеграция</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Включить локальный доступ через CLI (вступает в силу сразу)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Проверить подключение</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>Открыть журнал CLI</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>Удалить журнал CLI</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>Доступ через CLI отключён</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>Клиент CLI не найден. Поместите файл dfp.exe обратно в папку Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>Проверка подключения к CLI…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>Служба подключения CLI недоступна</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI успешно ответил</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>Клиент CLI не ответил должным образом. Проверьте файлы клиента и повторите попытку.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI ожидает подключения</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Ошибка интеграции CLI: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Удалить текущий и предыдущий файлы журнала CLI?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Цвет текста в режиме покоя</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Предпросмотр текста в режиме покоя</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Предпросмотр текста в режиме покоя · Контраст скорректирован</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Заголовки рамок в режиме покоя</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Всегда видны</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Приглушать заголовки</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Скрывать заголовки</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Отступ от края экрана</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Расстояние между рамками</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Очень крупный</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Рамка заблокирована (нажмите, чтобы разблокировать)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Рамка разблокирована (нажмите, чтобы заблокировать)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Разрешить несколько экземпляров (со следующего запуска)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Не удалось открыть или сохранить общие настройки. Desktop Frames+ использует доступные прежние настройки. Проверьте файл AppOptions.json и его резервную копию в папке программы.</value>
+  </data>
 </root>

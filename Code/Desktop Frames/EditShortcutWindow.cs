@@ -14,7 +14,8 @@ using IWshRuntimeLibrary;
 
 public partial class EditShortcutWindow : Window
 {
-    private string shortcutPath;
+    private readonly string shortcutPath;
+    private readonly string nativeAppTarget;
     public string NewDisplayName { get; private set; }
     private TextBox nameBox;
     private TextBox iconPathBox;
@@ -32,6 +33,10 @@ public partial class EditShortcutWindow : Window
     public EditShortcutWindow(string shortcutPath, string currentDisplayName)
     {
         this.shortcutPath = shortcutPath;
+        nativeAppTarget = AppsFolderDrop.ReadShortcutTarget(shortcutPath);
+        if (nativeAppTarget == null && System.IO.Path.GetExtension(shortcutPath).Equals(".lnk", StringComparison.OrdinalIgnoreCase) &&
+            Utility.IsStoreAppShortcut(shortcutPath) && string.IsNullOrEmpty(GetCurrentTargetPath()))
+            nativeAppTarget = "shell:AppsFolder";
         NewDisplayName = currentDisplayName;
         InitializeModernComponent();
     }
@@ -192,6 +197,11 @@ public partial class EditShortcutWindow : Window
 
         // Arguments Section
         CreateFieldSection(contentPanel, Strings.LblArguments, out argumentsBox, GetCurrentArguments());
+        if (nativeAppTarget != null)
+        {
+            targetPathBox.IsReadOnly = true;
+            argumentsBox.IsReadOnly = true;
+        }
 
         // Icon Section with Preview Space
         CreateIconSection(contentPanel);
@@ -282,6 +292,7 @@ public partial class EditShortcutWindow : Window
 
         Button browseButton = CreateModernButton(buttonText, false);
         browseButton.Click += buttonClick;
+        browseButton.IsEnabled = nativeAppTarget == null;
 
         inputGrid.Children.Add(textBox);
         inputGrid.Children.Add(browseButton);
@@ -488,6 +499,7 @@ public partial class EditShortcutWindow : Window
     // Existing methods preserved - just keeping method signatures for compatibility
     private string GetCurrentTargetPath()
     {
+        if (nativeAppTarget != null) return nativeAppTarget;
         try
         {
             // FIX: Manual parsing for .url files
@@ -571,7 +583,8 @@ public partial class EditShortcutWindow : Window
             // Standard .lnk handling
             WshShell shell = new WshShell();
             IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
-            return string.IsNullOrEmpty(shortcut.IconLocation) ? "Default" : shortcut.IconLocation;
+            return string.IsNullOrEmpty(shortcut.IconLocation) || (nativeAppTarget != null && shortcut.IconLocation == ",0")
+                ? "Default" : shortcut.IconLocation;
         }
         catch (Exception ex)
         {
@@ -655,6 +668,14 @@ public partial class EditShortcutWindow : Window
             string originalName = System.IO.Path.GetFileNameWithoutExtension(shortcutPath) ?? "";
             bool isUrl = System.IO.Path.GetExtension(shortcutPath).ToLower() == ".url";
 
+            if (nativeAppTarget != null)
+            {
+                nameBox.Text = originalName;
+                iconPathBox.Text = "Default";
+                LoadIconPreview("Default");
+                return;
+            }
+
             if (isUrl)
             {
                 // FIX: Manual parsing for .url files to avoid COM errors
@@ -710,7 +731,8 @@ public partial class EditShortcutWindow : Window
             string newTargetPath = targetPathBox?.Text?.Trim() ?? "";
             string newIconPath = iconPathBox?.Text?.Trim() ?? "";
 
-            if (string.IsNullOrWhiteSpace(newDisplayName) || string.IsNullOrWhiteSpace(newTargetPath))
+            if (string.IsNullOrWhiteSpace(newDisplayName) ||
+                (nativeAppTarget == null && string.IsNullOrWhiteSpace(newTargetPath)))
             {
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgNameAndTargetRequired, Strings.DlgValidationError);
                 return;
@@ -772,6 +794,10 @@ public partial class EditShortcutWindow : Window
 
                 System.IO.File.WriteAllLines(shortcutPath, lines);
             }
+            else if (nativeAppTarget != null)
+            {
+                SaveNativeAppIcon(newIconPath);
+            }
             else
             {
                 // Standard .lnk Saving (Keep existing working logic)
@@ -825,6 +851,37 @@ public partial class EditShortcutWindow : Window
 
 
 
+    private void SaveNativeAppIcon(string iconLocation)
+    {
+        string currentIcon = GetCurrentIconLocation();
+        string requestedIcon = string.IsNullOrEmpty(iconLocation) || iconLocation == "Default" || iconLocation == ",0"
+            ? "Default" : iconLocation;
+        if (string.Equals(currentIcon, requestedIcon, StringComparison.Ordinal)) return;
+
+        string original = System.IO.Path.GetFullPath(shortcutPath);
+        string temporary = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(original),
+            Guid.NewGuid().ToString("N") + ".lnk");
+        string originalTarget = AppsFolderDrop.ReadShortcutTarget(original);
+        try
+        {
+            System.IO.File.Copy(original, temporary);
+            WshShell shell = new WshShell();
+            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(temporary);
+            shortcut.IconLocation = requestedIcon == "Default" ? ",0" : requestedIcon;
+            shortcut.Save();
+
+            bool targetPreserved = originalTarget != null
+                ? string.Equals(originalTarget, AppsFolderDrop.ReadShortcutTarget(temporary), StringComparison.Ordinal)
+                : Utility.IsStoreAppShortcut(temporary) && string.IsNullOrEmpty(shortcut.TargetPath);
+            if (!targetPreserved) throw new System.IO.IOException(Strings.DlgSaveError);
+            System.IO.File.Replace(temporary, original, null);
+        }
+        finally
+        {
+            if (System.IO.File.Exists(temporary)) System.IO.File.Delete(temporary);
+        }
+    }
+
     /// <summary>
     /// Loads and displays the icon in the preview Image control
     /// </summary>
@@ -838,7 +895,11 @@ public partial class EditShortcutWindow : Window
             // Handle "Default" case
             if (string.IsNullOrEmpty(iconPath) || iconPath == "Default")
             {
-                if (isUrl)
+                if (nativeAppTarget != null)
+                {
+                    iconSource = FrameIconArtwork.AppsFolderIcon(nativeAppTarget, 64);
+                }
+                else if (isUrl)
                 {
                     // FIX: Show the correct App Theme icon for Web Links
                     iconSource = new BitmapImage(new Uri("pack://application:,,,/Resources/link-White.png"));
@@ -914,8 +975,9 @@ public partial class EditShortcutWindow : Window
             bool isFolder = !isShortcut && System.IO.Directory.Exists(targetPath);
             bool isLink = System.IO.Path.GetExtension(shortcutPath).ToLower() == ".url";
 
-            // Use the same icon extraction logic as the frame
-            ImageSource frameIcon = IconManager.GetIconForFile(targetPath, shortcutPath, isFolder, isLink, isShortcut, null);
+            ImageSource frameIcon = nativeAppTarget != null
+                ? FrameIconArtwork.Shell(shortcutPath, 64, false)
+                : IconManager.GetIconForFile(targetPath, shortcutPath, isFolder, isLink, isShortcut, null);
 
             if (frameIcon != null)
             {

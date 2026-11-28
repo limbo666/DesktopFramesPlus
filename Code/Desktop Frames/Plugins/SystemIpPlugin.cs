@@ -65,9 +65,7 @@ namespace Desktop_Frames.Plugins
             _rootVisual = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                Padding = new Thickness(10),
-                Margin = new Thickness(5, 5, 5, 10) // Master UI Spacing Blueprint
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
 
             _cardsPanel = new StackPanel { Orientation = Orientation.Vertical };
@@ -258,7 +256,10 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                     bool localIpChanged = !_isFirstLoad && _previousIps.ContainsKey(ni.Name) && _previousIps[ni.Name] != displayedIp;
                     _previousIps[ni.Name] = displayedIp;
 
-                    _cardsPanel.Children.Add(CreateInterfaceCard(ni, accentBrush, ips, selectedIndex, localIpChanged));
+                    var card = CreateInterfaceCard(ni, accentBrush, ips, selectedIndex, localIpChanged);
+                    if (_cardsPanel.Children.Count > 0)
+                        card.Margin = new Thickness(0, 10, 0, 0);
+                    _cardsPanel.Children.Add(card);
                 }
 
                 _isFirstLoad = false;
@@ -287,7 +288,6 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                 BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), // Faint white outline
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
-                Margin = new Thickness(10, 5, 30, 15), // Preserved your custom right margin (30) to balance the frame
                 Padding = new Thickness(15, 12, 15, 12)
             };
 
@@ -385,7 +385,6 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                 Background = bgBrush,
                 BorderThickness = new Thickness(0),
                 CornerRadius = new CornerRadius(4),
-                Margin = new Thickness(10, 5, 30, 10),
                 Padding = new Thickness(15, 12, 15, 12)
             };
 

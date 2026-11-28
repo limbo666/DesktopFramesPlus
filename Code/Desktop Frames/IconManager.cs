@@ -898,7 +898,7 @@ namespace Desktop_Frames
         //    if (scrollViewer != null)
         //    {
         //        VirtualizingPanel.SetScrollUnit(scrollViewer, ScrollUnit.Pixel);
-        //        RenderOptions.SetBitmapScalingMode(scrollViewer, BitmapScalingMode.LowQuality);
+        //        RenderOptions.SetBitmapScalingMode(scrollViewer, BitmapScalingMode.HighQuality);
         //    }
         //}
 
@@ -914,7 +914,7 @@ namespace Desktop_Frames
             if (scrollViewer != null)
             {
                 VirtualizingPanel.SetScrollUnit(scrollViewer, ScrollUnit.Pixel);
-                RenderOptions.SetBitmapScalingMode(scrollViewer, BitmapScalingMode.LowQuality);
+                RenderOptions.SetBitmapScalingMode(scrollViewer, BitmapScalingMode.HighQuality);
             }
         }
 
@@ -1192,7 +1192,8 @@ namespace Desktop_Frames
         /// </summary>
         public static void ClearIconCache()
         {
-            iconCache.Clear();
+            lock (iconCache) iconCache.Clear();
+            FrameIconArtwork.ClearCache();
             LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
                 "Icon cache cleared");
         }

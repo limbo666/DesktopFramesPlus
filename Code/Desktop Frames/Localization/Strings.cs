@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -478,6 +478,20 @@ namespace Desktop_Frames.Localization
         public static string SecProfileSwitching => Get("SecProfileSwitching");
         public static string SecSelections => Get("SecSelections");
         public static string SecSmartDesktopAuto => Get("SecSmartDesktopAuto");
+        public static string SecIntegration => Get("SecIntegration");
+        public static string OptEnableCli => Get("OptEnableCli");
+        public static string BtnTestCli => Get("BtnTestCli");
+        public static string BtnOpenCliHistory => Get("BtnOpenCliHistory");
+        public static string BtnDeleteCliHistory => Get("BtnDeleteCliHistory");
+        public static string CliStatusOff => Get("CliStatusOff");
+        public static string CliStatusMissing => Get("CliStatusMissing");
+        public static string CliStatusTesting => Get("CliStatusTesting");
+        public static string CliStatusUnavailable => Get("CliStatusUnavailable");
+        public static string CliStatusConnected => Get("CliStatusConnected");
+        public static string CliStatusTestFailed => Get("CliStatusTestFailed");
+        public static string CliStatusListening => Get("CliStatusListening");
+        public static string MsgCliIntegrationFailed => Get("MsgCliIntegrationFailed");
+        public static string MsgDeleteCliHistory => Get("MsgDeleteCliHistory");
         public static string SecStartup => Get("SecStartup");
         public static string SecUtilities => Get("SecUtilities");
         public static string SldAutoHideTime => Get("SldAutoHideTime");

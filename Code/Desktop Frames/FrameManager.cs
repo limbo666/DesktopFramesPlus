@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using IWshRuntimeLibrary;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -31,6 +31,8 @@ namespace Desktop_Frames
 {
     public static class Framemanager
     {
+        internal static readonly Thickness ContentInset = new Thickness(8);
+
 
         // --- NEW: Centralized Presets ---
         private static readonly Dictionary<string, string> _standardPresets = new Dictionary<string, string>
@@ -314,7 +316,7 @@ namespace Desktop_Frames
         ///
         /// LayoutManager calls this before applying a layout so it does not
         /// grow a rolled-up frame behind Framemanager's back. A frame that is
-        /// auto-rolled has a physically short window (28px) and a collapsed
+        /// auto-rolled has a header-height window and a collapsed
         /// WrapPanel; forcing its Height back to the unrolled value without
         /// also restoring the WrapPanel would leave the frame expanded and
         /// empty until the user happens to mouse over it.
@@ -412,6 +414,8 @@ namespace Desktop_Frames
             {
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Reloading all frames...");
 
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
+                Layouts.LayoutManager.FlushWindowEdits();
                 // 1. Life Support
                 Window lifeSupport = MessageBoxesManager.CreateWaitWindow("Desktop Frames +", "Refreshing configuration...");
                 lifeSupport.Show();
@@ -535,7 +539,7 @@ namespace Desktop_Frames
         {
             try
             {
-                if (string.IsNullOrEmpty(newPath) || !System.IO.Directory.Exists(newPath)) return;
+                if (string.IsNullOrWhiteSpace(newPath)) return;
 
                 string frameId = frame.Id?.ToString();
 
@@ -561,7 +565,7 @@ namespace Desktop_Frames
                 var portalEntry = _portalFrames.FirstOrDefault(kvp => kvp.Key?.Id?.ToString() == frameId);
                 if (portalEntry.Value != null)
                 {
-                    portalEntry.Value.NavigateTo(normNew);
+                    portalEntry.Value.NavigateTo(newPath);
                 }
 
                 // Update UI (Show/Hide Bar)
@@ -850,6 +854,8 @@ namespace Desktop_Frames
             {
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
                     $"Reloading specific frames: '{sourceFrame?.Title}' and '{targetFrame?.Title}'");
+
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
 
                 // Get frame IDs for identification
                 string sourceframeId = sourceFrame?.Id?.ToString();
@@ -1331,14 +1337,17 @@ namespace Desktop_Frames
                 bool result = MessageBoxesManager.ShowCustomMessageBoxForm();
                 if (result == true)
                 {
+                    if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
                     if (SettingsManager.ExportShortcutsOnFrameDeletion && frame.ItemsType?.ToString() == "Data")
                     {
                         ExportAllIconsToDesktop(frame, false);
                     }
 
-                    BackupManager.BackupDeletedFrame(frame);
+                    string deletedId = frame.Id?.ToString();
+                    var deletedFrame = GetFrameData().FirstOrDefault(f => f.Id?.ToString() == deletedId) ?? frame;
+                    BackupManager.BackupDeletedFrame(deletedFrame);
 
-                    FrameDataManager.FrameData.Remove(frame);
+                    FrameDataManager.FrameData.Remove(deletedFrame);
                     _heartTextBlocks.Remove(frame);
 
                     // --- BUG FIX: Avoid JObject HashCode Mutation ---
@@ -1385,7 +1394,7 @@ namespace Desktop_Frames
 
             // Exit item
             var exitItem = new MenuItem { Header = Strings.MenuExit };
-            exitItem.Click += (s, e) => System.Windows.Application.Current.Shutdown();
+            exitItem.Click += (s, e) => App.RequestShutdown();
             menu.Items.Add(exitItem);
 
             return menu;
@@ -1749,6 +1758,7 @@ namespace Desktop_Frames
                     {
                         // heart.ContextMenu = BuildHeartContextMenu(frame);
                         heart.ContextMenu = BuildHeartContextMenu(frame, false); // Normal menu by default
+                        (Window.GetWindow(heart) as NonActivatingWindow)?.HeaderAppearance?.WatchHeartMenu(heart.ContextMenu);
                         LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, $"Updated heart ContextMenu for frame '{frame.Title}'");
                     }
                     else
@@ -2063,24 +2073,19 @@ namespace Desktop_Frames
                             if (activeTab != null)
                             {
                                 var tabItems = activeTab["Items"] as JArray ?? new JArray();
-                                tabItems.Add(JObject.FromObject(newItem));
                                 targetList = tabItems; // Mark as target for ordering
                             }
                         }
                     }
-                    else
-                    {
-                        actualItems.Add(JObject.FromObject(newItem));
-                    }
-
-                    // Set DisplayOrder
-                    newItemDict["DisplayOrder"] = targetList.Count - 1;
+                    newItemDict["DisplayOrder"] = targetList.Count;
+                    var storedItem = JObject.FromObject((object)newItem);
+                    targetList.Add(storedItem);
 
                     // Save frame data BEFORE creating the icon
                     FrameDataManager.SaveFrameData();
 
                     // Add icon to UI using Framemanager.AddIcon for proper sizing
-                    Framemanager.AddIcon(newItem, wrapPanel);
+                    Framemanager.AddIcon(storedItem, wrapPanel);
                 }
                 else
                 {
@@ -2564,6 +2569,14 @@ namespace Desktop_Frames
                             Utility.ApplyTintAndColorToFrame(win, value);
                             LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, $"Applied color '{value ?? "Default"}' to frame '{frame.Title}' at runtime");
                         }
+                        if ((propertyName == "CustomColor" || propertyName == "TextColor") &&
+                            (string)FrameDataManager.FrameData[index]["ItemsType"] == "Note" &&
+                            win.Content is Border noteBorder &&
+                            noteBorder.Child is DockPanel noteHost &&
+                            noteHost.Children.OfType<TextBox>().FirstOrDefault() is TextBox note)
+                        {
+                            NoteFramemanager.RefreshNoteVisuals(FrameDataManager.FrameData[index], note);
+                        }
                         else if (propertyName == "IsHidden")
                         {
                             // Update visibility based on IsHidden
@@ -2601,11 +2614,17 @@ namespace Desktop_Frames
                         else if (propertyName == "IsRolled")
                         {
                             bool isRolled = value?.ToLower() == "true";
-                            double targetHeight = isRolled ? 28 : Convert.ToDouble(actualFrame.UnrolledHeight?.ToString() ?? "130"); //rolled height
+                            win.HeaderAppearance?.SetRolled(isRolled);
+                            InterCore.SetSeasonalFrameRollingUp(win, isRolled);
+                            double targetHeight = isRolled
+                                ? GetRolledFrameHeight((object)actualFrame, win)
+                                : Convert.ToDouble(actualFrame.UnrolledHeight?.ToString() ?? "130");
                             var heightAnimation = new DoubleAnimation(win.Height, targetHeight, TimeSpan.FromSeconds(0.3))
                             {
-                                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
+                                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut },
+                                FillBehavior = FillBehavior.Stop
                             };
+                            win.Height = targetHeight;
                             win.BeginAnimation(Window.HeightProperty, heightAnimation);
                             // Update WrapPanel visibility
                             var border = win.Content as Border;
@@ -2661,6 +2680,7 @@ namespace Desktop_Frames
                                 {
                                     frameBorder.BorderBrush = null;
                                 }
+                                RefreshRolledFrameHeight(win, (object)actualFrame);
                                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, $"Set runtime FrameBorderThickness to {thickness} for frame '{actualFrame.Title}'");
                             }
                         }
@@ -3063,8 +3083,8 @@ namespace Desktop_Frames
                     // --- 2. PORTAL frame MIGRATION ---
                     if (frame.ItemsType?.ToString() == "Portal")
                     {
-                        string portalPath = frame.Items?.ToString();
-                        if (!string.IsNullOrEmpty(portalPath) && !System.IO.Directory.Exists(portalPath))
+                        if (!frameDict.TryGetValue("IsFolder", out var folderFlag) ||
+                            !string.Equals(folderFlag?.ToString(), "true", StringComparison.OrdinalIgnoreCase))
                         {
                             frameDict["IsFolder"] = true;
                             jsonModified = true;
@@ -3219,7 +3239,7 @@ namespace Desktop_Frames
 
             RegistryHelper.SetProgramManagementValues(currentVersion);
 
-            // CRITICAL FIX: Load settings EARLY so the single instance check knows the user's preference
+            // Refresh the active profile and shared preferences before constructing frames.
             FrameDataManager.Initialize();
             SettingsManager.LoadSettings();
 
@@ -3249,109 +3269,10 @@ namespace Desktop_Frames
                 // Mark as shown so we never bother them again, regardless of their choice
                 SettingsManager.AltGrWarningShown = true;
                 SettingsManager.SaveSettings();
-                SettingsManager.BroadcastHotkeysToAllProfiles(); // Sync this decision across profiles
             }
             // -------------------------------------------------------------------
 
       
-            // === PRE-FLIGHT CHECK FOR SINGLE INSTANCE SETTING ===
-            // Directly read JSON to ensure we get the active profile's preference before UI fully boots
-            bool disableSingleInstance = SettingsManager.DisableSingleInstance;
-            try
-            {
-                string baseDir = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
-                string optionsPath = System.IO.Path.Combine(baseDir, "options.json"); // Legacy fallback
-                string masterOptionsPath = System.IO.Path.Combine(baseDir, "MasterOptions.json");
-
-                if (System.IO.File.Exists(masterOptionsPath))
-                {
-                    optionsPath = masterOptionsPath;
-                }
-                else
-                {
-                    string activeProfilePath = System.IO.Path.Combine(baseDir, "ActiveProfile.txt");
-                    if (System.IO.File.Exists(activeProfilePath))
-                    {
-                        string activeProfile = System.IO.File.ReadAllText(activeProfilePath).Trim();
-                        string profileOptionsPath = System.IO.Path.Combine(baseDir, "Profiles", activeProfile, "options.json");
-                        if (System.IO.File.Exists(profileOptionsPath))
-                        {
-                            optionsPath = profileOptionsPath;
-                        }
-                    }
-                }
-
-                if (System.IO.File.Exists(optionsPath))
-                {
-                    string jsonContent = System.IO.File.ReadAllText(optionsPath);
-                    var jObj = JObject.Parse(jsonContent);
-                    if (jObj["DisableSingleInstance"] != null)
-                    {
-                        disableSingleInstance = jObj["DisableSingleInstance"].Value<bool>();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General, $"Pre-flight check failed: {ex.Message}");
-            }
-
-            // === SINGLE INSTANCE CHECK (WITH DISABLE OPTION) ===
-            try
-            {
-                // Check if single instance enforcement is disabled
-                if (disableSingleInstance)
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
-                        "SingleInstance: Single instance enforcement disabled. Multiple instances allowed.");
-                }
-                else
-                {
-                    // Small delay to ensure process visibility
-                    System.Threading.Thread.Sleep(100);
-
-                    Process currentProcess = Process.GetCurrentProcess();
-                    string processName = Path.GetFileNameWithoutExtension(currentProcess.ProcessName);
-                    Process[] allInstances = Process.GetProcessesByName(processName);
-
-                    // Check if this is a duplicate instance
-                    if (allInstances.Length > 1)
-                    {
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
-                            $"SingleInstance: Duplicate instance detected. Found {allInstances.Length} instances. Writing trigger and exiting.");
-
-                        // Write registry trigger for the original instance
-                        bool registryWritten = RegistryHelper.WriteTrigger();
-
-                        if (registryWritten)
-                        {
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
-                                "SingleInstance: Registry trigger written successfully. Exiting duplicate instance.");
-                        }
-                        else
-                        {
-                            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
-                                "SingleInstance: Failed to write registry trigger. Still exiting duplicate instance.");
-                        }
-
-                        Environment.Exit(0);
-                        return;
-                    }
-
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
-                        "SingleInstance: This is the first instance. Continuing with normal startup.");
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
-                    $"SingleInstance: Error in single instance check: {ex.Message}. Continuing startup.");
-            }
-
-
-
-
-
             // REMOVED: Legacy path override. 
             // FrameDataManager.Initialize() now sets the correct Profile path internally.
 
@@ -3413,33 +3334,6 @@ namespace Desktop_Frames
             {
                 // Only migrate if we successfully loaded existing data
                 MigrateLegacyJson();
-            }
-
-            // Sanitize Portal Frames with missing target folders
-            var invalidFrames = new List<dynamic>();
-            foreach (dynamic frame in FrameDataManager.FrameData.ToList()) // Use ToList to avoid collection modification issues
-            {
-                if (frame.ItemsType?.ToString() == "Portal")
-                {
-                    string targetPath = frame.Path?.ToString();
-                    if (string.IsNullOrEmpty(targetPath) || !System.IO.Directory.Exists(targetPath))
-                    {
-                        invalidFrames.Add(frame);
-                        LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameCreation, $"Marked Portal Frame '{frame.Title}' for removal due to missing target folder: {targetPath ?? "null"}");
-                    }
-                }
-            }
-
-            // Remove invalid frames and save
-            if (invalidFrames.Any())
-            {
-                foreach (var frame in invalidFrames)
-                {
-                    FrameDataManager.FrameData.Remove(frame);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation, $"Removed Portal Frame '{frame.Title}' from FrameDataManager.FrameData");
-                }
-                FrameDataManager.SaveFrameData();
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation, $"Saved updated frames.json after removing {invalidFrames.Count} invalid Portal Frames");
             }
 
             // Clear any stuck transition states from previous session
@@ -3753,6 +3647,11 @@ namespace Desktop_Frames
         }
 
 
+        internal static void OpenWorkspaceFrame(JObject frame) =>
+            CreateFrame(frame, _currentTargetChecker ??= new TargetChecker(1000));
+
+        internal static bool IsFrameInTransition(string id) => _framesInTransition.Contains(id);
+
         public static void CreateFrame(dynamic frame, TargetChecker targetChecker)
         {
 
@@ -3770,18 +3669,6 @@ namespace Desktop_Frames
             Action CommitRename = null;
             // ---------------------------------------------------
 
-            // Check for valid Portal Frame target folder
-            if (frame.ItemsType?.ToString() == "Portal")
-            {
-                string targetPath = frame.Path?.ToString();
-                if (string.IsNullOrEmpty(targetPath) || !System.IO.Directory.Exists(targetPath))
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation, $"Skipping creation of Portal Frame '{frame.Title}' due to missing target folder: {targetPath ?? "null"}");
-                    FrameDataManager.FrameData.Remove(frame);
-                    FrameDataManager.SaveFrameData();
-                    return;
-                }
-            }
             DockPanel dp = new DockPanel();
             // Get frame border color and thickness from frame data
             System.Windows.Media.Brush borderBrush = null;
@@ -3820,10 +3707,10 @@ namespace Desktop_Frames
                 BorderThickness = new Thickness(borderThickness), // Apply border thickness
                 Child = dp
             };
-            // Add Double Click Handler
+            // Open SpotSearch on a triple-click.
             cborder.MouseLeftButtonDown += (s, e) =>
             {
-                if (e.ClickCount == 2)
+                if (e.ClickCount == 3)
                 {
                     SearchFormManager.ToggleSearch();
                     e.Handled = true;
@@ -3872,35 +3759,6 @@ namespace Desktop_Frames
 
 
 
-            heart.MouseEnter += (s, e) =>
-            {
-                // Remove previous animation 
-                heart.BeginAnimation(UIElement.OpacityProperty, null);
-
-                heart.Opacity = 1.0;
-            };
-
-            heart.MouseLeave += (s, e) =>
-            {
-                double targetOpacity = (double)SettingsManager.MenuTintValue / 100;
-
-                DoubleAnimation fadeBack = new DoubleAnimation
-                {
-                    From = 1.0,
-                    To = targetOpacity,
-                    Duration = TimeSpan.FromMilliseconds(300),
-                    BeginTime = TimeSpan.FromMilliseconds(800)
-                };
-
-                heart.BeginAnimation(UIElement.OpacityProperty, fadeBack);
-            };
-
-
-            dp.Children.Add(heart);
-            Panel.SetZIndex(heart, 100); // Ensure heart is above titleGrid to receive clicks
-
-            // Store heart TextBlock reference for this frame
-            _heartTextBlocks[frame] = heart;
             // Create and assign heart ContextMenu using centralized builder
       
             heart.ContextMenu = BuildHeartContextMenu(frame, false); // Normal menu by default
@@ -3935,6 +3793,7 @@ namespace Desktop_Frames
                         $"Heart clicked - Ctrl pressed: {isCtrlPressed}");
                     // Rebuild context menu based on Ctrl state
                     heart.ContextMenu = BuildHeartContextMenu(frame, isCtrlPressed);
+                    (Window.GetWindow(heart) as NonActivatingWindow)?.HeaderAppearance?.WatchHeartMenu(heart.ContextMenu);
                     heart.ContextMenu.IsOpen = true;
                     e.Handled = true;
                 }
@@ -3980,37 +3839,11 @@ namespace Desktop_Frames
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Cursor = Cursors.Hand,
-                ToolTip = frame.IsLocked?.ToString().ToLower() == "true" ? "Frame is locked (click to unlock)" : "Frame is unlocked (click to lock)",
+                ToolTip = Strings.Get(frame.IsLocked?.ToString().ToLower() == "true" ? "TooltipFrameLocked" : "TooltipFrameUnlocked"),
                 Opacity = (double)SettingsManager.MenuTintValue / 100 // 0.3 // Lower tint by default
             };
 
   
-            lockIcon.MouseEnter += (s, e) =>
-            {
-                // Remove previous animation
-                lockIcon.BeginAnimation(UIElement.OpacityProperty, null);
-
-                lockIcon.Opacity = 1.0;
-            };
-
-            lockIcon.MouseLeave += (s, e) =>
-            {
-                double targetOpacity = (double)SettingsManager.MenuTintValue / 100;
-
-                DoubleAnimation fadeBack = new DoubleAnimation
-                {
-                    From = 1.0,
-                    To = targetOpacity,
-                    Duration = TimeSpan.FromMilliseconds(300),
-                    BeginTime = TimeSpan.FromMilliseconds(800)
-                };
-
-                lockIcon.BeginAnimation(UIElement.OpacityProperty, fadeBack);
-            };
-
-
-
-
             // Set initial state without saving to JSON
             UpdateLockState(lockIcon, frame, null, saveToJson: false);
             // Lock icon click handler
@@ -4060,14 +3893,23 @@ namespace Desktop_Frames
 
 
             // Create a Grid for the titlebar - move here to ensure it is created before mouse handler
-            Grid titleGrid = new Grid
-            {
-                Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, 0, 0, 0))
-            };
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0, GridUnitType.Pixel) }); // Col 0: Spacer
+            Grid titleGrid = new Grid { Background = System.Windows.Media.Brushes.Transparent };
+            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); // Col 0: Menu
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Col 1: Title
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });                      // Col 2: Filter Icon (Auto width)
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30, GridUnitType.Pixel) }); // Col 3: Lock Icon
+            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); // Col 2: Filter
+            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); // Col 3: Lock
+
+            // One strip paints behind both icons. Follow the frame's upper corners
+            // so the tint stays inside the silhouette of rounded frames.
+            var titleBackground = new Border
+            {
+                Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, 0, 0, 0)),
+                CornerRadius = new CornerRadius(cborder.CornerRadius.TopLeft, cborder.CornerRadius.TopRight, 0, 0),
+                IsHitTestVisible = false
+            };
+            Grid.SetColumnSpan(titleBackground, titleGrid.ColumnDefinitions.Count);
+            titleGrid.Children.Add(titleBackground);
+            titleGrid.Children.Add(heart);
                                                                                                                       // End of ctrl+click handler
             ContextMenu CnMnFramemanager = new ContextMenu();
 
@@ -4409,7 +4251,7 @@ namespace Desktop_Frames
                 LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation, $"Applied lock state for frame '{frame.Title}' on load: IsLocked={frame.IsLocked?.ToString().ToLower()}");
                 // Apply IsRolled state
                 bool isRolled = frame.IsRolled?.ToString().ToLower() == "true";
-                double targetHeight = 28; // Default for rolled-up state  //rolled height
+                double targetHeight = isRolled ? GetRolledFrameHeight((object)frame, win) : 0;
                 if (!isRolled)
                 {
                     double unrolledHeight = (double)frame.Height; // Default to frame.Height
@@ -4521,7 +4363,8 @@ namespace Desktop_Frames
                 }
                 // ------------------------------------
 
-                if (Layouts.LayoutManager.Paused) return;
+                if (Layouts.LayoutManager.Paused ||
+                    (win.IsNativeResizing && Layouts.LayoutManager.IsEditing(win))) return;
 
                 // Skip updates if this frame is currently in a rollup/rolldown transition
                 // --- NEW: Also skip if it is Auto-Rolled (so we don't save the rolled-up height) ---
@@ -4545,26 +4388,8 @@ namespace Desktop_Frames
                     currentFrame.Width = newWidth;
                     currentFrame.Height = newHeight;
 
-                    // Handle UnrolledHeight update
-                    if (!isRolled)
-                    {
-
-                        if (Math.Abs(newHeight - 28) > 5) // Only if height is significantly different from rolled-up height   //rolled height
-                        {
-                            double heightDifference = Math.Abs(newHeight - oldUnrolledHeight);
-                            // DebugLog("LOGIC", frameId, $"Height difference from old UnrolledHeight: {heightDifference:F1}");
-                            currentFrame.UnrolledHeight = newHeight;
-                            // DebugLog("UPDATE", frameId, $"UPDATED UnrolledHeight from {oldUnrolledHeight:F1} to {newHeight:F1}");
-                        }
-                        else
-                        {
-
-                        }
-                    }
-                    else
-                    {
-
-                    }
+                    if (!isRolled && newHeight > GetRolledFrameHeight((object)currentFrame))
+                        currentFrame.UnrolledHeight = newHeight;
                     // Save to JSON
                     //   MessageBox.Show("Debug: SizeChanged handler called. Saving frame data.");
                     FrameDataManager.SaveFrameData();
@@ -4580,7 +4405,7 @@ namespace Desktop_Frames
             };
             win.KeyDown += (sender, e) =>
             {
-                if (IconDragDropManager.IsDragging && e.Key == Key.Escape)
+                if (IconDragDropManager.IsLocalDragging && e.Key == Key.Escape)
                 {
                     LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "Escape pressed during drag, cancelling operation");
                     IconDragDropManager.CancelDrag();
@@ -4700,9 +4525,11 @@ namespace Desktop_Frames
                     // before changing height.
                     _autoRolledFrames.Add(frameIdForTimer);
                     _framesInTransition.Add(frameIdForTimer);
+                    win.HeaderAppearance?.SetRolled(true);
+                    InterCore.SetSeasonalFrameRollingUp(win, true);
 
                     double currentHeight = win.Height;
-                    double targetHeight = 28;
+                    double targetHeight = GetRolledFrameHeight((object)currentFrame, win);
 
                     var heightAnimation = new DoubleAnimation(currentHeight, targetHeight, TimeSpan.FromSeconds(0.3))
                     {
@@ -4764,6 +4591,8 @@ namespace Desktop_Frames
                     {
                         _autoRolledFrames.Remove(frameIdForTimer);
                         _framesInTransition.Add(frameIdForTimer);
+                        win.HeaderAppearance?.SetRolled(false);
+                        InterCore.SetSeasonalFrameRollingUp(win, false);
 
                         var currentFrame = FrameDataManager.FrameData.FirstOrDefault(f => f.Id?.ToString() == frameIdForTimer);
                         double unrolledHeight = currentFrame != null ? Convert.ToDouble(currentFrame.UnrolledHeight?.ToString() ?? "130") : 130;
@@ -4927,30 +4756,10 @@ namespace Desktop_Frames
             {
                 titleTextBrush = System.Windows.Media.Brushes.White; // Fallback
             }
-            // Get title text size from frame data
-            double titleFontSize = 12; // Default Medium size
-            try
-            {
-                string titleSizeValue = frame.TitleTextSize?.ToString() ?? "Medium";
-                switch (titleSizeValue)
-                {
-                    case "Small":
-                        titleFontSize = 10;
-                        break;
-                    case "Large":
-                        titleFontSize = 16;
-                        break;
-                    default: // Medium
-                        titleFontSize = 12;
-                        break;
-                }
-            }
-            catch
-            {
-                titleFontSize = 12; // Fallback to Medium
-            }
+            double titleFontSize = GetTitleFontSize(ReadFrameSetting((object)frame, "TitleTextSize"));
             Label titlelabel = new Label
             {
+                Name = "FrameTitleLabel",
                 Content = frame.Title.ToString(),
                 Foreground = titleTextBrush, // Changed from hardcoded White
                 HorizontalContentAlignment = HorizontalAlignment.Center,
@@ -5164,6 +4973,7 @@ namespace Desktop_Frames
             // --- FILTER UI START ---
             // Only add Filter UI for Portal Frames
             Grid filterBar = null;
+            Grid filterAction = null;
             if (frame.ItemsType?.ToString() == "Portal")
             {
                 // 1. The Filter Icon (Funnel)
@@ -5208,8 +5018,10 @@ namespace Desktop_Frames
                     }
                 };
 
-                Grid.SetColumn(filterIcon, 2);
-                titleGrid.Children.Add(filterIcon);
+                filterAction = new Grid();
+                filterAction.Children.Add(filterIcon);
+                Grid.SetColumn(filterAction, 2);
+                titleGrid.Children.Add(filterAction);
 
 
 
@@ -5515,9 +5327,15 @@ namespace Desktop_Frames
             Grid.SetColumn(lockIcon, 3); // Moved to Column 3
             Grid.SetRow(lockIcon, 0);
             titleGrid.Children.Add(lockIcon);
+            bool headerRolled = string.Equals(ReadFrameSetting((object)frame, "IsRolled"), "true", StringComparison.OrdinalIgnoreCase)
+                || IsFrameAutoRolled(win.Tag?.ToString());
+            bool headerLocked = string.Equals(ReadFrameSetting((object)frame, "IsLocked"), "true", StringComparison.OrdinalIgnoreCase);
+            win.HeaderAppearance = new FrameHeaderAppearance(win, titleGrid, titleBackground, titlelabel, titletb,
+                heart, lockIcon, filterAction, headerRolled, headerLocked);
             // Add the titleGrid to the DockPanel
             DockPanel.SetDock(titleGrid, Dock.Top);
             dp.Children.Add(titleGrid);
+            RefreshRolledFrameHeight(win, (object)frame);
             if (filterBar != null)
             {
                 DockPanel.SetDock(filterBar, Dock.Top);
@@ -5585,13 +5403,12 @@ namespace Desktop_Frames
                         // FINAL FIX: Use frame data height which is always accurate from SizeChanged handler
                         double currentHeight = frameHeight;
 
-                        // --- BUG FIX: The "Stuck at 28" Safeguard ---
-                        // If currentHeight is suspiciously small (like the title bar height), it means the 
-                        // WPF layout data is stale. We reject it and use the last known good UnrolledHeight.
-                        if (currentHeight <= 35)
+                        double targetHeight = GetRolledFrameHeight((object)currentFrame, win);
+                        // A stored header-only height cannot be used as the expanded size.
+                        if (currentHeight <= targetHeight)
                         {
                             currentHeight = Convert.ToDouble(currentFrame.UnrolledHeight?.ToString() ?? "130");
-                            if (currentHeight <= 35) currentHeight = 130; // Ultimate fallback
+                            if (currentHeight <= targetHeight) currentHeight = 130;
                         }
 
                         // DebugLog("ROLLUP_HEIGHT_SOURCE", frameId, $"Using frame.Height:{frameHeight:F1} (win.Height was stale:{win.Height:F1})");
@@ -5607,7 +5424,8 @@ namespace Desktop_Frames
                         FrameDataManager.SaveFrameData();
                         // DebugLog("SAVE", frameId, $"Saved ROLLUP state | UnrolledHeight:{currentHeight:F1} | IsRolled:true");
                         // Roll up animation - starts from current height
-                        double targetHeight = 28;   //rolled height
+                        win.HeaderAppearance?.SetRolled(true);
+                        InterCore.SetSeasonalFrameRollingUp(win, true);
                         var heightAnimation = new DoubleAnimation(currentHeight, targetHeight, TimeSpan.FromSeconds(0.3))
                         {
                             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
@@ -5631,6 +5449,12 @@ namespace Desktop_Frames
                                             wpcont.Visibility = Visibility.Collapsed;
                                             // DebugLog("UI", frameId, "Set WrapPanel visibility to Collapsed");
                                         }
+                                    }
+
+                                    if ((string)currentFrame.ItemsType?.ToString() == "Note" &&
+                                        dockPanel.Children.OfType<TextBox>().FirstOrDefault() is TextBox noteTextBox)
+                                    {
+                                        noteTextBox.Visibility = Visibility.Collapsed;
                                     }
 
                                     // --- NEW: Plugin Pause & Hide ---
@@ -5671,6 +5495,8 @@ namespace Desktop_Frames
                         }
                         FrameDataManager.SaveFrameData();
                         // DebugLog("SAVE", frameId, $"Saved ROLLDOWN state | IsRolled:false | TargetHeight:{unrolledHeight:F1}");
+                        win.HeaderAppearance?.SetRolled(false);
+                        InterCore.SetSeasonalFrameRollingUp(win, false);
                         var heightAnimation = new DoubleAnimation(win.Height, unrolledHeight, TimeSpan.FromSeconds(0.3))
                         {
                             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
@@ -5700,6 +5526,12 @@ namespace Desktop_Frames
                                             wpcont.Dispatcher.BeginInvoke(new Action(() => { wpcont.Opacity = 1.0; }), System.Windows.Threading.DispatcherPriority.Render);
                                             // DebugLog("UI", frameId, "Set WrapPanel visibility to Visible");
                                         }
+                                    }
+
+                                    if ((string)currentFrame.ItemsType?.ToString() == "Note" &&
+                                        dockPanel.Children.OfType<TextBox>().FirstOrDefault() is TextBox noteTextBox)
+                                    {
+                                        noteTextBox.Visibility = Visibility.Visible;
                                     }
 
                                     // --- NEW: Plugin Resume & Show ---
@@ -5754,18 +5586,8 @@ namespace Desktop_Frames
                         bool isLocked = currentFrame.IsLocked?.ToString().ToLower() == "true";
                         if (!isLocked)
                         {
-                            Layouts.LayoutManager.BeginEdit(win);
-                            SnapManager.StartDrag(win);
-                            try
-                            {
-                                win.DragMove();
-                            }
-                            finally
-                            {
-                                try { SnapManager.EndDrag(win); }
-                                finally { Layouts.LayoutManager.EndEdit(win); }
-                            }
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation, $"Dragging frame '{currentFrame.Title}'");
+                            if (e.ChangedButton == MouseButton.Left && FrameMoveSession.TryStart(win, titlelabel))
+                                e.Handled = true;
                         }
                         else
                         {
@@ -5896,6 +5718,7 @@ namespace Desktop_Frames
             ScrollViewer wpcontscr = new ScrollViewer
             {
                 Content = wpcont,
+                Margin = ContentInset,
                 VerticalScrollBarVisibility = SettingsManager.DisableFrameScrollbars ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto,
                 
             };
@@ -5927,7 +5750,7 @@ namespace Desktop_Frames
                 {
                     LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation, $"Creating Note frame content for '{frame.Title}'");
                     dp.Children.Remove(wpcontscr); // Remove ScrollViewer
-                    TextBox noteTextBox = NoteFramemanager.CreateNoteContent(frame, dp);
+                    TextBox noteTextBox = NoteFramemanager.CreateNoteContent(frame, dp, win);
 
                     bool isNoteRolled = frame.IsRolled?.ToString().ToLower() == "true";
                     noteTextBox.Visibility = isNoteRolled ? Visibility.Collapsed : Visibility.Visible;
@@ -5950,6 +5773,7 @@ namespace Desktop_Frames
                         var visualElement = pluginInstance.CreateVisualElement();
                         if (visualElement != null)
                         {
+                            visualElement.Margin = ContentInset;
                             visualElement.Visibility = isPluginRolled ? Visibility.Collapsed : Visibility.Visible;
                             dp.Children.Add(visualElement); // Inject plugin UI into frame
 
@@ -6010,6 +5834,17 @@ namespace Desktop_Frames
                             if (!string.IsNullOrEmpty(fId))
                             {
                                 _activePlugins[fId] = pluginInstance;
+                                win.Closed += (_, _) =>
+                                {
+                                    if (_activePlugins.TryGetValue(fId, out var active) && ReferenceEquals(active, pluginInstance))
+                                        _activePlugins.Remove(fId);
+                                    try { pluginInstance.Cleanup(); }
+                                    catch (Exception ex)
+                                    {
+                                        LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                                            $"Plugin cleanup failed: {ex.Message}");
+                                    }
+                                };
                             }
 
                             pluginInstance.Initialize(visualElement, pluginSettings);
@@ -6021,6 +5856,7 @@ namespace Desktop_Frames
                         // Safe fallback UI if plugin is missing/unregistered
                         TextBlock errorText = new TextBlock
                         {
+                            Margin = ContentInset,
                             Text = $"Plugin '{pluginId}' missing or failed to load.",
                             Foreground = System.Windows.Media.Brushes.Red,
                             HorizontalAlignment = HorizontalAlignment.Center,
@@ -6105,70 +5941,11 @@ namespace Desktop_Frames
                                 bool isFolder = iconDict.ContainsKey("IsFolder") && (bool)iconDict["IsFolder"];
                                 bool isLink = iconDict.ContainsKey("IsLink") && (bool)iconDict["IsLink"];
 
-                                // --- FIX: MOVE NETWORK CHECK UP ---
-                                bool isNetwork = iconDict.ContainsKey("IsNetwork") && (bool)iconDict["IsNetwork"];
-                                if (!isNetwork && !string.IsNullOrEmpty(filePath)) isNetwork = IsNetworkPath(filePath);
-
-                                //// --- 2. Extract Arguments ---
-                                //string arguments = null;
-                                //if (System.IO.Path.GetExtension(filePath).ToLower() == ".lnk")
-                                //{
-                                //    // FIX: Do NOT use WshShell on network links during startup to prevent 30-second hangs!
-                                //    if (!isNetwork)
-                                //    {
-                                //        try
-                                //        {
-                                //            WshShell shell = new WshShell();
-                                //            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(filePath);
-                                //            arguments = shortcut.Arguments;
-                                //        }
-                                //        catch { }
-                                //    }
-                                //}
-
-                                // --- 2. Extract Arguments ---
-                                // Completely removed WshShell from main thread to prevent local .lnk files 
-                                // from auto-resolving dead network targets during startup.
-                                string arguments = iconDict.ContainsKey("Arguments") ? (string)iconDict["Arguments"] : null;
-
-                                // --- 3. Attach Click Event ---
+                                bool isNetwork = iconDict.TryGetValue("IsNetwork", out var networkFlag) && networkFlag is true;
+                                string arguments = iconDict.TryGetValue("Arguments", out var argumentValue)
+                                    ? argumentValue?.ToString() : null;
                                 ClickEventAdder(sp, filePath, isFolder, arguments);
-
-                                // [TARGET VALIDATION ENGINE - INIT CONTENT]
-                                bool allowNetworkChecking = _options.CheckNetworkPaths ?? false;
-                                bool isShortcutFile = filePath != null && filePath.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
-
-                                if (!isLink && (!isNetwork || allowNetworkChecking))
-                                {
-                                    string resolvedTarget = filePath;
-                                    bool excludeFromCheck = false;
-
-                                    if (isShortcutFile)
-                                    {
-                                        resolvedTarget = FilePathUtilities.GetShortcutTargetUnicodeSafe(filePath) ?? filePath;
-
-                                        if (resolvedTarget.StartsWith(@"\\") ||
-                                            resolvedTarget.StartsWith("steam://", StringComparison.OrdinalIgnoreCase) ||
-                                            Utility.IsStoreAppShortcut(filePath))
-                                        {
-                                            excludeFromCheck = true;
-                                        }
-                                    }
-
-                                    if (!excludeFromCheck)
-                                    {
-                                        targetChecker.AddCheckAction(filePath, () => UpdateIcon(sp, filePath, isFolder, resolvedTarget), isFolder);
-                                        if (isNetwork && allowNetworkChecking) LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling, $"Monitoring network path {filePath}");
-                                    }
-                                    else
-                                    {
-                                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling, $"Excluded shortcut {filePath} from background checking to protect UI thread/avoid exclusions.");
-                                    }
-                                }
-                                else if (isLink || (isNetwork && !allowNetworkChecking))
-                                {
-                                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling, $"Safety Exclusion: Skipped background check for {filePath}");
-                                }
+                                RegisterIconTargetCheck(targetChecker, sp, filePath, isLink, isNetwork);
 
                                 // --- 5. Attach Context Menu ---
                                 AttachIconContextMenu(sp, icon, frame, win);
@@ -6183,6 +5960,11 @@ namespace Desktop_Frames
                     {
                         var portalManager = new PortalFramemanager(frame, wpcont);
                         _portalFrames[frame] = portalManager;
+                        win.Closed += (s, e) =>
+                        {
+                            portalManager.Dispose();
+                            _portalFrames.Remove(frame);
+                        };
 
                         // --- BULLETPROOF FIX: Decoupled Sort Cycle on CTRL + Click ---
                         // We use the Window's PreviewMouseDown to fire BEFORE any UI is destroyed.
@@ -6232,24 +6014,78 @@ namespace Desktop_Frames
                     }
                     catch (Exception ex)
                     {
-                        MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgPortalInitFailed", ex.Message), Strings.DlgError);
-                        FrameDataManager.FrameData.Remove(frame);
-                        FrameDataManager.SaveFrameData();
-                        win.Close();
+                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameCreation,
+                            $"Unable to initialize Portal frame '{frame.Title}': {ex.Message}");
                     }
                 }
             }
 
 
+            win.DragOver += (sender, e) =>
+            {
+                string frameType = frame.ItemsType?.ToString();
+                if (IconDragDropManager.IsFrameItem(e.Data))
+                {
+                    e.Effects = DragDropEffects.None;
+                    if (frameType == "Data" && wpcont.IsVisible && (e.AllowedEffects & DragDropEffects.Move) != 0)
+                    {
+                        e.Effects = DragDropEffects.Move;
+                        IconDragDropManager.PreviewFrameDrop(wpcont, e.GetPosition(wpcont));
+                    }
+                    else if (frameType == "Portal" && e.Data.GetDataPresent(DataFormats.FileDrop))
+                        e.Effects = e.AllowedEffects & DragDropEffects.Copy;
+                    e.Handled = true;
+                    return;
+                }
+
+                if (frameType != "Data" || e.Data.GetDataPresent(DataFormats.FileDrop) ||
+                    !AppsFolderDrop.OffersShellItems(e.Data)) return;
+
+                e.Effects = (e.AllowedEffects & DragDropEffects.Link) != 0
+                    ? DragDropEffects.Link
+                    : e.AllowedEffects & DragDropEffects.Copy;
+                e.Handled = true;
+            };
+            win.DragLeave += (_, e) =>
+            {
+                if (IconDragDropManager.IsFrameItem(e.Data)) IconDragDropManager.LeaveFrameDrop(wpcont);
+            };
+
             win.Drop += (sender, e) =>
             {
                 e.Handled = true;
-                if (e.Data.GetDataPresent(DataFormats.FileDrop))
+                bool internalItem = IconDragDropManager.IsFrameItem(e.Data);
+                if (internalItem)
+                {
+                    e.Effects = DragDropEffects.None;
+                    string frameType = frame.ItemsType?.ToString();
+                    if (frameType == "Data")
+                    {
+                        try
+                        {
+                            if ((e.AllowedEffects & DragDropEffects.Move) != 0 &&
+                                IconDragDropManager.DropFrameItem(win, wpcont, e.GetPosition(wpcont), targetChecker))
+                                e.Effects = DragDropEffects.Move;
+                        }
+                        catch (Exception ex)
+                        {
+                            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
+                                $"Could not move dragged item: {ex.Message}");
+                            MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgMoveFailed", ex.Message), Strings.DlgError);
+                        }
+                        return;
+                    }
+                    if (frameType != "Portal" || !e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+                }
+                bool fileDrop = e.Data.GetDataPresent(DataFormats.FileDrop);
+                using var appsDrop = !fileDrop && frame.ItemsType?.ToString() == "Data" && AppsFolderDrop.OffersShellItems(e.Data)
+                    ? AppsFolderDrop.Read(e.Data) : null;
+                if (fileDrop || appsDrop?.Files.Count > 0)
                 {
                     string[] droppedFiles = null;
                     try
                     {
-                        droppedFiles = (string[])e.Data.GetData(DataFormats.FileDrop);
+                        droppedFiles = fileDrop ? (string[])e.Data.GetData(DataFormats.FileDrop) : appsDrop.Files.ToArray();
                         LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation,
                             $"Drop handler received {droppedFiles?.Length ?? 0} files");
                     }
@@ -6359,11 +6195,7 @@ namespace Desktop_Frames
 
                                     try
                                     {
-                                        WshShell shell = new WshShell();
-                                        IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutName);
-                                        shortcut.TargetPath = droppedFile;
-                                        if (isFolder) shortcut.WorkingDirectory = droppedFile;
-                                        shortcut.Save();
+                                        FilePathUtilities.WriteShortcutFile(shortcutName, droppedFile, isFolder);
                                     }
                                     catch { continue; }
                                 }
@@ -6452,7 +6284,8 @@ namespace Desktop_Frames
 
                                 int nextDisplayOrder = items.Count;
                                 newItemDict["DisplayOrder"] = nextDisplayOrder;
-                                items.Add(JObject.FromObject(newItem));
+                                var storedItem = JObject.FromObject((object)newItem);
+                                items.Add(storedItem);
 
                                 if (!string.IsNullOrEmpty(frameId))
                                 {
@@ -6470,7 +6303,7 @@ namespace Desktop_Frames
                                     }
                                 }
 
-                                AddIcon(newItem, wpcont);
+                                AddIcon(storedItem, wpcont);
                                 StackPanel sp = wpcont.Children[wpcont.Children.Count - 1] as StackPanel;
                                 if (sp != null)
                                 {
@@ -6479,38 +6312,7 @@ namespace Desktop_Frames
 
                                     ClickEventAdder(sp, shortcutName, isFolder, args);
 
-                                    // [TARGET VALIDATION ENGINE - DROP CONTENT]
-                                    bool isRealNetwork = IsNetworkPath(shortcutName);
-                                    bool allowNetworkChecking = _options.CheckNetworkPaths ?? false;
-                                    bool isDroppedShortcutFile = shortcutName != null && shortcutName.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
-
-                                    if (!isWebLink && (!isRealNetwork || allowNetworkChecking))
-                                    {
-                                        string resolvedTarget = shortcutName;
-                                        bool excludeFromCheck = false;
-
-                                        if (isDroppedShortcutFile)
-                                        {
-                                            resolvedTarget = FilePathUtilities.GetShortcutTargetUnicodeSafe(shortcutName) ?? shortcutName;
-
-                                            if (resolvedTarget.StartsWith(@"\\") ||
-                                                resolvedTarget.StartsWith("steam://", StringComparison.OrdinalIgnoreCase) ||
-                                                Utility.IsStoreAppShortcut(shortcutName))
-                                            {
-                                                excludeFromCheck = true;
-                                            }
-                                        }
-
-                                        if (!excludeFromCheck)
-                                        {
-                                            targetChecker.AddCheckAction(shortcutName, () => UpdateIcon(sp, shortcutName, isFolder, resolvedTarget), isFolder);
-                                            if (isRealNetwork) LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling, $"Monitoring network path: {shortcutName}");
-                                        }
-                                        else
-                                        {
-                                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling, $"Skipped continuous background check for newly dropped shortcut/link: {shortcutName}");
-                                        }
-                                    }
+                                    RegisterIconTargetCheck(targetChecker, sp, shortcutName, isWebLink, IsNetworkPath(shortcutName));
 
                                     // Attach Context Menu
                                     AttachIconContextMenu(sp, newItem, frame, win);
@@ -6587,6 +6389,7 @@ namespace Desktop_Frames
                     // --- NEW: Visual Feedback for Portal Frames ---
                     if (frame.ItemsType?.ToString() == "Portal" && portalCopiedCount > 0)
                     {
+                        if (internalItem) e.Effects = DragDropEffects.Copy;
                         ShowPortalToast(win, $"Copied {portalCopiedCount} item{(portalCopiedCount > 1 ? "s" : "")}");
                     }
 
@@ -6629,35 +6432,6 @@ namespace Desktop_Frames
             {
                 win.SizeChanged += UpdateSizeFeedback;
             }
-
-
-
-
-
-
-            win.LocationChanged += (s, e) =>
-            {
-                // Preserve the drag-only gate for docking/roll-up movements, and
-                // reject edits invalidated by a display configuration change.
-                if (SnapManager.ActiveDragWindow != win || !Layouts.LayoutManager.IsEditing(win)) return;
-
-                string frameId = win.Tag?.ToString();
-                if (string.IsNullOrEmpty(frameId)) return;
-
-                var currentFrame = FrameDataManager.FrameData.FirstOrDefault(f => f.Id?.ToString() == frameId);
-                if (currentFrame != null)
-                {
-                    currentFrame.X = win.Left;
-                    currentFrame.Y = win.Top;
-                    FrameDataManager.SaveFrameData();
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate, $"Position updated for frame '{currentFrame.Title}' to X={win.Left}, Y={win.Top}");
-                }
-            };
-
-
-
-
-
 
 
 
@@ -6708,13 +6482,8 @@ namespace Desktop_Frames
                     }
                 }), System.Windows.Threading.DispatcherPriority.Loaded);
             }
+            SeasonalFrameScene.Attach(win, dp, headerRolled);
             win.Show();
-
-
-
-
-
-
 
             // Check for persistent Legendary Mode (Nikos or >:)
             string fTitle = frame.Title?.ToString() ?? "";
@@ -6742,12 +6511,122 @@ namespace Desktop_Frames
 
 
 
-            IDictionary<string, object> frameDict = frame is IDictionary<string, object> dict ? dict : ((JObject)frame).ToObject<IDictionary<string, object>>();
-            SnapManager.AddSnapping(win, frameDict);
             // Apply custom color if present, otherwise let Utility handle the fallback
             string customColor = frame.CustomColor?.ToString();
             Utility.ApplyTintAndColorToFrame(win, customColor);
             targetChecker.Start();
+        }
+
+        internal static string ReadFrameSetting(object frame, string key)
+        {
+            if (frame is JObject json) return json[key]?.ToString();
+            return frame is IDictionary<string, object> properties && properties.TryGetValue(key, out var value)
+                ? value?.ToString() : null;
+        }
+
+        internal static double GetTitleFontSize(string size) => size switch
+        {
+            "Small" => 10,
+            "Large" => 16,
+            _ => 12
+        };
+
+        internal static double GetRolledFrameHeight(object frame, NonActivatingWindow? window = null)
+        {
+            const double minimumHeaderHeight = 27;
+            double borderHeight;
+            if (window?.Content is Border border)
+            {
+                borderHeight = border.BorderThickness.Top + border.BorderThickness.Bottom;
+            }
+            else
+            {
+                string thickness = ReadFrameSetting(frame, "FrameBorderThickness");
+                borderHeight = thickness == null ? 4 :
+                    int.TryParse(thickness, out int parsed) ? 2.0 * Math.Max(0, parsed) : 0;
+            }
+
+            double headerHeight = window?.HeaderAppearance?.MeasureHeight() ??
+                (System.Windows.SystemFonts.MessageFontFamily.LineSpacing *
+                    GetTitleFontSize(ReadFrameSetting(frame, "TitleTextSize")) + 10);
+            return Math.Ceiling(Math.Max(minimumHeaderHeight, headerHeight) + borderHeight) + 1;
+        }
+
+        internal static void RefreshRolledFrameHeight(NonActivatingWindow window, object frame)
+        {
+            if (window.HeaderAppearance?.IsRolled == true && !IsFrameInTransition(window.Tag?.ToString()))
+                window.Height = GetRolledFrameHeight(frame, window);
+        }
+
+        private static double GetFrameIconSize(string size) => size switch
+        {
+            "Tiny" => 24,
+            "Small" => 32,
+            "Large" => 48,
+            "Huge" => 64,
+            _ => 40
+        };
+
+        internal static WrapPanel FindFrameIconPanel(NonActivatingWindow window) => FindWrapPanel(window);
+
+        internal static void ApplyIconAppearance(StackPanel tile, object frame)
+        {
+            var networkGrid = tile.Children.OfType<Grid>().FirstOrDefault();
+            var image = tile.Children.OfType<FrameIconImage>().FirstOrDefault()
+                ?? networkGrid?.Children.OfType<FrameIconImage>().FirstOrDefault();
+            if (image == null) return;
+
+            string size = ReadFrameSetting(frame, "IconSize");
+            string spacingValue = ReadFrameSetting(frame, "IconSpacing");
+            int spacing = int.TryParse(spacingValue, out int parsed) && parsed >= 0 ? parsed : 5;
+            double pixels = GetFrameIconSize(size);
+            double cellWidth = pixels + image.Margin.Left + image.Margin.Right;
+            tile.Margin = new Thickness(spacing);
+            tile.Width = Math.Max(60 + 2.0 * spacing, cellWidth);
+            image.Width = image.Height = pixels;
+            if (networkGrid != null)
+            {
+                networkGrid.Width = cellWidth;
+                networkGrid.Height = pixels + image.Margin.Top + image.Margin.Bottom;
+            }
+            if (image.LoadArtwork == null) return; // Blank spacers still resize.
+
+            bool grayscale = string.Equals(ReadFrameSetting(frame, "GrayscaleIcons"), "true", StringComparison.OrdinalIgnoreCase);
+            double tint = SettingsManager.ApplyTintToIcons ? Math.Max(0.2, SettingsManager.TintValue / 100.0) : 1.0;
+            image.Opacity = grayscale ? 0.6 : tint;
+            image.Effect = grayscale
+                ? new DropShadowEffect { Color = Colors.Gray, BlurRadius = 0, ShadowDepth = 0 }
+                : Utility.CreateIconEffect(SettingsManager.IconVisibilityEffect);
+            image.SetGrayscale(grayscale);
+
+            var label = tile.Children.OfType<TextBlock>().FirstOrDefault();
+            if (label == null) return;
+            string color = ReadFrameSetting(frame, "TextColor");
+            label.Foreground = string.IsNullOrEmpty(color) ? System.Windows.Media.Brushes.White : new SolidColorBrush(Utility.GetColorFromName(color));
+            label.Opacity = tint;
+            bool disableShadow = string.Equals(ReadFrameSetting(frame, "DisableTextShadow"), "true", StringComparison.OrdinalIgnoreCase);
+            label.Effect = disableShadow ? null : new DropShadowEffect
+                { Color = Colors.Black, Direction = 315, ShadowDepth = 2, BlurRadius = 3, Opacity = 0.8 };
+        }
+
+        internal static void AddMovedIcon(JObject item, WrapPanel panel, object frame, NonActivatingWindow window,
+            int index, TargetChecker checker)
+        {
+            int previousCount = panel.Children.Count;
+            AddIcon(item, panel, frame);
+            if (panel.Children.Count <= previousCount || panel.Children[previousCount] is not StackPanel tile) return;
+            string path = item["Filename"]?.ToString();
+            if (string.IsNullOrEmpty(path)) return;
+            bool folder = string.Equals(item["IsFolder"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+            ClickEventAdder(tile, path, folder, item["Arguments"]?.ToString());
+            AttachIconContextMenu(tile, item, frame, window);
+
+            panel.Children.RemoveAt(previousCount);
+            panel.Children.Insert(Math.Clamp(index, 0, panel.Children.Count), tile);
+            checker?.RemoveCheckAction(path);
+            RegisterIconTargetCheck(checker, tile, path,
+                string.Equals(item["IsLink"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase),
+                string.Equals(item["IsNetwork"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase));
         }
 
         public static void AddIcon(dynamic icon, WrapPanel wpcont, dynamic frameContext = null)
@@ -6761,12 +6640,8 @@ namespace Desktop_Frames
             bool isFolder = iconDict.ContainsKey("IsFolder") && (bool)iconDict["IsFolder"];
             bool isLink = iconDict.ContainsKey("IsLink") && (bool)iconDict["IsLink"];
 
-            // Fail-Safe Network Detection
-            bool isNetwork = iconDict.ContainsKey("IsNetwork") && (bool)iconDict["IsNetwork"];
-            if (!isNetwork && !string.IsNullOrEmpty(filePath))
-            {
-                isNetwork = IsNetworkPath(filePath);
-            }
+            bool isNetwork = filePath?.StartsWith(@"\\", StringComparison.Ordinal) == true ||
+                (iconDict.TryGetValue("IsNetwork", out var networkFlag) && networkFlag is true);
 
             // --- STEP 1: Determine Settings Context ---
             dynamic settings = frameContext;
@@ -6807,53 +6682,21 @@ namespace Desktop_Frames
                 catch { }
             }
 
-            // --- STEP 2: Read Customization Settings ---
-            int iconSpacing = 5;
-            double iconWidth = 40, iconHeight = 40;
-            bool grayscale = false;
-            string textColorName = null;
-            bool disableShadow = false;
+            StackPanel sp = new StackPanel();
 
-            if (settings != null)
+            if (!isPortal)
+                IconDragDropManager.BindItem(sp, icon as JObject ?? JObject.FromObject((object)icon));
+
+            FrameIconImage ico = new FrameIconImage
             {
-                try { iconSpacing = Convert.ToInt32(settings.IconSpacing?.ToString() ?? "5"); } catch { }
-
-                string sizeVal = settings.IconSize?.ToString() ?? "Medium";
-                switch (sizeVal)
-                {
-                    case "Tiny": iconWidth = iconHeight = 24; break;
-                    case "Small": iconWidth = iconHeight = 32; break;
-                    case "Large": iconWidth = iconHeight = 48; break;
-                    case "Huge": iconWidth = iconHeight = 64; break;
-                    default: iconWidth = iconHeight = 40; break;
-                }
-
-                try { grayscale = settings.GrayscaleIcons?.ToString().ToLower() == "true"; } catch { }
-                try { textColorName = settings.TextColor?.ToString(); } catch { }
-                try { disableShadow = settings.DisableTextShadow?.ToString().ToLower() == "true"; } catch { }
-            }
-
-            // --- STEP 3: Create UI Elements ---
-            StackPanel sp = new StackPanel
-            {
-                Margin = new Thickness(iconSpacing),
-                Width = 60 + (iconSpacing * 2)
+                Margin = new Thickness(5),
+                SnapsToDevicePixels = true
             };
-
-            System.Windows.Controls.Image ico = new System.Windows.Controls.Image
-            {
-                Width = iconWidth,
-                Height = iconHeight,
-                Margin = new Thickness(5)
-            };
-            if (SettingsManager.IconVisibilityEffect != IconVisibilityEffect.None)
-            {
-                ico.Effect = Utility.CreateIconEffect(SettingsManager.IconVisibilityEffect);
-            }
             // --- NEW: Intercept Internal Blank Spacer ---
             if (filePath != null && filePath.StartsWith("INTERNAL_BLANK_"))
             {
                 string resImage = filePath.StartsWith("INTERNAL_BLANK_DOT") ? "dot.png" : "empty.png";
+                ico.Effect = Utility.CreateIconEffect(SettingsManager.IconVisibilityEffect);
                 ico.Source = new BitmapImage(new Uri($"pack://application:,,,/Resources/{resImage}", UriKind.Absolute));
                 sp.Children.Add(ico);
 
@@ -6866,6 +6709,7 @@ namespace Desktop_Frames
 
                 sp.Tag = new { FilePath = filePath, IsFolder = false, Arguments = (string)null };
                 sp.ToolTip = new ToolTip { Content = Strings.TooltipBlankSpacer };
+                ApplyIconAppearance(sp, (object)settings);
                 wpcont.Children.Add(sp);
                 return; // Skip standard extraction
             }
@@ -6874,25 +6718,6 @@ namespace Desktop_Frames
             // --- LAZY LOAD PREPARATION ---
             bool isShortcut = System.IO.Path.GetExtension(filePath).ToLower() == ".lnk";
             bool isUrlFile = System.IO.Path.GetExtension(filePath).ToLower() == ".url";
-
-            // 1. Apply base visual effects immediately so the UI draws fast
-            double targetIconOpacity = 1.0;
-            if (SettingsManager.ApplyTintToIcons)
-            {
-                targetIconOpacity = Math.Max(0.2, SettingsManager.TintValue / 100.0);
-                ico.Opacity = targetIconOpacity;
-            }
-
-            if (grayscale)
-            {
-                ico.Opacity = 0.6;
-                ico.Effect = new DropShadowEffect { Color = Colors.Gray, BlurRadius = 0, ShadowDepth = 0 };
-            }
-
-            //// 2. Set an instant placeholder to prevent blank spaces during load
-            //ico.Source = isFolder
-            //    ? new BitmapImage(new Uri("pack://application:,,,/Resources/folder-White.png"))
-            //    : new BitmapImage(new Uri("pack://application:,,,/Resources/link-White.png"));
 
             // 2. Set an instant placeholder to prevent layout collapsing during load
             // OPTION A: We use your existing transparent 'empty.png' (or null).
@@ -6904,7 +6729,7 @@ namespace Desktop_Frames
             // 3. Assemble Network Overlay
             if (isNetwork)
             {
-                Grid iconGrid = new Grid { Width = iconWidth + 8, Height = iconHeight + 8 };
+                Grid iconGrid = new Grid();
                 iconGrid.Children.Add(ico);
 
                 TextBlock networkIndicator = new TextBlock
@@ -6942,25 +6767,14 @@ namespace Desktop_Frames
             if (displayName.Length > SettingsManager.MaxDisplayNameLength)
                 displayName = displayName.Substring(0, SettingsManager.MaxDisplayNameLength) + "...";
 
-            System.Windows.Media.Brush textBrush = System.Windows.Media.Brushes.White;
-            if (!string.IsNullOrEmpty(textColorName))
-            {
-                try { textBrush = new SolidColorBrush(Utility.GetColorFromName(textColorName)); } catch { }
-            }
-
             TextBlock lbl = new TextBlock
             {
                 Text = displayName,
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Foreground = textBrush,
-                MaxWidth = 70,
-                Opacity = targetIconOpacity
+                MaxWidth = 70
             };
-
-            if (!disableShadow)
-                lbl.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 2, BlurRadius = 3, Opacity = 0.8 };
 
             sp.Children.Add(lbl);
             sp.Tag = new { FilePath = filePath, IsFolder = isFolder, Arguments = (string)(iconDict.ContainsKey("Arguments") ? iconDict["Arguments"] : null) };
@@ -6970,8 +6784,9 @@ namespace Desktop_Frames
 
             // --- 5. BACKGROUND RESOLVER TASK ---
             // This offloads the 30-second WshShell and Directory.Exists network hangs!
-            Action backgroundLoader = () =>
+            ico.LoadArtwork = (pixels, request, refresh) =>
             {
+                bool folderItem = isFolder;
                 ImageSource shortcutIcon = null;
                 string targetPath = null;
                 bool targetIsUncRoot = false;
@@ -6993,7 +6808,7 @@ namespace Desktop_Frames
                     if (isUrlFile || isLink)
                     {
                         var urlIcon = GetUrlCustomIcon(filePath);
-                        if (urlIcon.Path != null) shortcutIcon = IconManager.ExtractIconFromFile(urlIcon.Path, urlIcon.Index);
+                        if (urlIcon.Path != null) shortcutIcon = FrameIconArtwork.Resource(filePath, urlIcon.Path, urlIcon.Index, pixels, refresh);
                     }
 
                     if (shortcutIcon == null)
@@ -7006,11 +6821,7 @@ namespace Desktop_Frames
 
                             if (!string.IsNullOrEmpty(shortcut.IconLocation) && shortcut.IconLocation != ",0")
                             {
-                                string[] iconParts = shortcut.IconLocation.Split(',');
-                                string iconPath = iconParts[0];
-                                int iconIndex = 0;
-                                if (iconParts.Length == 2 && int.TryParse(iconParts[1], out int parsedIndex)) iconIndex = parsedIndex;
-                                if (System.IO.File.Exists(iconPath)) shortcutIcon = IconManager.ExtractIconFromFile(iconPath, iconIndex);
+                                shortcutIcon = FrameIconArtwork.ShortcutResource(filePath, shortcut.IconLocation, pixels, refresh);
                             }
                         }
                         catch { }
@@ -7035,7 +6846,7 @@ namespace Desktop_Frames
 
                         if (!string.IsNullOrEmpty(urlTarget) && !urlTarget.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !urlTarget.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                         {
-                            shortcutIcon = IconManager.GetIconForFile(targetPath, filePath, isFolder, isLink, isShortcut, iconDict);
+                            shortcutIcon = IconManager.GetIconForFile(targetPath, filePath, folderItem, isLink, isShortcut, iconDict);
                         }
 
                         if (shortcutIcon == null) shortcutIcon = CreateSafeBitmap("pack://application:,,,/Resources/link-White.png");
@@ -7049,7 +6860,7 @@ namespace Desktop_Frames
                             {
                                 try { WshShell shell = new WshShell(); IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(System.IO.Path.GetFullPath(filePath)); targetPath = shortcut.TargetPath; } catch { }
                             }
-                            if (IsUncRoot(targetPath)) { targetIsUncRoot = true; isFolder = true; isNetwork = true; }
+                            if (IsUncRoot(targetPath)) { targetIsUncRoot = true; folderItem = true; }
                         }
                         catch { }
 
@@ -7063,33 +6874,35 @@ namespace Desktop_Frames
 
                         if (!targetExists && ScrapeLnkForNetworkRoot(filePath))
                         {
-                            targetIsFolder = true; isNetwork = true; isFolder = true; targetIsUncRoot = true;
+                            targetIsFolder = true; folderItem = true; targetIsUncRoot = true;
                         }
 
-                        if (!isPortal && (isFolder || targetIsFolder)) shortcutIcon = null;
-                        else if (targetExists) shortcutIcon = Utility.GetShellIcon(targetPath, targetIsFolder);
-                        else shortcutIcon = Utility.GetShellIcon(filePath, isFolder);
+                        if (!isPortal && (folderItem || targetIsFolder)) shortcutIcon = null;
+                        else if (targetExists || Utility.IsStoreAppShortcut(filePath))
+                            shortcutIcon = FrameIconArtwork.Shell(filePath, pixels, refresh) ?? Utility.GetShellIcon(filePath, folderItem);
                     }
                     else
                     {
-                        if (!isPortal && isFolder) shortcutIcon = null;
-                        else shortcutIcon = Utility.GetShellIcon(filePath, isFolder);
+                        if (!isPortal && folderItem) shortcutIcon = null;
+                        else shortcutIcon = FrameIconArtwork.Shell(filePath, pixels, refresh) ?? Utility.GetShellIcon(filePath, folderItem);
                     }
                 }
 
                 if (shortcutIcon == null)
                 {
-                    if (isFolder)
+                    if (folderItem)
                     {
                         bool isUncRoot = targetIsUncRoot || IsUncRoot(filePath);
-                        bool valid = isUncRoot || FilePathUtilities.DoesFolderExist(filePath, isFolder);
+                        bool valid = isUncRoot || FilePathUtilities.DoesFolderExist(filePath, folderItem);
                         if (!valid && isShortcut && !string.IsNullOrEmpty(targetPath)) valid = IsUncRoot(targetPath) || System.IO.Directory.Exists(targetPath);
                         shortcutIcon = valid ? CreateSafeBitmap("pack://application:,,,/Resources/folder-White.png") : CreateSafeBitmap("pack://application:,,,/Resources/folder-WhiteX.png");
                     }
                     else shortcutIcon = CreateSafeBitmap("pack://application:,,,/Resources/file-WhiteX.png");
                 }
 
-                // CRITICAL FIX: Freeze dynamically extracted shell icons as well
+                if (ico.Grayscale && shortcutIcon is BitmapSource coloredIcon)
+                    shortcutIcon = FrameIconArtwork.ToGrayscale(coloredIcon);
+
                 if (shortcutIcon != null && shortcutIcon.CanFreeze && !shortcutIcon.IsFrozen)
                 {
                     shortcutIcon.Freeze();
@@ -7116,16 +6929,8 @@ namespace Desktop_Frames
                 // 6. PUSH TO UI
                 System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (shortcutIcon != null)
-                    {
-                        if (grayscale && shortcutIcon is BitmapSource bmp)
-                        {
-                            var formatBmp = new FormatConvertedBitmap(bmp, PixelFormats.Gray8, BitmapPalettes.Gray256, 0);
-                            formatBmp.Freeze(); // CRITICAL FIX
-                            ico.Source = formatBmp;
-                        }
-                        else ico.Source = shortcutIcon;
-                    }
+                    if (!ico.IsCurrent(request)) return;
+                    if (shortcutIcon != null) ico.Source = shortcutIcon;
                     sp.ToolTip = new ToolTip { Content = toolTipText };
                 }), System.Windows.Threading.DispatcherPriority.Background);
             };
@@ -7134,28 +6939,9 @@ namespace Desktop_Frames
 
 
 
-            // --- SAFE EXECUTION WRAPPER ---
-            Action safeBackgroundExecution = () =>
-            {
-                try { backgroundLoader(); }
-                catch { /* Catch all unexpected errors so they NEVER crash the app */ }
-            };
-
-            if (isNetwork)
-            {
-                // CRITICAL FIX: COM Objects (WshShell) MUST run on an STA thread. Task.Run is MTA!
-                System.Threading.Thread staThread = new System.Threading.Thread(new System.Threading.ThreadStart(safeBackgroundExecution));
-                staThread.SetApartmentState(System.Threading.ApartmentState.STA); // Set to Single Threaded Apartment
-                staThread.IsBackground = true;
-                staThread.Start();
-            }
-            else
-            {
-                // Local files are fast, run immediately to avoid visual "pop in" delays
-                safeBackgroundExecution();
-            }
+            ApplyIconAppearance(sp, (object)settings);
+            ico.StartLoading(isNetwork);
         }
-
 
         //    // --- ICON EXTRACTION LOGIC ---
         //    ImageSource shortcutIcon = null;
@@ -7726,7 +7512,7 @@ namespace Desktop_Frames
             {
                 // Update lock icon
                 lockIcon.Foreground = isLocked ? System.Windows.Media.Brushes.DeepPink : System.Windows.Media.Brushes.White;
-                lockIcon.ToolTip = isLocked ? "Frame is locked (click to unlock)" : "frame is unlocked (click to lock)";
+                lockIcon.ToolTip = Strings.Get(isLocked ? "TooltipFrameLocked" : "TooltipFrameUnlocked");
 
                 // Find the NonActivatingWindow
                 NonActivatingWindow win = FindVisualParent<NonActivatingWindow>(lockIcon);
@@ -7738,6 +7524,7 @@ namespace Desktop_Frames
 
                 // Update ResizeMode
                 win.ResizeMode = isLocked ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip;
+                win.HeaderAppearance?.SetLocked(isLocked);
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, $"Set ResizeMode to {win.ResizeMode} for frame '{actualFrame.Title}'");
             });
 
@@ -7845,11 +7632,8 @@ namespace Desktop_Frames
 
 
 
-        private static void BackupOrRestoreShortcut(string filePath, bool targetExists, bool isFolder)
+        private static void BackupOrRestoreShortcut(string filePath, bool targetExists, string tempShortcutsDir)
         {
-            // FIX: Use ProfileManager to get the path relative to the active profile
-            string tempShortcutsDir = ProfileManager.GetProfileFilePath("Temp Shortcuts");
-
             string backupFileName = System.IO.Path.GetFileName(filePath);
             string backupPath = System.IO.Path.Combine(tempShortcutsDir, backupFileName);
 
@@ -8008,267 +7792,78 @@ namespace Desktop_Frames
 
 
 
-        // [TARGET VALIDATION ENGINE - START]
-        private static void UpdateIcon(StackPanel sp, string filePath, bool isFolder, string resolvedTargetPath = null)
+        private static FrameIconImage FindTileImage(StackPanel tile)
         {
-            if (System.Windows.Application.Current == null) return;
-
-            System.Windows.Application.Current.Dispatcher.Invoke(() =>
-            {
-                if (filePath != null && filePath.StartsWith("INTERNAL_BLANK_")) return;
-
-                // 1. OPTIMIZATION: Cache Check (Ensures local proxy file exists)
-                bool fileExists = System.IO.File.Exists(filePath) || System.IO.Directory.Exists(filePath);
-                if (!fileExists) return;
-
-                DateTime currentLastWrite;
-                try { currentLastWrite = System.IO.File.GetLastWriteTime(filePath); }
-                catch { return; }
-
-                bool isShortcut = System.IO.Path.GetExtension(filePath).ToLower() == ".lnk";
-                bool isUrlFile = System.IO.Path.GetExtension(filePath).ToLower() == ".url";
-                bool targetValid = true;
-
-                // 2. TARGET VALIDATION LOGIC (Native File Polling, No COM)
-                if (isShortcut && !Utility.IsStoreAppShortcut(filePath))
-                {
-                    string tPath = resolvedTargetPath ?? FilePathUtilities.GetShortcutTargetUnicodeSafe(filePath);
-                    targetValid = !string.IsNullOrEmpty(tPath) &&
-                                 (System.IO.File.Exists(tPath) || System.IO.Directory.Exists(tPath));
-                }
-                else if (!isShortcut)
-                {
-                    targetValid = System.IO.File.Exists(filePath) || System.IO.Directory.Exists(filePath);
-                }
-                // [TARGET VALIDATION ENGINE - END]
-
-                bool isNowBroken = !targetValid;
-
-                if (_iconStates.TryGetValue(filePath, out var lastState))
-                {
-                    if (lastState.LastWrite == currentLastWrite && lastState.IsBroken == isNowBroken)
-                        return; // Cache hit
-                }
-                _iconStates[filePath] = (currentLastWrite, isNowBroken);
-
-                // 2. Identify Web Link (Do NOT return early anymore)
-                bool isWebLink = isUrlFile;
-                if (!isWebLink)
-                {
-                    try
-                    {
-                        foreach (var frame in FrameDataManager.FrameData)
-                        {
-                            if (frame.ItemsType?.ToString() == "Data")
-                            {
-                                bool CheckList(JArray list)
-                                {
-                                    if (list == null) return false;
-                                    foreach (var item in list)
-                                    {
-                                        string itemPath = item["Filename"]?.ToString();
-                                        if (!string.IsNullOrEmpty(itemPath) && string.Equals(itemPath, filePath, StringComparison.OrdinalIgnoreCase))
-                                            return item["IsLink"]?.ToObject<bool>() ?? false;
-                                    }
-                                    return false;
-                                }
-                                if (CheckList(frame.Items as JArray)) { isWebLink = true; break; }
-                                var tabs = frame.Tabs as JArray;
-                                if (tabs != null)
-                                {
-                                    foreach (var tab in tabs) if (CheckList(tab["Items"] as JArray)) { isWebLink = true; goto FoundLink; }
-                                }
-                            }
-                        }
-                    FoundLink:;
-                    }
-                    catch { }
-                }
-
-                System.Windows.Controls.Image ico = sp.Children.OfType<System.Windows.Controls.Image>().FirstOrDefault();
-                if (ico == null) return;
-
-                // 3. MAIN ICON LOGIC
-                ImageSource newIcon = null;
-
-                // [TARGET VALIDATION ENGINE - SECONDARY PATCH]
-                string targetPath = isShortcut ? (resolvedTargetPath ?? FilePathUtilities.GetShortcutTargetUnicodeSafe(filePath)) : filePath;
-
-                bool targetExists = System.IO.File.Exists(targetPath) || System.IO.Directory.Exists(targetPath);
-                bool isTargetFolder = System.IO.Directory.Exists(targetPath);
-                if (isShortcut && isTargetFolder) isFolder = true;
-
-                if (isShortcut) BackupOrRestoreShortcut(filePath, targetExists, isFolder);
-
-                
-                // --- PRIORITY LOGIC START ---
-                // CASE A: WEB LINKS
-                if (isWebLink)
-                {
-                    // 1. Try Custom Icon first
-                    var urlIcon = GetUrlCustomIcon(filePath); // <--- USE NEW HELPER
-                    if (urlIcon.Path != null)
-                    {
-                        newIcon = IconManager.ExtractIconFromFile(urlIcon.Path, urlIcon.Index);
-                    }
-                    else
-                    {
-                        // Try WshShell only if manual failed (legacy fallback)
-                        try { /* existing WshShell logic */ } catch { }
-                    }
-
-                    // 2. Fallback to Theme or Custom Protocol
-                    if (newIcon == null)
-                    {
-                        // Recheck the actual target inside the file
-                        string fileText = "";
-                        try { fileText = System.IO.File.ReadAllText(filePath).ToLower(); } catch { }
-
-                        if (fileText.Contains("spotify:") || fileText.Contains("spotify.com"))
-                        {
-                            newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/spotify-White.png"));
-                        }
-                        else if (fileText.Contains("steam://"))
-                        {
-                            newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/steam-White.png"));
-                        }
-                        else
-                        {
-                            newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/link-White.png"));
-                        }
-                    }
-                }
-                // CASE B: FOLDERS
-                else if (isFolder)
-                {
-                    // 1. Broken Target -> White X
-                    if (!FilePathUtilities.DoesFolderExist(filePath, isFolder))
-                    {
-                        newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/folder-WhiteX.png"));
-                    }
-
-                    // 2. Custom Icon
-                    if (newIcon == null && isShortcut)
-                    {
-                        try
-                        {
-                            WshShell shell = new WshShell();
-                            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(filePath);
-                            if (!string.IsNullOrEmpty(shortcut.IconLocation) && shortcut.IconLocation != ",0")
-                            {
-                                string[] iconParts = shortcut.IconLocation.Split(',');
-                                string iconPath = iconParts[0];
-                                int iconIndex = 0;
-                                if (iconParts.Length == 2 && int.TryParse(iconParts[1], out int parsedIndex))
-                                    iconIndex = parsedIndex;
-
-                                if (System.IO.File.Exists(iconPath))
-                                    newIcon = IconManager.ExtractIconFromFile(iconPath, iconIndex);
-                            }
-                        }
-                        catch { }
-                    }
-
-                    // 3. Theme Fallback
-                    if (newIcon == null)
-                    {
-                        NonActivatingWindow win = FindVisualParent<NonActivatingWindow>(sp);
-                        string frameId = win?.Tag?.ToString();
-                        var frame = FrameDataManager.FrameData.FirstOrDefault(f => f.Id?.ToString() == frameId);
-                        bool isPortal = frame != null && frame.ItemsType?.ToString() == "Portal";
-
-                        if (isPortal) newIcon = Utility.GetShellIcon(filePath, true);
-                        else newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/folder-White.png"));
-                    }
-                }
-                // CASE C: BROKEN FILES
-                else if (!targetExists)
-                {
-                    if (Utility.IsStoreAppShortcut(filePath))
-                    {
-                        // --- BUG FIX: Remove arrows from Store Apps ---
-                        // GetShellIcon forces an arrow on .lnk files. ExtractAssociatedIcon grabs the raw cached PE icon.
-                        try { newIcon = System.Drawing.Icon.ExtractAssociatedIcon(filePath).ToImageSource(); }
-                        catch { newIcon = Utility.GetShellIcon(filePath, isFolder); }
-                    }
-                    else
-                    {
-                        newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/file-WhiteX.png"));
-                    }
-                }
-                // CASE D: SHORTCUT FILES
-                else if (isShortcut)
-                {
-                    try
-                    {
-                        WshShell shell = new WshShell();
-                        IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(filePath);
-                        if (!string.IsNullOrEmpty(shortcut.IconLocation) && shortcut.IconLocation != ",0")
-                        {
-                            string[] iconParts = shortcut.IconLocation.Split(',');
-                            string iconPath = iconParts[0];
-                            int iconIndex = 0;
-                            if (iconParts.Length == 2 && int.TryParse(iconParts[1], out int parsedIndex)) iconIndex = parsedIndex;
-
-                            if (System.IO.File.Exists(iconPath))
-                                newIcon = IconManager.ExtractIconFromFile(iconPath, iconIndex);
-                        }
-                    }
-                    catch { }
-
-                    if (newIcon == null)
-                    {
-                        // --- BUG FIX: Remove arrows from Folders and URIs ---
-                        // 1. targetExists checks BOTH File and Directory (Fixes Folders like "Downloads")
-                        if (targetPath != null && targetExists)
-                        {
-                            newIcon = Utility.GetShellIcon(targetPath, isTargetFolder);
-                        }
-                        // 2. If forced to fallback to the .lnk, bypass the Shell's arrow overlay natively
-                        else
-                        {
-                            try { newIcon = System.Drawing.Icon.ExtractAssociatedIcon(filePath).ToImageSource(); }
-                            catch { newIcon = Utility.GetShellIcon(filePath, false); }
-                        }
-                    }
-                }
-                // CASE E: STANDARD FILES
-                //else
-                //{
-                //    try { newIcon = System.Drawing.Icon.ExtractAssociatedIcon(filePath).ToImageSource(); }
-                //    catch { newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/file-WhiteX.png")); }
-                //}
-                // CASE E: STANDARD FILES
-                else
-                {
-                    try { newIcon = System.Drawing.Icon.ExtractAssociatedIcon(filePath).ToImageSource(); }
-                    catch
-                    {
-                        // FIX: Office/AppX Icon Crash (.pptx, etc.). Fallback to Shell API.
-                        newIcon = Utility.GetShellIcon(filePath, false);
-                        if (newIcon == null)
-                        {
-                            newIcon = new BitmapImage(new Uri("pack://application:,,,/Resources/file-WhiteX.png"));
-                        }
-                    }
-                }
-
-
-                // Apply
-                if (ico.Source != newIcon && newIcon != null)
-                {
-                    ico.Source = newIcon;
-                    if (IconManager.IconCache.ContainsKey(filePath))
-                    {
-                        IconManager.IconCache[filePath] = newIcon;
-                    }
-                }
-            });
+            return tile.Children.OfType<FrameIconImage>().FirstOrDefault()
+                ?? tile.Children.OfType<Grid>().SelectMany(grid => grid.Children.OfType<FrameIconImage>()).FirstOrDefault();
         }
 
-        
+        private static void RegisterIconTargetCheck(TargetChecker checker, StackPanel tile, string path, bool isLink, bool isNetwork)
+        {
+            if (checker == null || isLink || string.IsNullOrWhiteSpace(path) ||
+                path.StartsWith("INTERNAL_BLANK_", StringComparison.Ordinal)) return;
 
+            bool allowNetwork = _options.CheckNetworkPaths ?? false;
+            if (!allowNetwork && (isNetwork || path.StartsWith(@"\\", StringComparison.Ordinal))) return;
 
+            FrameIconImage image = FindTileImage(tile);
+            if (image == null) return;
+
+            string profileFile = FrameDataManager.JsonFilePath;
+            string profileDirectory = System.IO.Path.GetDirectoryName(profileFile) ?? Environment.CurrentDirectory;
+            string file;
+            try { file = System.IO.Path.GetFullPath(path, profileDirectory); }
+            catch (ArgumentException) { return; }
+            catch (NotSupportedException) { return; }
+            string backupDirectory = System.IO.Path.Combine(profileDirectory, "Temp Shortcuts");
+            bool isShortcut = string.Equals(System.IO.Path.GetExtension(file), ".lnk", StringComparison.OrdinalIgnoreCase);
+            DateTime? shortcutWrite = null;
+            DateTime nextResolveAttempt = DateTime.MinValue;
+            string target = file;
+            bool excluded = false;
+            (DateTime Write, bool Broken)? lastCheck = null;
+
+            checker.AddCheckAction(path, () =>
+            {
+                if (!string.Equals(profileFile, FrameDataManager.JsonFilePath, StringComparison.OrdinalIgnoreCase)) return;
+
+                bool exists = System.IO.File.Exists(file) || Directory.Exists(file);
+                if (!exists) return;
+
+                DateTime write = System.IO.File.GetLastWriteTime(file);
+                if (isShortcut && (shortcutWrite != write ||
+                    (!excluded && string.IsNullOrEmpty(target) && DateTime.UtcNow >= nextResolveAttempt)))
+                {
+                    nextResolveAttempt = DateTime.UtcNow.AddSeconds(5);
+                    excluded = (!allowNetwork && IsNetworkPath(file)) || Utility.IsStoreAppShortcut(file);
+                    if (!excluded)
+                    {
+                        target = FilePathUtilities.GetShortcutTargetUnicodeSafe(file);
+                        excluded = target?.StartsWith(@"\\", StringComparison.Ordinal) == true ||
+                                   (Uri.TryCreate(target, UriKind.Absolute, out var uri) && !uri.IsFile);
+                    }
+                    shortcutWrite = write;
+                }
+                if (excluded) return;
+
+                bool valid = !isShortcut ||
+                    (!string.IsNullOrEmpty(target) && (System.IO.File.Exists(target) || Directory.Exists(target)));
+                var state = (write, !valid);
+                if (lastCheck == state) return;
+
+                if (isShortcut && string.Equals(profileFile, FrameDataManager.JsonFilePath, StringComparison.OrdinalIgnoreCase))
+                    BackupOrRestoreShortcut(file, valid, backupDirectory);
+                lastCheck = state;
+
+                _ = image.Dispatcher.InvokeAsync(() =>
+                {
+                    if (!image.IsLoaded || !string.Equals(profileFile, FrameDataManager.JsonFilePath, StringComparison.OrdinalIgnoreCase)) return;
+                    image.LastCheck = state;
+                    _iconStates[path] = state;
+                    image.RefreshArtwork();
+                }, System.Windows.Threading.DispatcherPriority.Background);
+            }, false);
+        }
 
         // Safety method to ensure no frames are stuck in transition state
         public static void ClearAllTransitionStates()
@@ -8476,7 +8071,13 @@ namespace Desktop_Frames
                                 // --- THE SMART WORKAROUND: SELF-HEALING UI ---
                                 // If the user clicks a dead icon and it successfully resolves, 
                                 // we force the UI to instantly refresh the icon image to the "Alive" state!
-                                try { UpdateIcon(sp, path, dynamicIsFolder, resolvedPath); } catch { }
+                                var image = FindTileImage(sp);
+                                if (image?.LastCheck is { Broken: true } previous)
+                                {
+                                    image.LastCheck = (previous.Write, false);
+                                    _iconStates[path] = (previous.Write, false);
+                                    image.RefreshArtwork();
+                                }
 
                                 LaunchItem(sp, path, dynamicIsFolder, arguments);
                             }));
@@ -8510,7 +8111,7 @@ namespace Desktop_Frames
 
             void MouseMoveHandler(object sender, MouseEventArgs e)
             {
-                if (IconDragDropManager.IsDragging)
+                if (IconDragDropManager.IsLocalDragging)
                 {
                     try
                     {
@@ -8523,7 +8124,7 @@ namespace Desktop_Frames
 
             void MouseUpHandler(object sender, MouseButtonEventArgs e)
             {
-                if (IconDragDropManager.IsDragging)
+                if (IconDragDropManager.IsLocalDragging)
                 {
                     try
                     {
@@ -8545,7 +8146,7 @@ namespace Desktop_Frames
 
             void KeyUpHandler(object sender, KeyEventArgs e)
             {
-                if (IconDragDropManager.IsDragging &&
+                if (IconDragDropManager.IsLocalDragging &&
                     (e.Key == Key.LeftCtrl || e.Key == Key.RightCtrl) &&
                     !Keyboard.IsKeyDown(Key.LeftCtrl) && !Keyboard.IsKeyDown(Key.RightCtrl))
                 {
@@ -8705,6 +8306,13 @@ namespace Desktop_Frames
                             {
                                 if (string.IsNullOrEmpty(finalArguments)) finalArguments = shortcut.Arguments;
                                 workingDirectory = shortcut.WorkingDirectory;
+                            }
+                            else if (string.IsNullOrEmpty(finalArguments) &&
+                                     string.Equals(System.IO.Path.GetFileName(rawTarget), "explorer.exe", StringComparison.OrdinalIgnoreCase) &&
+                                     shortcut.Arguments?.TrimStart().TrimStart('"').StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase) == true)
+                            {
+                                // Explorer's AppsFolder destination lives in the shortcut's arguments.
+                                finalArguments = shortcut.Arguments;
                             }
                         }
                         catch { }
@@ -8933,7 +8541,9 @@ namespace Desktop_Frames
         {
             try
             {
-                bool isShortcut = System.IO.Path.GetExtension(filePath).ToLower() == ".lnk";
+                if (string.IsNullOrEmpty(filePath)) return false;
+                if (filePath.StartsWith(@"\\", StringComparison.Ordinal)) return true;
+                bool isShortcut = string.Equals(System.IO.Path.GetExtension(filePath), ".lnk", StringComparison.OrdinalIgnoreCase);
 
                 if (isShortcut)
                 {
@@ -9095,7 +8705,10 @@ namespace Desktop_Frames
 
                 // 5. UPDATE ICON IMAGE (The Critical Fix)
                 var ico = iconPanel.Children.OfType<System.Windows.Controls.Image>().FirstOrDefault();
-                if (ico != null)
+                var frameImage = ico as FrameIconImage ??
+                    iconPanel.Children.OfType<Grid>().SelectMany(grid => grid.Children.OfType<FrameIconImage>()).FirstOrDefault();
+                if (frameImage != null) frameImage.RefreshArtwork();
+                else if (ico != null)
                 {
                     ImageSource newIcon = null;
 
@@ -9318,34 +8931,44 @@ namespace Desktop_Frames
             }
         }
 
-        public static void OnResizingEnded(NonActivatingWindow frame)
+        internal static void OnResizingEnded(NonActivatingWindow frame, FrameResizeEdges edges, FrameResizeEdges alignedEdges, bool changed)
         {
-            if (SettingsManager.EnableDimensionSnap)
+            frame.SizeChanged -= UpdateSizeFeedback;
+            if (!changed || !SettingsManager.EnableDimensionSnap) return;
+
+            var handle = new WindowInteropHelper(frame).Handle;
+            if (!Layouts.LayoutDisplays.GetWindowRect(handle, out var bounds)) return;
+            var dpi = VisualTreeHelper.GetDpi(frame);
+            var workArea = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
+            int width = bounds.Right - bounds.Left;
+            int height = bounds.Bottom - bounds.Top;
+            int snappedWidth = width;
+            int snappedHeight = height;
+            if (((edges & ~alignedEdges) & (FrameResizeEdges.Left | FrameResizeEdges.Right)) != 0)
+                snappedWidth = SnapResizeLength(width, dpi.DpiScaleX, frame.MinWidth, frame.MaxWidth, workArea.Width);
+            if (((edges & ~alignedEdges) & (FrameResizeEdges.Top | FrameResizeEdges.Bottom)) != 0)
+                snappedHeight = SnapResizeLength(height, dpi.DpiScaleY, frame.MinHeight, frame.MaxHeight, workArea.Height);
+
+            int x = (edges & FrameResizeEdges.Left) != 0 ? bounds.Right - snappedWidth : bounds.Left;
+            int y = (edges & FrameResizeEdges.Top) != 0 ? bounds.Bottom - snappedHeight : bounds.Top;
+            if (snappedWidth != width || snappedHeight != height)
             {
-                frame.SizeChanged -= UpdateSizeFeedback;
-
-                double snappedWidth = Math.Round(frame.Width / 10.0) * 10;
-                double snappedHeight = Math.Round(frame.Height / 10.0) * 10;
-
-                frame.Width = snappedWidth;
-                frame.Height = snappedHeight;
-
-                dynamic FrameData = GetFrameData().FirstOrDefault(f => f.Title == frame.Title);
-                if (FrameData != null)
-                {
-                    FrameData.Width = snappedWidth;
-                    FrameData.Height = snappedHeight;
-                    FrameDataManager.SaveFrameData();
-                }
-
-                // Show one last time. The unified timer in ShowSizeFeedback will clean it up automatically.
-                ShowSizeFeedback(snappedWidth, snappedHeight);
+                const uint keepZOrderAndFocus = 0x0004 | 0x0010;
+                Layouts.LayoutDisplays.SetWindowPos(handle, IntPtr.Zero, x, y, snappedWidth, snappedHeight, keepZOrderAndFocus);
             }
+
+            // The layout manager commits the final window rectangle after the edit settles.
+            ShowSizeFeedback(snappedWidth / dpi.DpiScaleX, snappedHeight / dpi.DpiScaleY);
         }
 
-
-
-
+        private static int SnapResizeLength(int pixels, double scale, double minimum, double maximum, int workingAreaPixels)
+        {
+            int lower = Math.Max(1, (int)Math.Ceiling(minimum * scale));
+            int upper = (int)(workingAreaPixels * 0.90);
+            if (double.IsFinite(maximum)) upper = Math.Min(upper, (int)Math.Floor(maximum * scale));
+            int rounded = (int)Math.Round(Math.Round(pixels / scale / 10.0) * 10 * scale);
+            return Math.Clamp(rounded, lower, Math.Max(lower, upper));
+        }
 
         // --- HELPER: Efficient Dead Shortcut Check using Cached States ---
         private static bool HasDeadShortcuts(dynamic frame)

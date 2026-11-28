@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>dfp</AssemblyName>
+    <Product>Desktop Frames+ CLI</Product>
+    <Authors>Nikos Georgousis</Authors>
+    <Company>Nikos Georgousis</Company>
+    <Copyright>Maintained by Nikos Georgousis. Desktop Frames+ originated as BirdyFences by HakanKokcu.</Copyright>
+    <Description>Local command line companion for Desktop Frames+</Description>
+    <Version>2.7.8.381</Version>
+    <ApplicationIcon>..\Desktop Frames\Resources\cli_icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Desktop Frames\CommandLine\CliProtocol.cs" Link="CliProtocol.cs" />
+  </ItemGroup>
+</Project>

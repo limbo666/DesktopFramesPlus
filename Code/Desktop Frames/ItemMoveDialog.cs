@@ -491,74 +491,22 @@ namespace Desktop_Frames
         {
             try
             {
-                IDictionary<string, object> itemDict = item is IDictionary<string, object> dict ?
-                    dict : ((JObject)item).ToObject<IDictionary<string, object>>();
-                string filename = itemDict.ContainsKey("Filename") ? itemDict["Filename"].ToString() : "Unknown";
+                sourceFrame = FrameDataManager.FindFrameById((string)sourceFrame.Id?.ToString());
+                targetFrame = FrameDataManager.FindFrameById((string)targetFrame.Id?.ToString());
+                if (sourceFrame == null || targetFrame == null) return;
 
-                // Determine source location (main Items or tab)
-                JArray sourceItems = null;
-                bool sourceIsTabbed = sourceFrame.TabsEnabled?.ToString().ToLower() == "true";
-
-                if (sourceIsTabbed)
-                {
-                    var sourceTabs = sourceFrame.Tabs as JArray ?? new JArray();
-                    int sourceCurrentTab = Convert.ToInt32(sourceFrame.CurrentTab?.ToString() ?? "0");
-                    if (sourceCurrentTab >= 0 && sourceCurrentTab < sourceTabs.Count)
-                    {
-                        var sourceActiveTab = sourceTabs[sourceCurrentTab] as JObject;
-                        sourceItems = sourceActiveTab?["Items"] as JArray ?? new JArray();
-                    }
-                }
-                else
-                {
-                    sourceItems = sourceFrame.Items as JArray ?? new JArray();
-                }
-
-                // Find item in source
-                var itemToMove = sourceItems?.FirstOrDefault(i => i["Filename"]?.ToString() == filename);
-                if (itemToMove == null)
-                {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                        $"Item '{filename}' not found in source location");
+                int sourceTab = sourceFrame.TabsEnabled?.ToString().ToLowerInvariant() == "true"
+                    ? Convert.ToInt32(sourceFrame.CurrentTab?.ToString() ?? "0") : -1;
+                int destinationTab = targetTabIndex ?? -1;
+                var original = item as JObject ?? JObject.FromObject((object)item);
+                var itemToMove = IconDragDropManager.ResolveMenuItem((object)sourceFrame, sourceTab, original);
+                if (!IconDragDropManager.MoveItem((object)sourceFrame, sourceTab, (object)targetFrame, destinationTab, itemToMove))
                     return;
-                }
 
-                // Determine destination location
-                JArray destItems = null;
-                string destinationDescription = "";
-
-                if (targetTabIndex.HasValue)
-                {
-                    // Moving to specific tab
-                    var targetTabs = targetFrame.Tabs as JArray ?? new JArray();
-                    if (targetTabIndex.Value >= 0 && targetTabIndex.Value < targetTabs.Count)
-                    {
-                        var targetTab = targetTabs[targetTabIndex.Value] as JObject;
-                        destItems = targetTab?["Items"] as JArray ?? new JArray();
-                        string tabName = targetTab?["TabName"]?.ToString() ?? $"Tab {targetTabIndex.Value}";
-                        destinationDescription = $"tab '{tabName}' in frame '{targetFrame.Title}'";
-                    }
-                }
-                else
-                {
-                    // Moving to frame main Items
-                    destItems = targetFrame.Items as JArray ?? new JArray();
-                    destinationDescription = $"main area of frame '{targetFrame.Title}'";
-                }
-
-                if (destItems == null)
-                {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                        "Could not determine destination location");
-                    return;
-                }
-
-                // Perform the move
-                sourceItems.Remove(itemToMove);
-                destItems.Add(itemToMove);
-
-                // Save changes
-                FrameDataManager.SaveFrameData();
+                string filename = itemToMove["Filename"]?.ToString() ?? "";
+                string destinationDescription = targetTabIndex.HasValue
+                    ? $"tab '{targetFrame.Tabs[destinationTab]["TabName"]}' in frame '{targetFrame.Title}'"
+                    : $"main area of frame '{targetFrame.Title}'";
 
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
                     $"Successfully moved item '{filename}' from '{sourceFrame.Title}' to {destinationDescription}");

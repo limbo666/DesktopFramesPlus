@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -37,11 +36,11 @@ namespace Desktop_Frames
         private static string _currentProfileName = "Default";
 
         // System Files
-        private const string PROFILE_CONFIG_FILE = "ProfileOptions.json";
         private const string MASTER_OPTIONS_FILE = "MasterOptions.json";
 
         // Internal cache of profile metadata
         private static List<ProfileInfo> _profileCache = new List<ProfileInfo>();
+        private static JObject _savedMetadata = new JObject();
 
         public class ProfileInfo
         {
@@ -67,7 +66,7 @@ namespace Desktop_Frames
 
         static ProfileManager()
         {
-            _appBaseDir = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+            _appBaseDir = AppContext.BaseDirectory;
             _profilesRootDir = Path.Combine(_appBaseDir, "Profiles");
         }
 
@@ -106,17 +105,9 @@ namespace Desktop_Frames
         // --- CORE LOGIC: ID & JSON MANAGEMENT ---
         private static void LoadAndSanitizeConfig()
         {
-            string configPath = Path.Combine(_appBaseDir, PROFILE_CONFIG_FILE);
-            JObject config = new JObject();
+            JObject config = AppOptionsStore.Current.Load().Profiles;
+            _savedMetadata = (JObject)config.DeepClone();
             bool saveNeeded = false;
-
-            // 1. Read existing JSON
-            if (File.Exists(configPath))
-            {
-                try { config = JObject.Parse(File.ReadAllText(configPath)); }
-                catch { saveNeeded = true; }
-            }
-            else saveNeeded = true;
 
             // 2. Get Physical Folders
             var actualFolders = Directory.GetDirectories(_profilesRootDir)
@@ -135,13 +126,15 @@ namespace Desktop_Frames
             _profileCache.Clear();
             var jsonProfiles = config["Profiles"] as JArray ?? new JArray();
             var usedIds = new HashSet<int>();
+            var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var token in jsonProfiles)
             {
-                string name = token["Name"]?.ToString();
-                int id = token["Id"]?.Value<int>() ?? -1;
+                if (token is not JObject item) { saveNeeded = true; continue; }
+                string name = item["Name"]?.ToString();
+                if (!int.TryParse(item["Id"]?.ToString(), out int id)) id = -1;
 
-                if (!string.IsNullOrEmpty(name) && actualFolders.Contains(name))
+                if (!string.IsNullOrEmpty(name) && actualFolders.Contains(name) && usedNames.Add(name))
                 {
                     if (id < 0 || usedIds.Contains(id)) { id = -1; saveNeeded = true; }
                     if (id >= 0) usedIds.Add(id);
@@ -179,22 +172,29 @@ namespace Desktop_Frames
             }
             _currentProfileName = active;
 
-            if (config["AutomationRules"] != null)
-            {
-                try { _automationRules = config["AutomationRules"].ToObject<List<AutomationRule>>(); }
-                catch { _automationRules = new List<AutomationRule>(); }
-            }
+            _automationRules = new List<AutomationRule>();
+            if (config["AutomationRules"] is JArray automationRules)
+                foreach (var rule in automationRules.OfType<JObject>())
+                {
+                    try
+                    {
+                        if (rule.ToObject<AutomationRule>() is { } item &&
+                            !string.IsNullOrWhiteSpace(item.ProcessName) && !string.IsNullOrWhiteSpace(item.TargetProfile))
+                            _automationRules.Add(item);
+                    }
+                    catch (Newtonsoft.Json.JsonException) { }
+                }
             _manualBaseProfile = _currentProfileName;
 
             // --- NEW: Sanitize Display Option ---
-            if (config["DisplayProfileNameOnSwitch"] == null)
+            if (!bool.TryParse(config["DisplayProfileNameOnSwitch"]?.ToString(), out bool displayName))
             {
                 DisplayProfileNameOnSwitch = false; // Default off
                 saveNeeded = true;
             }
             else
             {
-                DisplayProfileNameOnSwitch = config["DisplayProfileNameOnSwitch"].Value<bool>();
+                DisplayProfileNameOnSwitch = displayName;
             }
 
             if (saveNeeded) SaveConfigInternal();
@@ -206,7 +206,6 @@ namespace Desktop_Frames
             {
                 JObject config = new JObject();
                 config["ActiveProfile"] = _currentProfileName;
-                config["LastModified"] = DateTime.Now.ToString("o");
                 config["DisplayProfileNameOnSwitch"] = DisplayProfileNameOnSwitch; // Save the option
 
                 JArray profilesArr = new JArray();
@@ -224,11 +223,20 @@ namespace Desktop_Frames
                     config["AutomationRules"] = JArray.FromObject(_automationRules);
                 }
 
-                File.WriteAllText(Path.Combine(_appBaseDir, PROFILE_CONFIG_FILE), config.ToString(Formatting.Indented));
+                var changes = new JObject();
+                foreach (var property in config.Properties())
+                    if (!JToken.DeepEquals(property.Value, _savedMetadata[property.Name]))
+                        changes[property.Name] = property.Value.DeepClone();
+                string remove = config["AutomationRules"] == null && _savedMetadata["AutomationRules"] != null
+                    ? "AutomationRules" : null;
+                if (!changes.HasValues && remove == null) return;
+                changes["LastModified"] = DateTime.Now.ToString("o");
+                AppOptionsStore.Current.UpdateProfiles(changes, remove);
+                _savedMetadata = config;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to save ProfileOptions: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to save AppOptions profiles: {ex.Message}");
             }
         }
 
@@ -362,7 +370,9 @@ namespace Desktop_Frames
             }
         }
 
-        public static void SwitchToProfile(string profileName)
+        public static void SwitchToProfile(string profileName) => SwitchToProfile(profileName, runEnterHook: true);
+
+        internal static void SwitchToProfile(string profileName, bool runEnterHook)
         {
             if (string.Equals(_currentProfileName, profileName, StringComparison.OrdinalIgnoreCase)) return;
 
@@ -410,6 +420,9 @@ namespace Desktop_Frames
             }
             // ----------------------------------------
 
+            if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
+            Layouts.LayoutManager.FlushWindowEdits();
+            AutoOrganizeManager.Stop();
             _currentProfileName = profileName;
             SaveConfigInternal();
 
@@ -428,6 +441,7 @@ namespace Desktop_Frames
 
             // 2. NOW load the new fences (which will re-populate the list correctly)
             Framemanager.ReloadFrames();
+            AutoOrganizeManager.Initialize();
             // -----------------------------------------
 
             if (TrayManager.Instance != null)
@@ -445,7 +459,7 @@ namespace Desktop_Frames
             try
             {
                 string hookScript = Path.Combine(targetDir, "on_enter.bat");
-                if (File.Exists(hookScript))
+                if (runEnterHook && File.Exists(hookScript))
                 {
                     var psi = new System.Diagnostics.ProcessStartInfo
                     {

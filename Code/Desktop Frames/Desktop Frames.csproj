@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
@@ -8,9 +8,9 @@
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>True</UseWindowsForms>
-		<AssemblyVersion>2.7.8.376</AssemblyVersion>
-		<FileVersion>2.7.8.376</FileVersion>
-		<Version>2.7.8.376</Version>
+		<AssemblyVersion>2.7.8.381</AssemblyVersion>
+		<FileVersion>2.7.8.381</FileVersion>
+		<Version>2.7.8.381</Version>
 		<ApplicationIcon>Resources\logo2.ico</ApplicationIcon>
 	</PropertyGroup>
 

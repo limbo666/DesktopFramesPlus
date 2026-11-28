@@ -1,6 +1,9 @@
-﻿using System;
+﻿using System.Windows.Documents;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,16 +36,45 @@ namespace Desktop_Frames
         // Drag and drop state management for icon reordering
         private static bool _isDragging = false;
         private static StackPanel _draggedIcon = null;
-        private static System.Windows.Point _dragStartPoint;
+        private static Point _dragStartScreen;
+        private const string FrameItemFormat = "DesktopFramesPlus.FrameItem";
+        private static string nativeDragToken;
+        private static WrapPanel markerPanel;
 
-        private static dynamic _draggedItem = null;
-        private static dynamic _sourceFrame = null;
-        private static JArray _sourceItemsList = null; // FIX: The specific list we are editing (Main or Tab)
+        private static string _frameId;
+        private static int _tabIndex;
+        private static JArray _sourceItemsList;
+        private static WrapPanel _sourceWrapPanel;
+        private static Window _dragPreviewWindow;
+        private static InsertionMarker _marker;
+        private static readonly DependencyProperty ItemProperty =
+            DependencyProperty.RegisterAttached("ReorderItem", typeof(JObject), typeof(IconDragDropManager));
 
-        private static WrapPanel _sourceWrapPanel = null;
-        private static Window _dragPreviewWindow = null;
-        private static System.Windows.Point _lastDropIndicatorPosition = new System.Windows.Point(-1, -1);
-        private static int _lastDropIndicatorIndex = -1;
+        internal static void BindItem(StackPanel panel, JObject item) => panel.SetValue(ItemProperty, item);
+
+        private static JObject ResolveItem(StackPanel panel, JArray list)
+        {
+            var item = panel.GetValue(ItemProperty) as JObject;
+            if (item == null) return null;
+            if (item.Parent == list) return item;
+            var matches = list.OfType<JObject>().Where(candidate => JToken.DeepEquals(candidate, item)).Take(2).ToList();
+            if (matches.Count == 1) return matches[0];
+            // Newly added icons may have received their display order after insertion.
+            var candidates = list.OfType<JObject>().Where(candidate =>
+                JToken.DeepEquals(candidate["Filename"], item["Filename"]) &&
+                JToken.DeepEquals(candidate["Arguments"], item["Arguments"])).Take(2).ToList();
+            return candidates.Count == 1 ? candidates[0] : null;
+        }
+
+        internal static int ActiveTab(dynamic frame) => frame.TabsEnabled?.ToString().ToLowerInvariant() == "true"
+            ? Convert.ToInt32(frame.CurrentTab?.ToString() ?? "0") : -1;
+
+        internal static JArray Items(dynamic frame, int tab)
+        {
+            if (tab < 0) return frame.Items as JArray;
+            var tabs = frame.Tabs as JArray;
+            return tabs != null && tab < tabs.Count ? tabs[tab]["Items"] as JArray : null;
+        }
         #endregion
 
         #region Public Properties
@@ -50,6 +82,7 @@ namespace Desktop_Frames
         /// Gets whether a drag operation is currently in progress
         /// </summary>
         public static bool IsDragging => _isDragging;
+        internal static bool IsLocalDragging => _isDragging && nativeDragToken == null;
         #endregion
 
         #region Public Methods
@@ -74,70 +107,19 @@ namespace Desktop_Frames
                 if (frame == null || frame.ItemsType?.ToString() != "Data") return;
 
                 // Find the WrapPanel containing the icons
-                WrapPanel wrapPanel = FindWrapPanel(parentWindow);
-                if (wrapPanel == null) return;
+                var wrapPanel = FindVisualParent<WrapPanel>(iconStackPanel);
+                int tab = ActiveTab(frame);
+                JArray list = Items(frame, tab);
+                if (wrapPanel == null || list == null || ResolveItem(iconStackPanel, list) == null) return;
 
-                // Get the dragged item data from the icon's Tag
-                var tagData = iconStackPanel.Tag;
-                if (tagData == null) return;
-
-                string filePath = tagData.GetType().GetProperty("FilePath")?.GetValue(tagData)?.ToString();
-                if (string.IsNullOrEmpty(filePath)) return;
-
-                // --- FIX: TAB-AWARE LIST SELECTION ---
-                // Determine which JArray we are modifying (Main Items vs Active Tab Items)
-                JArray targetList = null;
-                bool tabsEnabled = frame.TabsEnabled?.ToString().ToLower() == "true";
-
-                if (tabsEnabled)
-                {
-                    var tabs = frame.Tabs as JArray;
-                    int currentTabIndex = Convert.ToInt32(frame.CurrentTab?.ToString() ?? "0");
-
-                    if (tabs != null && currentTabIndex >= 0 && currentTabIndex < tabs.Count)
-                    {
-                        var activeTab = tabs[currentTabIndex] as JObject;
-                        targetList = activeTab?["Items"] as JArray;
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Drag started in Tab {currentTabIndex}");
-                    }
-                }
-
-                // Fallback to Main Items if tabs disabled or invalid
-                if (targetList == null)
-                {
-                    targetList = frame.Items as JArray;
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, "Drag started in Main Items");
-                }
-
-                if (targetList == null) return;
-
-                // Find the specific item in the specific list
-                dynamic draggedItem = null;
-                foreach (var item in targetList)
-                {
-                    if (item["Filename"]?.ToString() == filePath)
-                    {
-                        draggedItem = item;
-                        break;
-                    }
-                }
-
-                if (draggedItem == null)
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"Cannot start drag: Item {filePath} not found in the active list.");
-                    return;
-                }
-
-                // Set drag state
                 _isDragging = true;
                 _draggedIcon = iconStackPanel;
-                _dragStartPoint = startPoint;
-                _draggedItem = draggedItem;
-                _sourceFrame = frame;
-                _sourceItemsList = targetList; // Store the specific list reference!
+                _dragStartScreen = iconStackPanel.PointToScreen(startPoint);
                 _sourceWrapPanel = wrapPanel;
+                _sourceItemsList = list;
+                _frameId = frameId;
+                _tabIndex = tab;
 
-                // Capture mouse
                 iconStackPanel.CaptureMouse();
 
                 // Focus parent for Key events (Escape)
@@ -146,7 +128,7 @@ namespace Desktop_Frames
                 // Create visual drag preview
                 CreateDragPreview(iconStackPanel);
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Started drag for {filePath}");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Started reorder in {frameId}");
             }
             catch (Exception ex)
             {
@@ -172,15 +154,13 @@ namespace Desktop_Frames
                         _dragPreviewWindow = null;
                     }
 
-                    if (_sourceWrapPanel != null) RemoveDropZoneIndicators(_sourceWrapPanel);
+                    if (_sourceWrapPanel != null) RemoveMarker();
 
                     _isDragging = false;
                     _draggedIcon = null;
-                    _draggedItem = null;
-                    _sourceFrame = null;
+                    _frameId = null;
                     _sourceItemsList = null;
                     _sourceWrapPanel = null;
-                    _lastDropIndicatorPosition = new System.Windows.Point(-1, -1);
                 }
             }
             catch (Exception ex)
@@ -200,13 +180,23 @@ namespace Desktop_Frames
 
             try
             {
-                UpdateDragPreviewPosition(screenPosition);
+                if (nativeDragToken != null) return;
+                var origin = _draggedIcon.PointFromScreen(_dragStartScreen);
+                var current = _draggedIcon.PointFromScreen(screenPosition);
+                if (Math.Abs(current.X - origin.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                    Math.Abs(current.Y - origin.Y) < SystemParameters.MinimumVerticalDragDistance) return;
 
-                if (_sourceWrapPanel != null)
+                var sourceWindow = FindVisualParent<NonActivatingWindow>(_draggedIcon);
+                if (sourceWindow == null) { CancelDrag(); return; }
+                var inWindow = sourceWindow.PointFromScreen(screenPosition);
+                if (!new Rect(sourceWindow.RenderSize).Contains(inWindow))
                 {
-                    System.Windows.Point wrapPanelPosition = _sourceWrapPanel.PointFromScreen(screenPosition);
-                    ShowDropZoneIndicators(_sourceWrapPanel, wrapPanelPosition);
+                    BeginNativeDrag();
+                    return;
                 }
+
+                UpdateDragPreviewPosition(screenPosition);
+                ShowDropZoneIndicators(_sourceWrapPanel, _sourceWrapPanel.PointFromScreen(screenPosition));
             }
             catch { }
         }
@@ -220,12 +210,16 @@ namespace Desktop_Frames
 
             try
             {
-                // Calculate where to drop the item relative to the panel
-                int dropPosition = CalculateDropPosition(_sourceWrapPanel, finalPosition);
-
-                // Perform the reordering on the specific list
-                ReorderframeItems(dropPosition);
-
+                if (nativeDragToken != null) return;
+                var sourceWindow = FindVisualParent<NonActivatingWindow>(_draggedIcon);
+                if (sourceWindow == null || !new Rect(sourceWindow.RenderSize).Contains(
+                        _sourceWrapPanel.TranslatePoint(finalPosition, sourceWindow)))
+                {
+                    CancelDrag();
+                    return;
+                }
+                var (target, before) = FindDropTarget(_sourceWrapPanel, finalPosition);
+                if (target != null) Reorder(target, before);
                 CancelDrag();
             }
             catch (Exception ex)
@@ -234,152 +228,334 @@ namespace Desktop_Frames
                 CancelDrag();
             }
         }
+        private static void BeginNativeDrag()
+        {
+            var icon = _draggedIcon;
+            var item = ResolveItem(icon, _sourceItemsList);
+            if (item == null) { CancelDrag(); return; }
+
+            string exportFile = StageShortcut(item);
+            nativeDragToken = Guid.NewGuid().ToString("N");
+            var data = CreateNativeDragData(nativeDragToken, exportFile);
+            var allowed = exportFile == null ? DragDropEffects.Move : DragDropEffects.Move | DragDropEffects.Copy;
+
+            var result = DragDropEffects.None;
+            try
+            {
+                RemoveMarker();
+                _dragPreviewWindow?.Close();
+                _dragPreviewWindow = null;
+                icon.ReleaseMouseCapture();
+                result = DragDrop.DoDragDrop(icon, data, allowed);
+            }
+            finally
+            {
+                nativeDragToken = null;
+                CancelDrag();
+                if (exportFile != null)
+                {
+                    // Explorer can finish a copy asynchronously after DoDragDrop returns.
+                    if ((result & (DragDropEffects.Copy | DragDropEffects.Move)) != 0) _ = DeleteStagedShortcutLater(exportFile);
+                    else DeleteStagedShortcut(exportFile);
+                }
+            }
+        }
+
+        private static DataObject CreateNativeDragData(string token, string exportFile)
+        {
+            var data = new DataObject();
+            data.SetData(FrameItemFormat, token, autoConvert: false);
+            if (exportFile != null)
+            {
+                data.SetData(DataFormats.FileDrop, new[] { exportFile }, autoConvert: false);
+                data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)),
+                    autoConvert: false);
+            }
+            return data;
+        }
+
+        internal static bool IsFrameItem(IDataObject data) =>
+            nativeDragToken != null && data.GetDataPresent(FrameItemFormat, autoConvert: false) &&
+            string.Equals(data.GetData(FrameItemFormat, autoConvert: false) as string, nativeDragToken, StringComparison.Ordinal);
+
+        internal static void PreviewFrameDrop(WrapPanel panel, Point position)
+        {
+            if (panel?.IsVisible == true) ShowDropZoneIndicators(panel, position);
+            else RemoveMarker();
+        }
+
+        internal static void LeaveFrameDrop(WrapPanel panel)
+        {
+            if (ReferenceEquals(markerPanel, panel)) RemoveMarker();
+        }
+
+        internal static bool DropFrameItem(NonActivatingWindow destination, WrapPanel panel, Point position, TargetChecker checker)
+        {
+            if (panel?.IsVisible != true || _draggedIcon == null) return false;
+            RemoveMarker();
+            string destinationId = destination.Tag?.ToString();
+            dynamic sourceFrame = FrameDataManager.FindFrameById(_frameId);
+            dynamic targetFrame = FrameDataManager.FindFrameById(destinationId);
+            if (sourceFrame == null || targetFrame == null ||
+                targetFrame.ItemsType?.ToString() != "Data" || ActiveTab(sourceFrame) != _tabIndex) return false;
+
+            var (target, before) = FindDropTarget(panel, position);
+            if (destinationId == _frameId)
+            {
+                if (target != null) Reorder(target, before);
+                return true;
+            }
+
+            JArray sourceItems = Items(sourceFrame, _tabIndex);
+            if (sourceItems == null || !ReferenceEquals(sourceItems, _sourceItemsList)) return false;
+            int destinationTab = ActiveTab(targetFrame);
+            JArray targetItems = Items(targetFrame, destinationTab);
+            if (targetItems == null) return false;
+
+            var moved = ResolveItem(_draggedIcon, sourceItems);
+            var anchor = target == null ? null : ResolveItem(target, targetItems);
+            if (target != null && anchor == null) return false;
+            if (!MoveItem((object)sourceFrame, _tabIndex, (object)targetFrame, destinationTab, moved, anchor, before))
+                return false;
+
+            try
+            {
+                _sourceWrapPanel.Children.Remove(_draggedIcon);
+                int insertAt = target == null ? panel.Children.Count : panel.Children.IndexOf(target) + (before ? 0 : 1);
+                Framemanager.AddMovedIcon(moved, panel, (object)targetFrame, destination, insertAt, checker);
+            }
+            catch (Exception ex)
+            {
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
+                    $"Item moved and saved, but the live icon could not be refreshed: {ex.Message}");
+            }
+            return true;
+        }
+
+        internal static bool MoveItem(object source, int sourceTab, object destination, int destinationTab,
+            JObject item, JObject anchor = null, bool before = false)
+        {
+            dynamic sourceFrame = source;
+            dynamic targetFrame = destination;
+            JArray from = Items(sourceFrame, sourceTab);
+            JArray to = Items(targetFrame, destinationTab);
+            if (from == null || to == null || ReferenceEquals(from, to) || item?.Parent != from ||
+                (anchor != null && anchor.Parent != to)) return false;
+
+            var oldSource = from.OfType<JObject>().ToArray();
+            var oldTarget = to.OfType<JObject>().ToArray();
+            if (oldSource.Length != from.Count || oldTarget.Length != to.Count) return false;
+            var oldOrders = oldSource.Concat(oldTarget).Select(i => (Item: i, Order: i["DisplayOrder"])).ToList();
+            object oldSourceMain = sourceTab == 0 ? sourceFrame.Items : null;
+            object oldTargetMain = destinationTab == 0 ? targetFrame.Items : null;
+
+            var sourceOrder = Ordered(from);
+            var targetOrder = Ordered(to);
+            sourceOrder.Remove(item);
+            targetOrder.Insert(anchor == null ? targetOrder.Count : targetOrder.IndexOf(anchor) + (before ? 0 : 1), item);
+            try
+            {
+                from.RemoveAll();
+                to.RemoveAll();
+                WriteOrder(from, sourceOrder);
+                WriteOrder(to, targetOrder);
+                if (sourceTab == 0) sourceFrame.Items = from.DeepClone();
+                if (destinationTab == 0) targetFrame.Items = to.DeepClone();
+                FrameDataManager.SaveFrameData();
+                return true;
+            }
+            catch
+            {
+                from.RemoveAll();
+                to.RemoveAll();
+                foreach (var previous in oldOrders)
+                {
+                    if (previous.Order == null) previous.Item.Remove("DisplayOrder");
+                    else previous.Item["DisplayOrder"] = previous.Order;
+                }
+                foreach (var previous in oldSource) from.Add(previous);
+                foreach (var previous in oldTarget) to.Add(previous);
+                if (sourceTab == 0) sourceFrame.Items = oldSourceMain;
+                if (destinationTab == 0) targetFrame.Items = oldTargetMain;
+                throw;
+            }
+        }
+
+        internal static JObject ResolveMenuItem(object frame, int tab, JObject requested)
+        {
+            JArray items = Items((dynamic)frame, tab);
+            if (items == null || requested == null) return null;
+            if (requested.Parent == items) return requested;
+            var matches = items.OfType<JObject>().Where(item => JToken.DeepEquals(item, requested)).Take(2).ToList();
+            return matches.Count == 1 ? matches[0] : null;
+        }
+
+        internal static List<JObject> Ordered(JArray items) =>
+            items.OfType<JObject>().OrderBy(item => int.TryParse(item["DisplayOrder"]?.ToString(), out int order) ? order : 0).ToList();
+
+        private static void WriteOrder(JArray target, List<JObject> order)
+        {
+            for (int i = 0; i < order.Count; i++)
+            {
+                order[i]["DisplayOrder"] = i;
+                target.Add(order[i]);
+            }
+        }
+
+        private static string StageShortcut(JObject item)
+        {
+            string original = item["Filename"]?.ToString();
+            if (string.IsNullOrEmpty(original) || !File.Exists(original)) return null;
+            string extension = Path.GetExtension(original);
+            if (!extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) &&
+                !extension.Equals(".url", StringComparison.OrdinalIgnoreCase)) return null;
+
+            string staged = null;
+            try
+            {
+                original = Path.GetFullPath(original);
+                var folder = Directory.CreateTempSubdirectory("DesktopFrames-Drag-");
+                staged = Path.Combine(folder.FullName, Path.GetFileName(original));
+                File.Copy(original, staged);
+                if (extension.Equals(".url", StringComparison.OrdinalIgnoreCase))
+                    RebaseUrlArtwork(original, staged);
+                return staged;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                if (staged != null) DeleteStagedShortcut(staged);
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
+                    $"Could not prepare shortcut export: {ex.Message}");
+                return null;
+            }
+        }
+
+        private static void RebaseUrlArtwork(string original, string staged)
+        {
+            try
+            {
+                var lines = File.ReadAllLines(original);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (!line.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase)) continue;
+                    string path = Environment.ExpandEnvironmentVariables(line.Substring("IconFile=".Length).Trim().Trim('"'));
+                    if (path.Length == 0 || Path.IsPathFullyQualified(path)) return;
+
+                    string absolute = Path.GetFullPath(path, Path.GetDirectoryName(original));
+                    if (File.Exists(absolute))
+                    {
+                        lines[i] = "IconFile=" + absolute;
+                        File.WriteAllLines(staged, lines, System.Text.Encoding.Unicode);
+                    }
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+            {
+                // A non-file icon location can be left for the Shell to resolve.
+            }
+        }
+
+        private static async Task DeleteStagedShortcutLater(string path)
+        {
+            await Task.Delay(TimeSpan.FromMinutes(2)).ConfigureAwait(false);
+            DeleteStagedShortcut(path);
+        }
+
+        private static void DeleteStagedShortcut(string path)
+        {
+            try
+            {
+                File.Delete(path);
+                Directory.Delete(Path.GetDirectoryName(path));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
         #endregion
 
         #region Reordering Logic (The Core Fix)
 
-        private static int CalculateDropPosition(WrapPanel wrapPanel, System.Windows.Point mousePosition)
+        private static (StackPanel target, bool before) FindDropTarget(WrapPanel panel, Point point)
         {
+            StackPanel closest = null;
+            bool before = false;
+            double distance = double.PositiveInfinity;
+            foreach (var tile in panel.Children.OfType<StackPanel>())
+            {
+                if (!tile.IsVisible || tile.GetValue(ItemProperty) == null) continue;
+                var center = tile.TranslatePoint(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2), panel);
+                double next = (point - center).LengthSquared;
+                if (next >= distance) continue;
+                distance = next;
+                closest = tile;
+                before = point.X < center.X;
+            }
+            return (closest == _draggedIcon ? null : closest, before);
+        }
+
+        private static void Reorder(StackPanel target, bool before)
+        {
+            dynamic frame = FrameDataManager.FindFrameById(_frameId);
+            if (frame == null || ActiveTab(frame) != _tabIndex) return;
+            JArray live = Items(frame, _tabIndex);
+            if (live == null || (!ReferenceEquals(live, _sourceItemsList) && !JToken.DeepEquals(live, _sourceItemsList))) return;
+            var moved = ResolveItem(_draggedIcon, live);
+            var anchor = ResolveItem(target, live);
+            if (moved == null || anchor == null || moved == anchor) return;
+
+            if (!ReorderItem((object)frame, _tabIndex, moved, anchor, before)) return;
+
+            // Keep each existing icon's launch arguments, context menu and filter visibility.
+            var children = _sourceWrapPanel.Children;
+            children.Remove(_draggedIcon);
+            children.Insert(children.IndexOf(target) + (before ? 0 : 1), _draggedIcon);
+        }
+
+        internal static bool ReorderItem(object source, int tab, JObject moved, JObject anchor, bool before)
+        {
+            dynamic frame = source;
+            JArray live = Items(frame, tab);
+            if (live == null || moved == anchor || moved?.Parent != live || anchor?.Parent != live) return false;
+
+            var order = Ordered(live);
+            if (order.Count != live.Count) return false;
+            order.Remove(moved);
+            order.Insert(order.IndexOf(anchor) + (before ? 0 : 1), moved);
+            return SaveItemOrder(source, tab, order);
+        }
+
+        internal static bool SaveItemOrder(object source, int tab, List<JObject> order)
+        {
+            dynamic frame = source;
+            JArray live = Items(frame, tab);
+            if (live == null || live.Any(item => item is not JObject)) return false;
+            var previousItems = live.OfType<JObject>().ToArray();
+            var previousOrders = previousItems.Select(item => item["DisplayOrder"]).ToArray();
+            object previousMain = tab == 0 ? frame.Items : null;
             try
             {
-                if (wrapPanel == null || _draggedIcon == null) return 0;
-
-                var iconPanels = wrapPanel.Children.OfType<StackPanel>().Where(sp => sp != _draggedIcon).ToList();
-                if (iconPanels.Count == 0) return 0;
-
-                double closestDistance = double.MaxValue;
-                int bestInsertIndex = 0;
-
-                // We assume items in the WrapPanel match the order in _sourceItemsList
-                // But we must be careful if the visual list and data list are out of sync.
-                // Best bet is to find the index of the closest icon in the source list.
-
-                for (int i = 0; i < iconPanels.Count; i++)
-                {
-                    var iconPanel = iconPanels[i];
-                    try
-                    {
-                        var iconPosition = iconPanel.TranslatePoint(new System.Windows.Point(0, 0), wrapPanel);
-                        var iconCenter = new System.Windows.Point(
-                            iconPosition.X + iconPanel.ActualWidth / 2,
-                            iconPosition.Y + iconPanel.ActualHeight / 2
-                        );
-
-                        double distance = Math.Sqrt(Math.Pow(mousePosition.X - iconCenter.X, 2) + Math.Pow(mousePosition.Y - iconCenter.Y, 2));
-
-                        if (distance < closestDistance)
-                        {
-                            closestDistance = distance;
-                            bool insertBefore = mousePosition.X < iconCenter.X;
-
-                            // Find this visual icon's corresponding data index
-                            var tagData = iconPanel.Tag;
-                            string filePath = tagData?.GetType().GetProperty("FilePath")?.GetValue(tagData)?.ToString();
-
-                            int dataIndex = -1;
-                            if (_sourceItemsList != null && !string.IsNullOrEmpty(filePath))
-                            {
-                                for (int k = 0; k < _sourceItemsList.Count; k++)
-                                {
-                                    if (_sourceItemsList[k]["Filename"]?.ToString() == filePath)
-                                    {
-                                        dataIndex = k;
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if (dataIndex != -1)
-                            {
-                                bestInsertIndex = insertBefore ? dataIndex : dataIndex + 1;
-                            }
-                            else
-                            {
-                                // Fallback: Use visual index if data match fails
-                                bestInsertIndex = insertBefore ? i : i + 1;
-                            }
-                        }
-                    }
-                    catch { }
-                }
-
-                // Bounds Check
-                int maxCount = _sourceItemsList?.Count ?? 0;
-                return Math.Max(0, Math.Min(bestInsertIndex, maxCount));
+                live.RemoveAll();
+                WriteOrder(live, order);
+                if (tab == 0) frame.Items = live.DeepClone();
+                FrameDataManager.SaveFrameData();
             }
             catch
             {
-                return 0;
-            }
-        }
-
-        private static void ReorderframeItems(int newPosition)
-        {
-            try
-            {
-                // FIX: Use _sourceItemsList instead of _sourceFrame.Items
-                if (_sourceItemsList == null || _draggedItem == null) return;
-
-                int currentPosition = -1;
-                for (int i = 0; i < _sourceItemsList.Count; i++)
+                live.RemoveAll();
+                for (int i = 0; i < previousItems.Length; i++)
                 {
-                    if (_sourceItemsList[i]["Filename"]?.ToString() == _draggedItem["Filename"]?.ToString())
-                    {
-                        currentPosition = i;
-                        break;
-                    }
+                    if (previousOrders[i] == null) previousItems[i].Remove("DisplayOrder");
+                    else previousItems[i]["DisplayOrder"] = previousOrders[i];
+                    live.Add(previousItems[i]);
                 }
-
-                if (currentPosition == -1) return;
-                if (currentPosition == newPosition || (currentPosition + 1 == newPosition)) return;
-
-                // Move logic
-                var itemToMove = _sourceItemsList[currentPosition];
-                _sourceItemsList.RemoveAt(currentPosition);
-
-                int adjustedPosition = newPosition;
-                if (currentPosition < newPosition) adjustedPosition--;
-
-                adjustedPosition = Math.Max(0, Math.Min(adjustedPosition, _sourceItemsList.Count));
-                _sourceItemsList.Insert(adjustedPosition, itemToMove);
-
-                // Update DisplayOrder
-                for (int i = 0; i < _sourceItemsList.Count; i++)
-                {
-                    _sourceItemsList[i]["DisplayOrder"] = i;
-                }
-
-                FrameDataManager.SaveFrameData();
-
-                // Refresh UI
-                RefreshFrameUI();
+                if (tab == 0) frame.Items = previousMain;
+                throw;
             }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error reordering items: {ex.Message}");
-            }
-        }
 
-        private static void RefreshFrameUI()
-        {
-            try
-            {
-                if (_sourceFrame == null || _sourceWrapPanel == null) return;
-
-                NonActivatingWindow parentWindow = FindVisualParent<NonActivatingWindow>(_sourceWrapPanel);
-                if (parentWindow == null) return;
-
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    // FIX: Delegate to Framemanager's robust refresh logic
-                    // This handles Tabs vs Main logic automatically
-                    Framemanager.RefreshFrameUsingFormApproach(parentWindow, _sourceFrame);
-                });
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error refreshing frame UI: {ex.Message}");
-            }
+            return true;
         }
 
         #endregion
@@ -399,19 +575,6 @@ namespace Desktop_Frames
             return parent as T;
         }
 
-        private static WrapPanel FindWrapPanel(DependencyObject parent, int depth = 0, int maxDepth = 10)
-        {
-            if (parent == null || depth > maxDepth) return null;
-            if (parent is WrapPanel wrapPanel) return wrapPanel;
-
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-            {
-                var result = FindWrapPanel(VisualTreeHelper.GetChild(parent, i), depth + 1, maxDepth);
-                if (result != null) return result;
-            }
-            return null;
-        }
-
         private static System.Windows.Point GetCursorPosition()
         {
             POINT point;
@@ -419,14 +582,8 @@ namespace Desktop_Frames
             return new System.Windows.Point(point.X, point.Y);
         }
 
-        private static double GetDpiScaleFactor(Window window)
-        {
-            var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)window.Left, (int)window.Top));
-            using (var graphics = System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
-            {
-                return graphics.DpiX / 96.0;
-            }
-        }
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr handle, IntPtr after, int x, int y, int width, int height, uint flags);
 
         private static void CreateDragPreview(StackPanel originalIcon)
         {
@@ -438,9 +595,6 @@ namespace Desktop_Frames
                     _dragPreviewWindow = null;
                 }
 
-                NonActivatingWindow parentWindow = FindVisualParent<NonActivatingWindow>(originalIcon);
-                double dpiScale = parentWindow != null ? GetDpiScaleFactor(parentWindow) : 1.0;
-
                 _dragPreviewWindow = new Window
                 {
                     WindowStyle = WindowStyle.None,
@@ -448,6 +602,7 @@ namespace Desktop_Frames
                     Background = System.Windows.Media.Brushes.Transparent,
                     ShowInTaskbar = false,
                     Topmost = true,
+                    ShowActivated = false,
                     Width = originalIcon.ActualWidth > 0 ? originalIcon.ActualWidth : 60,
                     Height = originalIcon.ActualHeight > 0 ? originalIcon.ActualHeight : 80,
                     IsHitTestVisible = false,
@@ -494,9 +649,8 @@ namespace Desktop_Frames
 
                 _dragPreviewWindow.Content = previewContent;
 
-                System.Windows.Point cursorPos = GetCursorPosition();
-                _dragPreviewWindow.Left = (cursorPos.X / dpiScale) + 10;
-                _dragPreviewWindow.Top = (cursorPos.Y / dpiScale) - 10;
+                new System.Windows.Interop.WindowInteropHelper(_dragPreviewWindow).EnsureHandle();
+                UpdateDragPreviewPosition(GetCursorPosition());
                 _dragPreviewWindow.Show();
             }
             catch { }
@@ -506,67 +660,50 @@ namespace Desktop_Frames
         {
             if (_dragPreviewWindow != null)
             {
-                double dpiScale = 1.0; // Simplified for speed, usually sufficient
-                _dragPreviewWindow.Left = (screenPosition.X / dpiScale) + 10;
-                _dragPreviewWindow.Top = (screenPosition.Y / dpiScale) - 10;
+                var handle = new System.Windows.Interop.WindowInteropHelper(_dragPreviewWindow).Handle;
+                const uint keepSizeZOrderAndFocus = 0x0001 | 0x0004 | 0x0010;
+                SetWindowPos(handle, IntPtr.Zero, (int)screenPosition.X + 10, (int)screenPosition.Y - 10,
+                    0, 0, keepSizeZOrderAndFocus);
             }
         }
 
-        private static void ShowDropZoneIndicators(WrapPanel wrapPanel, System.Windows.Point mousePosition)
+        private static void ShowDropZoneIndicators(WrapPanel panel, Point point)
         {
-            // Simple optimization
-            if ((mousePosition - _lastDropIndicatorPosition).Length < 15) return;
-            _lastDropIndicatorPosition = mousePosition;
-
-            RemoveDropZoneIndicators(wrapPanel);
-
-            var iconPanels = wrapPanel.Children.OfType<StackPanel>().Where(sp => sp != _draggedIcon).ToList();
-            if (iconPanels.Count == 0) return;
-
-            StackPanel closestIcon = null;
-            double closestDist = double.MaxValue;
-            bool insertBefore = true;
-
-            foreach (var panel in iconPanels)
-            {
-                var pos = panel.TranslatePoint(new System.Windows.Point(0, 0), wrapPanel);
-                var center = new System.Windows.Point(pos.X + panel.ActualWidth / 2, pos.Y + panel.ActualHeight / 2);
-                double dist = (mousePosition - center).Length;
-
-                if (dist < closestDist)
-                {
-                    closestDist = dist;
-                    closestIcon = panel;
-                    insertBefore = mousePosition.X < center.X;
-                }
-            }
-
-            if (closestIcon != null)
-            {
-                var indicator = new Border
-                {
-                    Width = 3,
-                    Height = closestIcon.ActualHeight,
-                    Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(200, 0, 150, 255)),
-                    CornerRadius = new CornerRadius(1.5),
-                    Tag = "DropIndicator",
-                    Margin = new Thickness(2, 5, 2, 5),
-                    Effect = new DropShadowEffect { Color = System.Windows.Media.Color.FromRgb(0, 150, 255), BlurRadius = 8, ShadowDepth = 0 }
-                };
-
-                int idx = wrapPanel.Children.IndexOf(closestIcon);
-                if (insertBefore) wrapPanel.Children.Insert(idx, indicator);
-                else wrapPanel.Children.Insert(idx + 1, indicator);
-            }
+            var (target, before) = FindDropTarget(panel, point);
+            if (_marker != null && _marker.AdornedElement == target && _marker.Before == before) return;
+            RemoveMarker();
+            if (target == null) return;
+            var layer = AdornerLayer.GetAdornerLayer(target);
+            if (layer == null) return;
+            _marker = new InsertionMarker(target, before);
+            markerPanel = panel;
+            layer.Add(_marker);
         }
 
-        private static void RemoveDropZoneIndicators(WrapPanel wrapPanel)
+        private static void RemoveMarker()
         {
-            if (wrapPanel == null) return;
-            var toRemove = wrapPanel.Children.OfType<Border>().Where(b => "DropIndicator".Equals(b.Tag?.ToString())).ToList();
-            foreach (var item in toRemove) wrapPanel.Children.Remove(item);
+            if (_marker == null) return;
+            (VisualTreeHelper.GetParent(_marker) as AdornerLayer)?.Remove(_marker);
+            _marker = null;
+            markerPanel = null;
         }
 
+        private sealed class InsertionMarker : Adorner
+        {
+            public bool Before { get; }
+            public InsertionMarker(UIElement element, bool before) : base(element)
+            {
+                Before = before;
+                IsHitTestVisible = false;
+            }
+
+            protected override void OnRender(DrawingContext drawing)
+            {
+                double x = Before ? 0 : AdornedElement.RenderSize.Width - 3;
+                drawing.DrawRoundedRectangle(Brushes.DodgerBlue, null,
+                    new Rect(x, 0, 3, AdornedElement.RenderSize.Height), 1.5, 1.5);
+            }
+        }
         #endregion
     }
 }

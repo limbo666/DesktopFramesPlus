@@ -2199,4 +2199,88 @@ Manuelle und angeheftete Momentaufnahmen sowie die neueste automatische Momentau
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Vorschau des Monitorlayouts</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Integration</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Lokalen CLI-Zugriff aktivieren (sofort wirksam)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>CLI-Verlauf öffnen</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>CLI-Verlauf löschen</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI-Zugriff ist deaktiviert</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>Der CLI-Client fehlt. Legen Sie dfp.exe im Ordner von Desktop Frames+ ab.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>CLI-Verbindung wird getestet …</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>Die CLI nimmt derzeit keine Verbindungen an</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>Die CLI hat erfolgreich geantwortet</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>Der CLI-Client hat nicht wie erwartet geantwortet. Prüfen Sie die Clientdateien und versuchen Sie es erneut.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>Die CLI wartet auf Verbindungen</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Fehler bei der CLI-Integration: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Aktuelle und vorherige CLI-Verlaufsdatei löschen?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Textfarbe in der Ruheansicht</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Vorschau für die Ruheansicht</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Vorschau für die Ruheansicht · Kontrast angepasst</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Rahmenköpfe im Ruhezustand</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Immer sichtbar</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Titel abdunkeln</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Titel ausblenden</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Abstand zum Bildschirmrand</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Abstand zwischen Rahmen</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Sehr groß</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Rahmen ist gesperrt (zum Entsperren klicken)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Rahmen ist entsperrt (zum Sperren klicken)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Mehrere Instanzen zulassen (ab dem nächsten Start)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Die gemeinsamen Einstellungen konnten nicht geöffnet oder gespeichert werden. Desktop Frames+ verwendet die verfügbaren älteren Einstellungen. Prüfen Sie AppOptions.json und die Sicherung im Programmordner.</value>
+  </data>
 </root>

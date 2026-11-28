@@ -39,11 +39,7 @@ namespace Desktop_Frames.Plugins
 
         public FrameworkElement CreateVisualElement()
         {
-            _containerGrid = new Grid
-            {
-                // YOUR CUSTOM FRAME MARGINS
-                Margin = new Thickness(0, 8, 16, 16)
-            };
+            _containerGrid = new Grid { ClipToBounds = true };
 
             _img1 = new Image { Stretch = Stretch.UniformToFill, Opacity = 1.0, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             _img2 = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.0, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

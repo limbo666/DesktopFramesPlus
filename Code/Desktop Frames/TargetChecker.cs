@@ -1,18 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Timers;
 
 namespace Desktop_Frames
 {
     public class TargetChecker
     {
-        private readonly Timer _timer;
+        private readonly System.Timers.Timer _timer;
+        private int _checking;
         private readonly Dictionary<string, (Action checkAction, bool isFolder)> _checkActions;
         private readonly object _lockObject = new object();
 
         public TargetChecker(double interval)
         {
-            _timer = new Timer(interval);
+            _timer = new System.Timers.Timer(interval);
             _timer.Elapsed += OnTimedEvent;
             _checkActions = new Dictionary<string, (Action, bool)>();
             Start(); // Start the timer immediately
@@ -56,6 +58,7 @@ namespace Desktop_Frames
 
         private void OnTimedEvent(object sender, ElapsedEventArgs e)
         {
+            if (Interlocked.Exchange(ref _checking, 1) != 0) return;
             try
             {
                 List<(Action checkAction, bool isFolder)> actionsSnapshot;
@@ -99,6 +102,10 @@ namespace Desktop_Frames
                     LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.BackgroundValidation,
                         $"Error in TargetChecker timer event: {ex.Message}");
                 }
+            }
+            finally
+            {
+                Volatile.Write(ref _checking, 0);
             }
         }
     }

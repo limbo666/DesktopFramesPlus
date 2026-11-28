@@ -59,6 +59,8 @@ namespace Desktop_Frames
         private static readonly List<Confetti> _confetti = new List<Confetti>();
         private static readonly List<Glitter> _glitter = new List<Glitter>();
 
+        private const int HalloweenTickMilliseconds = 50;
+        private static readonly System.Diagnostics.Stopwatch HalloweenClock = new System.Diagnostics.Stopwatch();
         private static DispatcherTimer _halloweenTimer;
         private static bool _isHalloweenActive = false;
         private static readonly Dictionary<Window, HalloweenContext> _halloweenContexts = new Dictionary<Window, HalloweenContext>();
@@ -66,7 +68,7 @@ namespace Desktop_Frames
 
         private static readonly Random _random = new Random();
         private static int _winterTickCounter = 0;
-        private static int _halloweenTickCounter = 0;
+        private static double _nextHalloweenFrameScan;
 
         // Palette for the pumpkin face glow. Weighted so the warm candlelight
         // is the default and the spookier hues are a rare treat rather than a
@@ -237,12 +239,17 @@ namespace Desktop_Frames
 
         private class HalloweenContext
         {
+            public DockPanel Host { get; set; }
+            public Canvas SkyCanvas { get; set; }
             public Canvas Canvas { get; set; }
+            public RectangleGeometry Viewport { get; set; }
+            public bool IsRollingUp { get; set; }
+            public bool DecorationVisible { get; set; }
 
             // Sky gradient sits in its own canvas *behind* the frame's own
             // content, so it tints the frame background toward night without
             // ever darkening the icons or the title bar. The rectangle is
-            // resized on every tick to track frame resizes.
+            // kept aligned with the frame as it resizes.
             public Rectangle SkyGradient { get; set; }
 
             public Rectangle BackMist { get; set; }
@@ -269,7 +276,7 @@ namespace Desktop_Frames
             public double BigPumpkinFlickerPhase { get; set; }
             public double SmallPumpkinFlickerPhase { get; set; }
 
-            // Absolute time (seconds, matching DateTime.Now.TimeOfDay) at which
+            // Elapsed seconds on HalloweenClock at which
             // the next hue swap should occur. Absolute time keeps swaps
             // independent of tick-rate drift.
             public double BigPumpkinNextColorChange { get; set; }
@@ -491,11 +498,29 @@ namespace Desktop_Frames
 
         #region Public Methods
 
+        private static string SelectSeason(DateTime date, string overridePath)
+        {
+            try
+            {
+                using var reader = File.OpenText(overridePath);
+                string choice = reader.ReadLine()?.Trim().ToUpperInvariant();
+                if (choice is "H" or "W" or "N") return choice;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+
+            if (date.Month == 12 && date.Day >= 22 && date.Day <= 29) return "W";
+            if (date.Month == 1 && date.Day <= 2) return "N";
+            if ((date.Month == 10 && date.Day >= 29) || (date.Month == 11 && date.Day <= 2)) return "H";
+            return "";
+        }
+
         // Initializes the InterCore system - call this during application startup
         public static void Initialize()
         {
             try
             {
+                if (_registryMonitor != null) return;
                 // REGISTER HOTKEYS from GlobalHotkeyManager
                 GlobalHotkeyManager.DancePartyTriggered += (s, e) => ActivateDanceParty();
                 GlobalHotkeyManager.GravityDropTriggered += (s, e) => ActivateGravityDrop();
@@ -505,24 +530,12 @@ namespace Desktop_Frames
                 _registryMonitor.Tick += CheckRegistryTrigger;
                 _registryMonitor.Start();
 
-                // Check for Seasonal Events
-                var now = DateTime.Now;
-                if (now.Month == 12 && now.Day >= 22 && now.Day <= 29)
+                DateTime today = DateTime.Today;
+                switch (SelectSeason(today, System.IO.Path.Combine(AppContext.BaseDirectory, "egg.txt")))
                 {
-                    ActivateWinterTheme();
-                }
-                else if (now.Month == 1 && now.Day >= 1 && now.Day <= 2)
-                {
-                    // New Year's occupies the two days that follow the
-                    // Christmas window with no gap: on the 31st the winter
-                    // effect runs, on the 1st New Year's takes over. The
-                    // user sees a continuous scene that transitions only in
-                    // its particle content, not in its stage.
-                    ActivateNewYearTheme();
-                }
-                else if ((now.Month == 10 && now.Day >= 29) || (now.Month == 11 && now.Day <= 2))
-                {
-                    ActivateHalloweenTheme();
+                    case "H": SeasonalFrameScene.Enable(FrameSeason.Halloween, today); break;
+                    case "W": SeasonalFrameScene.Enable(FrameSeason.Winter, today); break;
+                    case "N": SeasonalFrameScene.Enable(FrameSeason.NewYear, today); break;
                 }
 
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "InterCore system initialized and subscribed to global hotkeys");
@@ -539,8 +552,12 @@ namespace Desktop_Frames
             try
             {
                 _registryMonitor?.Stop(); // Stop listener
+                SeasonalFrameScene.Disable();
                 _winterTimer?.Stop(); // Stop winter physics loop
-                _halloweenTimer?.Stop(); // Stop halloween physics loop
+                _halloweenTimer?.Stop();
+                HalloweenClock.Stop();
+                foreach (var frame in _halloweenContexts.Keys.ToArray())
+                    RemoveHalloweenDecoration(frame);
                 _sparkleOverlay?.Close();
                 _originalIconPositions.Clear();
 
@@ -3619,28 +3636,28 @@ namespace Desktop_Frames
 
             LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, "InterCore: Halloween Theme activated!");
 
-            // Run physics loop at ~30 FPS
-            _halloweenTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+            HalloweenClock.Restart();
+            _nextHalloweenFrameScan = 0;
+            _halloweenTimer = new DispatcherTimer(DispatcherPriority.Background)
+            {
+                Interval = TimeSpan.FromMilliseconds(HalloweenTickMilliseconds)
+            };
             _halloweenTimer.Tick += HalloweenPhysicsLoop;
             _halloweenTimer.Start();
         }
 
         private static void HalloweenPhysicsLoop(object sender, EventArgs e)
         {
-            _halloweenTickCounter++;
-            var time = DateTime.Now.TimeOfDay.TotalSeconds;
+            double time = HalloweenClock.Elapsed.TotalSeconds;
 
-            // 1. Scan for newly created frames
-            if (_halloweenTickCounter >= 60)
+            if (time >= _nextHalloweenFrameScan)
             {
-                _halloweenTickCounter = 0;
+                _nextHalloweenFrameScan = time + 2;
                 var currentFrames = Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
                 foreach (var frame in currentFrames)
                 {
-                    if (frame.IsLoaded && !_halloweenContexts.ContainsKey(frame))
-                    {
+                    if (frame.IsLoaded && frame.IsVisible && !_halloweenContexts.ContainsKey(frame))
                         InjectHalloweenCanvas(frame);
-                    }
                 }
             }
 
@@ -3649,10 +3666,21 @@ namespace Desktop_Frames
             {
                 var window = kvp.Key;
                 var ctx = kvp.Value;
-                if (window == null || !window.IsLoaded) continue;
+                if (!window.IsLoaded || !window.IsVisible)
+                {
+                    SetHalloweenVisibility(ctx, false, animate: false);
+                    continue;
+                }
 
-                double w = Math.Max(10, window.ActualWidth);
-                double h = Math.Max(10, window.ActualHeight);
+                double w = ctx.Host.ActualWidth;
+                double h = ctx.Host.ActualHeight;
+                var bounds = new Rect(0, 0, w, h);
+                if (ctx.Viewport.Rect != bounds)
+                    ctx.Viewport.Rect = bounds;
+
+                bool showDecoration = !ctx.IsRollingUp && w > 0 && h > 30;
+                SetHalloweenVisibility(ctx, showDecoration, animate: true);
+                if (!showDecoration || window.Opacity <= 0) continue;
 
                 // --- Sky gradient tracks the frame size ---
                 ctx.SkyGradient.Width = w;
@@ -3858,11 +3886,10 @@ namespace Desktop_Frames
             {
                 var ember = _embers[i];
 
-                if (ember.ParentWindow == null || !ember.ParentWindow.IsLoaded)
-                {
-                    _embers.RemoveAt(i);
+                if (!ember.ParentWindow.IsVisible ||
+                    !_halloweenContexts.TryGetValue(ember.ParentWindow, out var context) ||
+                    !context.DecorationVisible || ember.ParentWindow.Opacity <= 0)
                     continue;
-                }
 
                 if (ember.RespawnDelayTicks > 0)
                 {
@@ -3877,7 +3904,7 @@ namespace Desktop_Frames
                 // horizontal sway uses a sine at DriftSpeed with DriftOffset
                 // as the half-width of the sweep; the two are independent
                 // per ember so no two sparks trace the same path.
-                ember.Y -= ember.Speed;
+                ember.Y -= ember.Speed * HalloweenTickMilliseconds / 33.0;
                 double currentX = ember.BaseX + Math.Sin(time * ember.DriftSpeed) * ember.DriftOffset;
 
                 Canvas.SetLeft(ember.Glow, currentX - (ember.GlowSize / 2));
@@ -3890,7 +3917,7 @@ namespace Desktop_Frames
                 // the top. It drives both the glow and the core opacity, in
                 // opposite phases: the glow is brightest deep in the fog,
                 // the core brightest in open air.
-                double startY = ember.ParentWindow.ActualHeight - 10;
+                double startY = context.Host.ActualHeight - 10;
                 double progress = 1.0 - (ember.Y / startY);
 
                 // THE GLOW (the halo behind the core, illuminating the fog).
@@ -3919,7 +3946,7 @@ namespace Desktop_Frames
                 // no longer hides the brightest moment of the spark's life.
                 if (progress < 0.12)
                 {
-                    ember.Core.Opacity = (progress / 0.12) * ember.MaxOpacity * 0.75;
+                    ember.Core.Opacity = Math.Max(0, progress / 0.12) * ember.MaxOpacity * 0.75;
                 }
                 else if (progress > 0.85)
                 {
@@ -3938,7 +3965,7 @@ namespace Desktop_Frames
                 {
                     ember.Core.Opacity = 0;
                     ember.Glow.Opacity = 0;
-                    ember.RespawnDelayTicks = _random.Next(90, 250);
+                    ember.RespawnDelayTicks = _random.Next(60, 165);
                 }
             }
         }
@@ -4049,29 +4076,27 @@ namespace Desktop_Frames
 
         private static void InjectHalloweenCanvas(NonActivatingWindow frame)
         {
+            if (frame.Content is not Border { Child: DockPanel host }) return;
+
+            // Zero-height layers at the top of the DockPanel draw into a shared
+            // viewport without consuming layout space or changing the frame root.
+            var viewport = new RectangleGeometry();
+            var skyCanvas = new Canvas { Height = 0, IsHitTestVisible = false, Clip = viewport, Opacity = 0 };
+            var canvas = new Canvas { Height = 0, IsHitTestVisible = false, Clip = viewport, Opacity = 0 };
+            var embers = new List<Ember>(6);
             try
             {
-                var mainBorder = frame.Content as Border;
-                if (mainBorder == null) return;
-
-                if (mainBorder.Child is Grid originalGrid && originalGrid.Name == "HalloweenGrid") return;
-
-                var originalInner = mainBorder.Child;
-                mainBorder.Child = null;
-
-                var rootGrid = new Grid { Name = "HalloweenGrid" };
 
                 // -----------------------------------------------------------------
-                // LAYER 0: Night sky gradient — on its own canvas BEHIND the
+                // LAYER 0: Night sky gradient — on its own canvas behind the
                 // frame's own content.
                 //
-                // Placing this on a separate canvas beneath originalInner means
+                // Placing this on a separate canvas beneath the frame controls means
                 // the gradient tints the frame's background colour toward a
                 // deep night hue, but never darkens the icons, the title text
                 // or the filter bar. The rectangle is resized every tick to
                 // track frame resizing.
                 // -----------------------------------------------------------------
-                var skyCanvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
                 var skyGradient = new Rectangle
                 {
                     IsHitTestVisible = false,
@@ -4236,15 +4261,11 @@ namespace Desktop_Frames
                 moonCanvas.Children.Add(topWisp);
 
                 skyCanvas.Children.Add(moonCanvas);
-                rootGrid.Children.Add(skyCanvas);
 
                 // Frame's own content goes in the middle of the z-stack.
-                if (originalInner != null) rootGrid.Children.Add(originalInner);
 
                 // Main effect canvas sits on top so mist and embers paint over
                 // the frame's content, exactly as before.
-                var canvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
-                rootGrid.Children.Add(canvas);
 
                 // LAYER 1: Back Mist (Deep Purple depth)
                 var backMist = new Rectangle
@@ -4392,8 +4413,7 @@ namespace Desktop_Frames
                         Height = 80,
                         Fill = new RadialGradientBrush(Colors.DarkOrange, Colors.Transparent),
                         IsHitTestVisible = false,
-                        Opacity = 0,
-                        Effect = new BlurEffect { Radius = 20 }
+                        Opacity = 0
                     };
                     canvas.Children.Add(glow);
 
@@ -4422,8 +4442,8 @@ namespace Desktop_Frames
                     // Core is added to the canvas AFTER Front Mist, below.
 
                     var ember = new Ember { Core = core, Glow = glow, ParentWindow = frame };
-                    ember.RespawnDelayTicks = _random.Next(10, 200);
-                    _embers.Add(ember);
+                    ember.RespawnDelayTicks = _random.Next(7, 132);
+                    embers.Add(ember);
                 }
 
                 // LAYER 3: The Pumpkins (sitting half-buried in the fog).
@@ -4490,12 +4510,11 @@ namespace Desktop_Frames
                 canvas.Children.Add(frontRidge);
 
                 // LAYER 5: Ember cores (crisp sparks emerging from the fog).
-                foreach (var ember in _embers.Where(e => e.ParentWindow == frame))
+                foreach (var ember in embers)
                 {
                     canvas.Children.Add(ember.Core);
                 }
 
-                mainBorder.Child = rootGrid;
 
                 // Per-frame random phases and per-frame random mist segment
                 // counts. Together these ensure that no two frames on the
@@ -4518,11 +4537,14 @@ namespace Desktop_Frames
                 var highRidgePhases = new double[highRidgeSegments];
                 for (int i = 0; i < highRidgeSegments; i++) highRidgePhases[i] = _random.NextDouble() * Math.PI * 2;
 
-                double now = DateTime.Now.TimeOfDay.TotalSeconds;
+                double now = HalloweenClock.Elapsed.TotalSeconds;
 
-                _halloweenContexts[frame] = new HalloweenContext
+                var context = new HalloweenContext
                 {
+                    Host = host,
+                    SkyCanvas = skyCanvas,
                     Canvas = canvas,
+                    Viewport = viewport,
                     SkyGradient = skyGradient,
                     MoonCanvas = moonCanvas,
                     MoonCloudDrift = moonCloudDrift,
@@ -4548,11 +4570,78 @@ namespace Desktop_Frames
                     HighRidge = highRidge,
                     HighRidgePhases = highRidgePhases
                 };
+
+                DockPanel.SetDock(skyCanvas, Dock.Top);
+                DockPanel.SetDock(canvas, Dock.Top);
+                Panel.SetZIndex(skyCanvas, -1);
+                Panel.SetZIndex(canvas, 1);
+                host.Children.Insert(0, skyCanvas);
+                host.Children.Insert(1, canvas);
+                _halloweenContexts.Add(frame, context);
+                _embers.AddRange(embers);
+                frame.Closed += OnHalloweenFrameClosed;
             }
             catch (Exception ex)
             {
+                RemoveHalloweenDecoration(frame);
+                host.Children.Remove(skyCanvas);
+                host.Children.Remove(canvas);
                 LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"InterCore: Failed to inject Halloween theme. {ex.Message}");
             }
+        }
+
+        internal static void SetSeasonalFrameRollingUp(Window frame, bool rollingUp)
+        {
+            SeasonalFrameScene.SetRollingUp(frame, rollingUp);
+            SetHalloweenFrameRollingUp(frame, rollingUp);
+        }
+
+        internal static void SetHalloweenFrameRollingUp(Window frame, bool rollingUp)
+        {
+            if (!_halloweenContexts.TryGetValue(frame, out var context)) return;
+
+            context.IsRollingUp = rollingUp;
+            if (rollingUp)
+                SetHalloweenVisibility(context, false, animate: frame.IsVisible);
+        }
+
+        private static void SetHalloweenVisibility(HalloweenContext context, bool visible, bool animate)
+        {
+            double target = visible ? 1 : 0;
+            if (context.DecorationVisible == visible && (animate || context.Canvas.Opacity == target))
+                return;
+
+            context.DecorationVisible = visible;
+            double current = context.Canvas.Opacity;
+            DoubleAnimation transition = null;
+            if (animate && current != target)
+            {
+                transition = new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(visible ? 350 : 250))
+                {
+                    FillBehavior = FillBehavior.Stop,
+                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
+                };
+            }
+
+            context.SkyCanvas.Opacity = target;
+            context.Canvas.Opacity = target;
+            context.SkyCanvas.BeginAnimation(UIElement.OpacityProperty, transition);
+            context.Canvas.BeginAnimation(UIElement.OpacityProperty, transition);
+        }
+
+        private static void OnHalloweenFrameClosed(object sender, EventArgs e)
+        {
+            if (sender is Window frame) RemoveHalloweenDecoration(frame);
+        }
+
+        private static void RemoveHalloweenDecoration(Window frame)
+        {
+            if (!_halloweenContexts.Remove(frame, out var context)) return;
+
+            frame.Closed -= OnHalloweenFrameClosed;
+            _embers.RemoveAll(ember => ember.ParentWindow == frame);
+            context.Host.Children.Remove(context.SkyCanvas);
+            context.Host.Children.Remove(context.Canvas);
         }
 
         private static void RespawnEmber(Ember ember, bool placeAtBottom)
@@ -4588,12 +4677,13 @@ namespace Desktop_Frames
             ember.Glow.Width = ember.GlowSize;
             ember.Glow.Height = ember.GlowSize;
 
-            double width = Math.Max(100, ember.ParentWindow.ActualWidth);
+            var host = _halloweenContexts[ember.ParentWindow].Host;
+            double width = host.ActualWidth;
             ember.BaseX = _random.NextDouble() * width;
 
             if (placeAtBottom)
             {
-                ember.Y = ember.ParentWindow.ActualHeight - 10;
+                ember.Y = host.ActualHeight - 10;
             }
 
             // Instantly move both pieces using dynamic center offsets

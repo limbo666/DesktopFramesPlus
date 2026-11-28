@@ -2184,4 +2184,88 @@
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Προεπισκόπηση διάταξης οθονών</value>
   </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Χρώμα κειμένου σε αδράνεια</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Προεπισκόπηση κειμένου σε αδράνεια</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Προεπισκόπηση κειμένου · Προσαρμογή για αντίθεση</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Κεφαλίδες πλαισίων σε αδράνεια</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Πάντα ορατές</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Αχνοί τίτλοι</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Κρυφοί τίτλοι</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Κενό από την άκρη της οθόνης</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Κενό μεταξύ πλαισίων</value>
+  </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Ενσωμάτωση</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Ενεργοποίηση τοπικής πρόσβασης μέσω CLI (ισχύει αμέσως)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Δοκιμή σύνδεσης</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>Άνοιγμα ιστορικού CLI</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>Διαγραφή ιστορικού CLI</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>Η πρόσβαση μέσω CLI είναι απενεργοποιημένη</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>Λείπει το πρόγραμμα-πελάτης CLI. Τοποθετήστε ξανά το dfp.exe στον φάκελο του Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>Δοκιμή σύνδεσης CLI…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>Η υπηρεσία σύνδεσης CLI δεν είναι διαθέσιμη</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>Το CLI ανταποκρίθηκε επιτυχώς</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>Το πρόγραμμα-πελάτης CLI δεν ανταποκρίθηκε σωστά. Ελέγξτε τα αρχεία του και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>Το CLI δέχεται συνδέσεις</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Σφάλμα ενσωμάτωσης CLI: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Να διαγραφούν το τρέχον και το προηγούμενο αρχείο ιστορικού CLI;</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Πολύ μεγάλο</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Το πλαίσιο είναι κλειδωμένο (κλικ για ξεκλείδωμα)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Το πλαίσιο είναι ξεκλείδωτο (κλικ για κλείδωμα)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Πολλαπλά στιγμιότυπα (από την επόμενη εκκίνηση)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Δεν ήταν δυνατό το άνοιγμα ή η αποθήκευση των κοινών ρυθμίσεων. Το Desktop Frames+ χρησιμοποιεί τις διαθέσιμες παλαιότερες ρυθμίσεις. Ελέγξτε το AppOptions.json και το αντίγραφο ασφαλείας του στον φάκελο της εφαρμογής.</value>
+  </data>
 </root>

@@ -2227,4 +2227,88 @@
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>モニターレイアウトのプレビュー</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>連携</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>ローカル CLI アクセスを有効にする（すぐに反映）</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>接続をテスト</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>CLI 履歴を開く</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>CLI 履歴を削除</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI アクセスは無効です</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>CLI クライアントが見つかりません。dfp.exe を Desktop Frames+ と同じフォルダーに戻してください。</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>CLI の接続をテストしています…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>CLI の接続サービスを利用できません</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI は正常に応答しました</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>CLI クライアントが正常に応答しませんでした。クライアントのファイルを確認して、もう一度お試しください。</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI は接続を待機しています</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>CLI 連携エラー: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>現在および前回の CLI 履歴ファイルを削除しますか？</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>待機時の文字色</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>待機時の文字プレビュー</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>待機時の文字プレビュー · コントラスト調整済み</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>待機時のフレーム見出し</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>常に表示</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>タイトルを薄く表示</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>タイトルを非表示</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>画面端との間隔</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>フレーム間の間隔</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>特大</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>フレームはロックされています（クリックして解除）</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>フレームはロックされていません（クリックしてロック）</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>複数のインスタンスを許可する（次回起動時から）</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>共有設定を開くか保存することができませんでした。Desktop Frames+ は利用可能な従来の設定を使用します。アプリのフォルダーにある AppOptions.json とバックアップを確認してください。</value>
+  </data>
 </root>

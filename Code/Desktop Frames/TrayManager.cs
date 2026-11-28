@@ -305,7 +305,7 @@ namespace Desktop_Frames
             });
 
             trayMenu.Items.Add(new ToolStripSeparator());
-            trayMenu.Items.Add(Strings.MenuExit, null, (s, e) => System.Windows.Application.Current.Shutdown());
+            trayMenu.Items.Add(Strings.MenuExit, null, (s, e) => App.RequestShutdown());
 
             _trayIcon.ContextMenuStrip = trayMenu;
 
@@ -435,14 +435,6 @@ namespace Desktop_Frames
 
                     await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        // 1. Close all windows
-                        var windows = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
-                        foreach (var frame in windows)
-                        {
-                            frame.Close();
-                        }
-
-                        // 2. Reload Logic (This calls Framemanager)
                         Framemanager.ReloadFrames();
 
                         // FIX 2: Force Garbage Collection
@@ -467,6 +459,17 @@ namespace Desktop_Frames
             }
         }
 
+
+        internal static void SyncWorkspaceHiddenFrame(NonActivatingWindow frame, bool hidden)
+        {
+            string id = frame.Tag?.ToString();
+            HiddenFrames.RemoveAll(entry => entry.Window.Tag?.ToString() == id);
+            frame.Visibility = hidden ? Visibility.Hidden : Visibility.Visible;
+            if (hidden)
+                HiddenFrames.Add(new HiddenFrame { Title = frame.Title, Window = frame });
+            Instance?.UpdateHiddenFramesMenu();
+            Instance?.UpdateTrayIcon();
+        }
 
         public static void AddHiddenFrame(NonActivatingWindow frame)
         {

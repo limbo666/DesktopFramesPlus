@@ -2199,4 +2199,88 @@ Les instantanés manuels et épinglés ainsi que le plus récent des instantané
   <data name="LayoutPreviewTitle" xml:space="preserve">
     <value>Aperçu de la disposition des moniteurs</value>
   </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Intégration</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Activer l’accès local à la CLI (effet immédiat)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Tester la connexion</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>Ouvrir l’historique de la CLI</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>Supprimer l’historique de la CLI</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>L’accès à la CLI est désactivé</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>Le client CLI est introuvable. Replacez dfp.exe dans le dossier de Desktop Frames+.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>Test de la connexion à la CLI…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>Le service de connexion de la CLI est indisponible</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>La CLI a répondu correctement</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>Le client CLI n’a pas répondu correctement. Vérifiez ses fichiers et réessayez.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>La CLI est à l’écoute</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>Erreur d’intégration de la CLI : {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Supprimer les fichiers d’historique actuel et précédent de la CLI ?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Couleur du texte au repos</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Aperçu du texte au repos</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Aperçu du texte au repos · Contraste ajusté</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>En-têtes des cadres au repos</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Toujours visibles</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Estomper les titres</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Masquer les titres</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Espacement au bord de l’écran</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Espacement entre les cadres</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Très grand</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Cadre verrouillé (cliquez pour le déverrouiller)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Cadre déverrouillé (cliquez pour le verrouiller)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Autoriser plusieurs instances (au prochain démarrage)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Impossible d’ouvrir ou d’enregistrer les paramètres partagés. Desktop Frames+ utilise les anciens paramètres disponibles. Vérifiez AppOptions.json et sa sauvegarde dans le dossier de l’application.</value>
+  </data>
 </root>

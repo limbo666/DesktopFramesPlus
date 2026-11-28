@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using Newtonsoft.Json;
 using Desktop_Frames.Localization;
 using Microsoft.VisualBasic.FileIO; // Required for sending to Recycle Bin
 
@@ -23,49 +23,36 @@ namespace Desktop_Frames
         public bool AutoCreateFrame { get; set; } = false;
         public bool IsEnabled { get; set; } = true;
         public int Priority { get; set; } = 0;
-        public DateTime? LastRun { get; set; } // NEW: Tracks last execution
+        public DateTime? LastRun { get; set; }
+
+        internal OrganizeRule Copy() => (OrganizeRule)MemberwiseClone();
     }
+
+    internal sealed record OrganizerMove(string FileName, string? RuleId, string? RuleName, string? Destination,
+        string Action, bool AutoCreatePortal);
 
     public static class AutoOrganizeManager
     {
         private static FileSystemWatcher _watcher;
-        public static List<OrganizeRule> Rules = new List<OrganizeRule>(); // Expose to the UI
-        private static string _rulesFilePath => ProfileManager.GetProfileFilePath("auto_organize.json");
+        private static readonly OrganizerRuleStore ruleStore = new();
+        private static readonly SemaphoreSlim moveGate = new(1, 1);
+        private static long activityGeneration;
         private static readonly string _desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+        public static IReadOnlyList<OrganizeRule> Rules => ReadRules().Rules;
 
         public static void Initialize()
         {
-            LoadRules();
+            Stop();
+            ruleStore.Load(ProfileManager.CurrentProfileDir);
             if (SettingsManager.EnableAutoOrganize) Start();
         }
 
-        public static void LoadRules()
-        {
-            try
-            {
-                if (File.Exists(_rulesFilePath))
-                {
-                    string json = File.ReadAllText(_rulesFilePath);
-                    Rules = JsonConvert.DeserializeObject<List<OrganizeRule>>(json) ?? new List<OrganizeRule>();
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error loading organize rules: {ex.Message}");
-            }
-        }
+        internal static OrganizerRulesSnapshot ReadRules() => ruleStore.Read();
 
-        public static void SaveRules()
-        {
-            try
-            {
-                File.WriteAllText(_rulesFilePath, JsonConvert.SerializeObject(Rules, Formatting.Indented));
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error saving organize rules: {ex.Message}");
-            }
-        }
+        internal static OrganizerRulesSnapshot ReplaceRules(string profileDirectory, string revision,
+            IEnumerable<OrganizeRule> rules) => ruleStore.Replace(profileDirectory, revision, rules);
+
+        internal static bool IsWatching => _watcher?.EnableRaisingEvents == true;
 
         public static void Start()
         {
@@ -76,14 +63,16 @@ namespace Desktop_Frames
                 _watcher = new FileSystemWatcher(_desktopPath)
                 {
                     NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite,
-                    EnableRaisingEvents = true
+                    EnableRaisingEvents = false
                 };
 
                 // --- THE BROWSER SHIELD ---
                 // Delay exactly 3 seconds before processing. This prevents browsers from panicking 
                 // and deleting the file when we move it before they finish writing the Mark of the Web!
-                _watcher.Created += (s, e) => Task.Run(async () => { await Task.Delay(3000); await ProcessFileAsync(e.FullPath); });
-                _watcher.Renamed += (s, e) => Task.Run(async () => { await Task.Delay(3000); await ProcessFileAsync(e.FullPath); });
+                var watcher = _watcher;
+                watcher.Created += (s, e) => QueueFile(watcher, e.FullPath);
+                watcher.Renamed += (s, e) => QueueFile(watcher, e.FullPath);
+                watcher.EnableRaisingEvents = true;
 
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Auto-Organize engine started.");
             }
@@ -95,60 +84,112 @@ namespace Desktop_Frames
 
         public static void Stop()
         {
+            Interlocked.Increment(ref activityGeneration);
             if (_watcher != null)
             {
-                _watcher.EnableRaisingEvents = false;
-                _watcher.Dispose();
+                var watcher = _watcher;
                 _watcher = null;
+                watcher.Dispose();
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Auto-Organize engine stopped.");
             }
         }
   
-        // FIX: Added 'silent' parameter so the engine can sweep seamlessly in the background
+        private static void QueueFile(FileSystemWatcher watcher, string path)
+        {
+            long generation = Interlocked.Read(ref activityGeneration);
+            if (!ReferenceEquals(_watcher, watcher) || !watcher.EnableRaisingEvents) return;
+            var snapshot = ReadRules();
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(3000);
+                await ProcessFileAsync(path, snapshot, generation);
+            });
+        }
+
         public static void ProcessDesktopNow(bool silent = false)
         {
-            if (Rules == null || Rules.Count == 0) return;
+            long generation = Interlocked.Read(ref activityGeneration);
+            var snapshot = ReadRules();
+            if (snapshot.Rules.Count == 0) return;
 
-            Task.Run(async () =>
+            _ = Task.Run(async () =>
             {
-                var files = Directory.GetFiles(_desktopPath);
-                foreach (var file in files)
+                try
                 {
-                    await ProcessFileAsync(file);
-                }
-
-                if (!silent)
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
+                    foreach (var file in Directory.EnumerateFiles(_desktopPath))
                     {
-                        MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgDesktopOrganized, Strings.DlgSuccess);
-                    });
+                        if (!CanRun(snapshot, generation)) return;
+                        await ProcessFileAsync(file, snapshot, generation);
+                    }
+
+                    if (!silent && CanRun(snapshot, generation))
+                        _ = Application.Current?.Dispatcher.InvokeAsync(() =>
+                            MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgDesktopOrganized, Strings.DlgSuccess));
+                }
+                catch (Exception ex)
+                {
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error organizing desktop: {ex.Message}");
                 }
             });
         }
 
-        private static async Task ProcessFileAsync(string filePath)
+        private static bool CanRun(OrganizerRulesSnapshot snapshot, long generation) =>
+            generation == Interlocked.Read(ref activityGeneration) &&
+            SettingsManager.EnableAutoOrganize && ruleStore.IsCurrent(snapshot);
+
+        private static async Task ProcessFileAsync(string filePath, OrganizerRulesSnapshot snapshot, long generation)
         {
-            if (!File.Exists(filePath) || !SettingsManager.EnableAutoOrganize) return;
+            if (!CanRun(snapshot, generation) || !File.Exists(filePath)) return;
+            var rule = MatchRule(snapshot.Rules, Path.GetFileName(filePath), out _);
+            if (rule != null)
+                await ExecuteMoveAsync(filePath, rule, snapshot, generation);
+        }
 
-            string fileName = Path.GetFileName(filePath);
-            string ext = Path.GetExtension(filePath).ToLower();
-
-            // --- THE SHORTCUT SHIELD ---
-            // Ignore virtual items and active temp downloads
-            if (ext == ".lnk" || ext == ".url" || ext == ".crdownload" || ext == ".part" || ext == ".tmp") return;
-
-            // Sort rules by priority (lower number = higher priority)
-            var activeRules = Rules.Where(r => r.IsEnabled).OrderBy(r => r.Priority).ToList();
-
-            foreach (var rule in activeRules)
+        private static OrganizeRule? MatchRule(IReadOnlyList<OrganizeRule> rules, string fileName, out string action)
+        {
+            switch (Path.GetExtension(fileName).ToLowerInvariant())
             {
-                if (DoesFileMatchRule(fileName, rule))
-                {
-                    await ExecuteMoveAsync(filePath, rule);
-                    break; // File processed, stop checking rules
-                }
+                case ".lnk": case ".url": case ".crdownload": case ".part": case ".tmp":
+                    action = "ignored";
+                    return null;
             }
+
+            action = "no-match";
+            return rules.FirstOrDefault(rule => rule.IsEnabled && DoesFileMatchRule(fileName, rule));
+        }
+
+        internal static OrganizerMove[] Preview(OrganizerRulesSnapshot snapshot, IReadOnlyList<string>? fileNames,
+            CancellationToken cancellation)
+        {
+            if (snapshot.LoadError != null) throw new InvalidDataException(snapshot.LoadError);
+            IEnumerable<string?> names = fileNames ?? Directory.EnumerateFiles(_desktopPath).Select(Path.GetFileName);
+            var orderedNames = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in names)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (orderedNames.Count == 5000)
+                    throw new ArgumentException("Include at most 5000 filenames in a preview.");
+                if (string.IsNullOrWhiteSpace(name) || name is "." or ".." ||
+                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                    throw new ArgumentException("Preview inputs must be desktop file names without directories.");
+                orderedNames.Add(name);
+            }
+
+            var moves = new List<OrganizerMove>(orderedNames.Count);
+            foreach (var name in orderedNames)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                var rule = MatchRule(snapshot.Rules, name, out string action);
+                if (rule == null)
+                {
+                    moves.Add(new(name, null, null, null, action, false));
+                    continue;
+                }
+
+                try { moves.Add(PlanMove(Path.Combine(_desktopPath, name), rule)); }
+                catch (ArgumentException) { moves.Add(new(name, rule.Id, rule.Name, null, "invalid-target", false)); }
+            }
+            return moves.ToArray();
         }
 
         /// <summary>
@@ -211,74 +252,87 @@ namespace Desktop_Frames
             return true;
         }
 
-        private static async Task ExecuteMoveAsync(string sourcePath, OrganizeRule rule)
+        private static OrganizerMove PlanMove(string sourcePath, OrganizeRule rule)
         {
-            if (!Directory.Exists(rule.TargetFolderPath))
-            {
-                try { Directory.CreateDirectory(rule.TargetFolderPath); }
-                catch { return; }
-            }
-
-            // --- THE DOWNLOAD WAITER ---
-            // Wait up to 60 seconds for the browser/app to release the file lock
-            if (!await WaitForFileUnlockAsync(sourcePath, 60000))
-            {
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General, $"Auto-Organize skipped {Path.GetFileName(sourcePath)}: File was locked.");
-                return;
-            }
-
             string fileName = Path.GetFileName(sourcePath);
-            string destPath = Path.Combine(rule.TargetFolderPath, fileName);
+            string destination = Path.Combine(OrganizerRuleStore.NormalizePath(rule.TargetFolderPath), fileName);
+            string action = "move";
+            if (string.Equals(Path.GetFullPath(sourcePath), destination, StringComparison.OrdinalIgnoreCase))
+                action = "same-folder";
+            else if (Directory.Exists(destination))
+                action = "blocked-directory";
+            else if (File.Exists(destination))
+            {
+                switch (rule.ConflictAction)
+                {
+                    case RuleConflictAction.Skip:
+                        action = "skip";
+                        break;
+                    case RuleConflictAction.Overwrite:
+                        action = "overwrite";
+                        break;
+                    default:
+                        action = "rename";
+                        string folder = Path.GetDirectoryName(destination);
+                        string name = Path.GetFileNameWithoutExtension(fileName);
+                        string extension = Path.GetExtension(fileName);
+                        int sequence = 1;
+                        do { destination = Path.Combine(folder, $"{name} ({sequence++}){extension}"); }
+                        while (Path.Exists(destination));
+                        break;
+                }
+            }
 
+            return new(fileName, rule.Id, rule.Name, destination, action,
+                rule.AutoCreateFrame && action is ("move" or "rename" or "overwrite"));
+        }
+
+        private static async Task ExecuteMoveAsync(string sourcePath, OrganizeRule rule,
+            OrganizerRulesSnapshot snapshot, long generation)
+        {
             try
             {
-                // --- CONFLICT PROTOCOL ---
-                if (File.Exists(destPath))
+                if (!await WaitForFileUnlockAsync(sourcePath, 60000, () => CanRun(snapshot, generation))) return;
+
+                OrganizerMove plan;
+                await moveGate.WaitAsync();
+                try
                 {
-                    if (rule.ConflictAction == RuleConflictAction.Skip) return;
+                    if (!CanRun(snapshot, generation) || !File.Exists(sourcePath)) return;
+                    plan = PlanMove(sourcePath, rule);
+                    if (plan.Action is not ("move" or "rename" or "overwrite")) return;
 
-                    if (rule.ConflictAction == RuleConflictAction.Overwrite)
-                    {
-                        // Safely send the existing file to the Recycle Bin before overwriting
-                        FileSystem.DeleteFile(destPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                    }
-                    else if (rule.ConflictAction == RuleConflictAction.Rename)
-                    {
-                        string nameOnly = Path.GetFileNameWithoutExtension(fileName);
-                        string ext = Path.GetExtension(fileName);
-                        int count = 1;
-
-                        while (File.Exists(destPath))
-                        {
-                            destPath = Path.Combine(rule.TargetFolderPath, $"{nameOnly} ({count}){ext}");
-                            count++;
-                        }
-                    }
+                    string folder = Path.GetDirectoryName(plan.Destination);
+                    if (!CanRun(snapshot, generation)) return;
+                    Directory.CreateDirectory(folder);
+                    if (!CanRun(snapshot, generation)) return;
+                    if (plan.Action == "overwrite")
+                        FileSystem.DeleteFile(plan.Destination, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                    File.Move(sourcePath, plan.Destination);
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                        $"Auto-Organize moved {plan.FileName} to {folder}");
+                    ruleStore.RecordRun(snapshot, rule.Id, DateTime.Now);
+                }
+                finally
+                {
+                    moveGate.Release();
                 }
 
-                // Execute Physical Move
-                File.Move(sourcePath, destPath);
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Auto-Organize moved {fileName} to {rule.TargetFolderPath}");
-
-                // --- SUCCESS TRACKING & NOTIFICATIONS ---
-                rule.LastRun = DateTime.Now;
-                SaveRules(); // Save the new timestamp
-
+                if (!CanRun(snapshot, generation)) return;
                 if (SettingsManager.EnableAutoOrganizeNotifications)
-                {
-                    SmartToast.Show($"Rule: {rule.Name} Executed", $"Moved '{fileName}' to {new DirectoryInfo(rule.TargetFolderPath).Name}");
-                }
+                    SmartToast.Show($"Rule: {rule.Name} Executed", $"Moved '{plan.FileName}' to {new DirectoryInfo(rule.TargetFolderPath).Name}");
 
-
-                // --- AUTO-CREATE FRAME PROTOCOL ---
-                if (rule.AutoCreateFrame)
-                {
-                    Application.Current.Dispatcher.Invoke(() => CheckAndCreatePortalFrame(rule.TargetFolderPath));
-                }
+                if (plan.AutoCreatePortal)
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        if (CanRun(snapshot, generation))
+                            CheckAndCreatePortalFrame(rule.TargetFolderPath);
+                    });
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Auto-Organize failed to move {fileName}: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    $"Auto-Organize failed to complete {Path.GetFileName(sourcePath)}: {ex.Message}");
             }
         }
 
@@ -360,10 +414,10 @@ namespace Desktop_Frames
             LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Auto-Organize spawned a new Portal Frame for {targetFolder}");
         }
 
-        private static async Task<bool> WaitForFileUnlockAsync(string filePath, int timeoutMs)
+        private static async Task<bool> WaitForFileUnlockAsync(string filePath, int timeoutMs, Func<bool> isCurrent)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            while (sw.ElapsedMilliseconds < timeoutMs)
+            while (sw.ElapsedMilliseconds < timeoutMs && isCurrent() && File.Exists(filePath))
             {
                 try
                 {
@@ -383,6 +437,7 @@ namespace Desktop_Frames
 
         public static void Pause()
         {
+            Interlocked.Increment(ref activityGeneration);
             if (_watcher != null) _watcher.EnableRaisingEvents = false;
         }
 
