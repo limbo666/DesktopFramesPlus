@@ -47,6 +47,4 @@ Close the app and back up a file before editing it. Use Options for settings wit
 
 When Master Options is active, these keys belong at the top level of `MasterOptions.json`.
 
-### Preview seasonal effects
 
-To preview a seasonal decoration, put `H` for Halloween, `W` for Winter, or `N` for New Year on the first line of `egg.txt` beside the executable, then restart. Remove the file to return to the normal calendar.
