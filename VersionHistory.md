@@ -1,4 +1,30 @@
-#  Version history  
+#  Version history
+v 2.7.8.381  
+<img width="295" height="79" alt="image" src="https://github.com/user-attachments/assets/264052df-8009-49a8-84dc-0b771cfce656" />
+- **Fixed**: Halloween theme misbehaviors.
+- **Fixed**: 🪲 Bug on Fixed manual unroll after restart for Note frames.
+- **Fixed**: 🪲 Fixed Ctrl-drag reordering.The insertion marker leaves the icon layout in place and saved.
+- **Fixed**: 🐜 Frame positiona nd size is saved a survives restart.
+- **Improved**: Icon artwork and icon quality overal. Still depends on original icon quality, so some old executable may not provide high resolution icons to be extracted.
+- **Fixed**: 🪲 Live application of customization option. Customize form performs as should expected on  Apply & Save as well on  Ctrl+Apply & Ctrl+Save
+- **Fixed**: 🪲 MS Store and other store application handling. Added support to drag apps from shell:AppsFolder directly to frma and impoved the shortedit to support store apps editing.
+- **Added**: ♨️ Ctrl + Drag between frames to move items between data frames and Ctrl + Drag to drag shortcust to desktop or folders while frame preserves the icon.
+- **Improved**: 🩵 Frames can be resized from any edge!
+- **Added**: Guides while resizing to help match frame size and boredrs
+- **Fixed**: The heart icon (menu icon) doenst have that ungly different color behind it teh top bar is unified.
+- **Improved**: 🎈 Huge impovement on note frames to have better layout editing behavior and mostly looks.
+- **Changed**: Spot Search call listens to tripple click instead of double click
+- **Added**: ✴️ CLI a help executable dfp.exe is created that bridges CLI commnds to help Desktop Frames + to be control from powershell and AI agents.
+- **Added**: Option to hide or dim titles on non rolled frames wehn inactive.
+- **Fixed**: Rolled frames size to avoid cutting the title text.
+- **Added**: Screen edge handler to set fixed space from screen edges.
+- **Added**: Snap near selectable margin.
+- **Improved**: Snap near mechanism to avoid dragged frame to jumping arround during drag.
+- **Added**: AppOptions.json beside the executable. Tis handles the Profile optiosn and other shared options between profiles.
+- **Added**: Control to allow multiple instances, previously only available with .json file tweak.
+- **Improved**: Load mechanism to avoid hangs on unavailable items.
+
+
 
 v 2.7.8.375   
 <img width="282" height="80" alt="image" src="https://github.com/user-attachments/assets/6d898fd5-fa7d-443d-a98c-3a8fb58528a3" />
