@@ -4,7 +4,7 @@ v 2.7.8.381
 - **Fixed**: Halloween theme misbehaviors.
 - **Fixed**: 🪲 Bug on Fixed manual unroll after restart for Note frames.
 - **Fixed**: 🪲 Fixed Ctrl-drag reordering.The insertion marker leaves the icon layout in place and saved.
-- **Fixed**: 🐜 Frame positiona nd size is saved a survives restart.
+- **Fixed**: 🐜 Frame position and size is saved also survives restart.
 - **Improved**: Icon artwork and icon quality overal. Still depends on original icon quality, so some old executable may not provide high resolution icons to be extracted.
 - **Fixed**: 🪲 Live application of customization option. Customize form performs as should expected on  Apply & Save as well on  Ctrl+Apply & Ctrl+Save
 - **Fixed**: 🪲 MS Store and other store application handling. Added support to drag apps from shell:AppsFolder directly to frma and impoved the shortedit to support store apps editing.
