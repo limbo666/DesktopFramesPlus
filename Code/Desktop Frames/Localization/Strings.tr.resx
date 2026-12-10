@@ -1,0 +1,2286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboutAnd" xml:space="preserve">
+    <value> ve </value>
+  </data>
+  <data name="AboutBody" xml:space="preserve">
+    <value>Desktop Frames +, masaüstünüzde sanal çerçeveler oluşturarak simgeleri düzenli ve pratik bir şekilde gruplandırmanızı sağlar.</value>
+  </data>
+  <data name="AboutCreditsBody" xml:space="preserve">
+    <value>Desktop Frames +, ilk olarak HakanKokcu tarafından BirdyFences adıyla geliştirilen açık kaynaklı bir Windows aracıdır.
+
+Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararlı ve daha kullanışlı olması için geliştirilip iyileştirilmiştir.</value>
+  </data>
+  <data name="AboutDonateBig" xml:space="preserve">
+    <value>999,00 € bağışla</value>
+  </data>
+  <data name="AboutDontFeedDragons" xml:space="preserve">
+    <value>Ejderhaları beslemeyin</value>
+  </data>
+  <data name="AboutGreatToHaveYou" xml:space="preserve">
+    <value>Sizi burada görmek harika</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>⚖ MIT Lisansı</value>
+  </data>
+  <data name="AboutPleaseDonate" xml:space="preserve">
+    <value>Lütfen bağış yapın</value>
+  </data>
+  <data name="AboutSectionAbout" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="AboutSectionCredits" xml:space="preserve">
+    <value>Emeği Geçenler</value>
+  </data>
+  <data name="AboutSoundCredits" xml:space="preserve">
+    <value>Ücretsiz ses dosyalarının kaynağı: </value>
+  </data>
+  <data name="AboutSupportDevelopment" xml:space="preserve">
+    <value>Geliştirmeyi Destekleyin</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Masaüstünüzü sihir gibi düzenleyin!</value>
+  </data>
+  <data name="AboutThinkAgain" xml:space="preserve">
+    <value>Emin misiniz? Bir daha düşünün!</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Desktop Frames + Hakkında</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Sürüm {0}</value>
+  </data>
+  <data name="AboutVisitGitHub" xml:space="preserve">
+    <value>⚡ GitHub deposunu ziyaret et</value>
+  </data>
+  <data name="AboutWhat" xml:space="preserve">
+    <value>Ne!?</value>
+  </data>
+  <data name="AutomationClickTarget" xml:space="preserve">
+    <value>HEDEF PENCEREYE TIKLAYIN</value>
+  </data>
+  <data name="AutomationDeleteSelected" xml:space="preserve">
+    <value>Seçileni Sil</value>
+  </data>
+  <data name="AutomationDoubleClickEdit" xml:space="preserve">
+    <value>Kuralı düzenlemek için çift tıklayın</value>
+  </data>
+  <data name="AutomationExisting" xml:space="preserve">
+    <value>Mevcut Kurallar</value>
+  </data>
+  <data name="AutomationManage" xml:space="preserve">
+    <value>Otomasyon Kurallarını Yönet</value>
+  </data>
+  <data name="AutomationPersistedMode" xml:space="preserve">
+    <value>Kalıcı Mod (Kapandıktan sonra profilde kal)</value>
+  </data>
+  <data name="AutomationPickWindow" xml:space="preserve">
+    <value>🎯 Pencere Seç</value>
+  </data>
+  <data name="AutomationRuleDefinition" xml:space="preserve">
+    <value>Kural Tanımı</value>
+  </data>
+  <data name="AutomationTitle" xml:space="preserve">
+    <value>Otomasyon Kuralları</value>
+  </data>
+  <data name="AutoOrgAddRule" xml:space="preserve">
+    <value>+ Kural Ekle</value>
+  </data>
+  <data name="AutoOrgBrowseFolder" xml:space="preserve">
+    <value>Klasöre Gözat...</value>
+  </data>
+  <data name="AutoOrgCustomExtensions" xml:space="preserve">
+    <value>Özel Uzantılar (örn. *.zip; *.rar):</value>
+  </data>
+  <data name="AutoOrgEnableRule" xml:space="preserve">
+    <value>Bu kuralı etkinleştir</value>
+  </data>
+  <data name="AutoOrgFilenameContains" xml:space="preserve">
+    <value>Ve Dosya Adı Şunu İçeriyorsa (İsteğe bağlı, tümü için boş bırakın):</value>
+  </data>
+  <data name="AutoOrgGeneratePortal" xml:space="preserve">
+    <value>Bu klasör için yeni Portal Çerçevesi oluştur</value>
+  </data>
+  <data name="AutoOrgIfExists" xml:space="preserve">
+    <value>Dosya Zaten Varsa:</value>
+  </data>
+  <data name="AutoOrgIfExtension" xml:space="preserve">
+    <value>Dosya Uzantısı Şuysa:</value>
+  </data>
+  <data name="AutoOrgMoveTo" xml:space="preserve">
+    <value>Şuraya Taşı:</value>
+  </data>
+  <data name="AutoOrgRemove" xml:space="preserve">
+    <value>− Kaldır</value>
+  </data>
+  <data name="AutoOrgRuleName" xml:space="preserve">
+    <value>Kural Adı:</value>
+  </data>
+  <data name="AutoOrgSaveRules" xml:space="preserve">
+    <value>Kuralları Kaydet</value>
+  </data>
+  <data name="AutoOrgTitle" xml:space="preserve">
+    <value>Akıllı Masaüstü Kuralları</value>
+  </data>
+  <data name="BackupSelectExportFile" xml:space="preserve">
+    <value>Dışa Aktarılmış Çerçeve Dosyasını Seçin</value>
+  </data>
+  <data name="BtnApply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="BtnApplyToAll" xml:space="preserve">
+    <value>Tümüne uygula</value>
+  </data>
+  <data name="BtnBackup" xml:space="preserve">
+    <value>Yedekle</value>
+  </data>
+  <data name="BtnBrowse" xml:space="preserve">
+    <value>Gözat...</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="BtnClearAllData" xml:space="preserve">
+    <value>Tüm Verileri Temizle</value>
+  </data>
+  <data name="BtnClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="BtnCreate" xml:space="preserve">
+    <value>Oluştur</value>
+  </data>
+  <data name="BtnDefault" xml:space="preserve">
+    <value>Varsayılan</value>
+  </data>
+  <data name="BtnDonate" xml:space="preserve">
+    <value>♥ PayPal ile Bağış Yap</value>
+  </data>
+  <data name="BtnManageAutomation" xml:space="preserve">
+    <value>Otomasyonu Yönet</value>
+  </data>
+  <data name="BtnManageProfiles" xml:space="preserve">
+    <value>Profilleri Yönet</value>
+  </data>
+  <data name="BtnMoveDown" xml:space="preserve">
+    <value>▼ Aşağı</value>
+  </data>
+  <data name="BtnMoveUp" xml:space="preserve">
+    <value>▲ Yukarı</value>
+  </data>
+  <data name="BtnOpenBackupsFolder" xml:space="preserve">
+    <value>Yedek Klasörünü Aç</value>
+  </data>
+  <data name="BtnOpenLog" xml:space="preserve">
+    <value>Günlüğü Aç</value>
+  </data>
+  <data name="BtnOrganizeNow" xml:space="preserve">
+    <value>Şimdi Düzenle (Çalıştır)</value>
+  </data>
+  <data name="BtnReadMore" xml:space="preserve">
+    <value>Devamını Oku...</value>
+  </data>
+  <data name="BtnReset" xml:space="preserve">
+    <value>Sıfırla</value>
+  </data>
+  <data name="BtnResetStyles" xml:space="preserve">
+    <value>Stilleri Sıfırla</value>
+  </data>
+  <data name="BtnRestore" xml:space="preserve">
+    <value>Geri Yükle...</value>
+  </data>
+  <data name="BtnSave" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="BtnSaveToAll" xml:space="preserve">
+    <value>Tümüne kaydet</value>
+  </data>
+  <data name="BtnScreenBoundFrames" xml:space="preserve">
+    <value>Çerçeveleri Ekrana Sığdır</value>
+  </data>
+  <data name="BtnSmartDesktopRules" xml:space="preserve">
+    <value>Akıllı Masaüstü Kuralları...</value>
+  </data>
+  <data name="BtnUpdateNow" xml:space="preserve">
+    <value>Şimdi Güncelle</value>
+  </data>
+  <data name="ButtonNo" xml:space="preserve">
+    <value>Hayır</value>
+  </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="ButtonYes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="CalcBadgeFade" xml:space="preserve">
+    <value>Rozet Solma Süresi (ms):</value>
+  </data>
+  <data name="CalcClear" xml:space="preserve">
+    <value>Temizle</value>
+  </data>
+  <data name="CalcCleared" xml:space="preserve">
+    <value>Temizlendi</value>
+  </data>
+  <data name="CalcClearedAll" xml:space="preserve">
+    <value>Tümü Temizlendi</value>
+  </data>
+  <data name="CalcClearHistory" xml:space="preserve">
+    <value>Geçmişi Temizle</value>
+  </data>
+  <data name="CalcClearMemory" xml:space="preserve">
+    <value>Belleği ve Geçmişi Temizle</value>
+  </data>
+  <data name="CalcClearOnNewInput" xml:space="preserve">
+    <value>Yeni Girişte Ekranı Temizle ('=' sonrasında)</value>
+  </data>
+  <data name="CalcCopy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="CalcDisplayColor" xml:space="preserve">
+    <value>Ekran Rengi:</value>
+  </data>
+  <data name="CalcEntryCleared" xml:space="preserve">
+    <value>Giriş Temizlendi</value>
+  </data>
+  <data name="CalcErrorDisplay" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="CalcHistoryColor" xml:space="preserve">
+    <value>Geçmiş Rengi:</value>
+  </data>
+  <data name="CalcPaste" xml:space="preserve">
+    <value>Yapıştır</value>
+  </data>
+  <data name="CalcPercentage" xml:space="preserve">
+    <value>Yüzde</value>
+  </data>
+  <data name="CalcSettings" xml:space="preserve">
+    <value>Hesap Makinesi Ayarları</value>
+  </data>
+  <data name="CalcShowKeypad" xml:space="preserve">
+    <value>Sanal Tuş Takımını Göster</value>
+  </data>
+  <data name="CalcShowOperationNames" xml:space="preserve">
+    <value>İşlem Adlarını Göster (örn. Toplama)</value>
+  </data>
+  <data name="CalcShowTape" xml:space="preserve">
+    <value>Hesaplama Geçmişi Şeridini Göster</value>
+  </data>
+  <data name="ColDateModified" xml:space="preserve">
+    <value>Değiştirme tarihi</value>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="ColorBeige" xml:space="preserve">
+    <value>Bej</value>
+  </data>
+  <data name="ColorBismark" xml:space="preserve">
+    <value>Bismark</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>Siyah</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>Mavi</value>
+  </data>
+  <data name="ColorFuchsia" xml:space="preserve">
+    <value>Fuşya</value>
+  </data>
+  <data name="ColorGray" xml:space="preserve">
+    <value>Gri</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>Yeşil</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>Turuncu</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>Mor</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>Kırmızı</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>Beyaz</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>Sarı</value>
+  </data>
+  <data name="ColSize" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="ConfirmDeleteTitle" xml:space="preserve">
+    <value>Silmeyi onayla</value>
+  </data>
+  <data name="CustomizeTitle" xml:space="preserve">
+    <value>Çerçeveyi Özelleştir</value>
+  </data>
+  <data name="DeleteFrameHeading" xml:space="preserve">
+    <value>Çerçeveyi sil</value>
+  </data>
+  <data name="DeleteFrameQuestion" xml:space="preserve">
+    <value>Bu çerçeveyi silmek istediğinizden emin misiniz?</value>
+  </data>
+  <data name="DeleteTabTitle" xml:space="preserve">
+    <value>Sekmeyi Sil</value>
+  </data>
+  <data name="DiagCpuQueue" xml:space="preserve">
+    <value>CPU KUYRUĞU</value>
+  </data>
+  <data name="DiagCpuUtilization" xml:space="preserve">
+    <value>CPU KULLANIMI</value>
+  </data>
+  <data name="DiagDiskIo" xml:space="preserve">
+    <value>DİSK G/Ç</value>
+  </data>
+  <data name="DiagRamUtilization" xml:space="preserve">
+    <value>RAM KULLANIMI</value>
+  </data>
+  <data name="DlgApplyError" xml:space="preserve">
+    <value>Uygulama Hatası</value>
+  </data>
+  <data name="DlgBackup" xml:space="preserve">
+    <value>Yedekleme</value>
+  </data>
+  <data name="DlgBrowseError" xml:space="preserve">
+    <value>Gözatma Hatası</value>
+  </data>
+  <data name="DlgClearNote" xml:space="preserve">
+    <value>Notu Temizle</value>
+  </data>
+  <data name="DlgConfirmImport" xml:space="preserve">
+    <value>İçe Aktarmayı Onayla</value>
+  </data>
+  <data name="DlgCopyError" xml:space="preserve">
+    <value>Kopyalama Hatası</value>
+  </data>
+  <data name="DlgCopyItem" xml:space="preserve">
+    <value>Öğeyi Kopyala</value>
+  </data>
+  <data name="DlgCriticalError" xml:space="preserve">
+    <value>Kritik Hata</value>
+  </data>
+  <data name="DlgDefaultError" xml:space="preserve">
+    <value>Varsayılana Dönme Hatası</value>
+  </data>
+  <data name="DlgDeleteProfile" xml:space="preserve">
+    <value>Profili Sil</value>
+  </data>
+  <data name="DlgDeleteTab" xml:space="preserve">
+    <value>Sekmeyi Sil</value>
+  </data>
+  <data name="DlgError" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="DlgExportError" xml:space="preserve">
+    <value>Dışa Aktarma Hatası</value>
+  </data>
+  <data name="DlgExportSuccessful" xml:space="preserve">
+    <value>Dışa Aktarma Başarılı</value>
+  </data>
+  <data name="DlgFactoryReset" xml:space="preserve">
+    <value>Fabrika Ayarlarına Sıfırlama</value>
+  </data>
+  <data name="DlgFormError" xml:space="preserve">
+    <value>Form Hatası</value>
+  </data>
+  <data name="DlgImportComplete" xml:space="preserve">
+    <value>İçe Aktarma Tamamlandı</value>
+  </data>
+  <data name="DlgImportError" xml:space="preserve">
+    <value>İçe Aktarma Hatası</value>
+  </data>
+  <data name="DlgInfo" xml:space="preserve">
+    <value>Bilgi</value>
+  </data>
+  <data name="DlgInformation" xml:space="preserve">
+    <value>Bilgi</value>
+  </data>
+  <data name="DlgKeyboardCheck" xml:space="preserve">
+    <value>İsteğe Bağlı: Klavye Uyumluluk Denetimi</value>
+  </data>
+  <data name="DlgLaunchError" xml:space="preserve">
+    <value>Başlatma Hatası</value>
+  </data>
+  <data name="DlgLoadError" xml:space="preserve">
+    <value>Yükleme Hatası</value>
+  </data>
+  <data name="DlgPasteError" xml:space="preserve">
+    <value>Yapıştırma Hatası</value>
+  </data>
+  <data name="DlgPasteItem" xml:space="preserve">
+    <value>Öğeyi Yapıştır</value>
+  </data>
+  <data name="DlgRenameError" xml:space="preserve">
+    <value>Yeniden Adlandırma Hatası</value>
+  </data>
+  <data name="DlgResetComplete" xml:space="preserve">
+    <value>Sıfırlama Tamamlandı</value>
+  </data>
+  <data name="DlgResetSuccessful" xml:space="preserve">
+    <value>Sıfırlama Başarılı</value>
+  </data>
+  <data name="DlgRestartRequired" xml:space="preserve">
+    <value>Yeniden Başlatma Gerekli</value>
+  </data>
+  <data name="DlgRestore" xml:space="preserve">
+    <value>Geri Yükleme</value>
+  </data>
+  <data name="DlgRestoreError" xml:space="preserve">
+    <value>Geri Yükleme Hatası</value>
+  </data>
+  <data name="DlgRestoreSettings" xml:space="preserve">
+    <value>Ayarları Geri Yükle</value>
+  </data>
+  <data name="DlgSaveError" xml:space="preserve">
+    <value>Kaydetme Hatası</value>
+  </data>
+  <data name="DlgSaved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="DlgSuccess" xml:space="preserve">
+    <value>Başarılı</value>
+  </data>
+  <data name="DlgSweepDesktop" xml:space="preserve">
+    <value>Masaüstünü Topla</value>
+  </data>
+  <data name="DlgUpdatePortalFrame" xml:space="preserve">
+    <value>Portal Çerçevesini Güncelle</value>
+  </data>
+  <data name="DlgValidationError" xml:space="preserve">
+    <value>Doğrulama Hatası</value>
+  </data>
+  <data name="EditSelectIcon" xml:space="preserve">
+    <value>Simge Seçin</value>
+  </data>
+  <data name="EditSelectTarget" xml:space="preserve">
+    <value>Hedef Dosyayı Seçin</value>
+  </data>
+  <data name="EditShortcutTitle" xml:space="preserve">
+    <value>Kısayolu Düzenle</value>
+  </data>
+  <data name="FocusFrameTitle" xml:space="preserve">
+    <value>Çerçeveye Odaklan</value>
+  </data>
+  <data name="FocusSearchActive" xml:space="preserve">
+    <value>Etkin çerçevelerde ara:</value>
+  </data>
+  <data name="FxAgitate" xml:space="preserve">
+    <value>Sarsılma</value>
+  </data>
+  <data name="FxBounce" xml:space="preserve">
+    <value>Zıplama</value>
+  </data>
+  <data name="FxElastic" xml:space="preserve">
+    <value>Esneme</value>
+  </data>
+  <data name="FxFadeOut" xml:space="preserve">
+    <value>Solma</value>
+  </data>
+  <data name="FxFlip3D" xml:space="preserve">
+    <value>3B Çevirme</value>
+  </data>
+  <data name="FxGrowAndFly" xml:space="preserve">
+    <value>Büyüyüp Uçma</value>
+  </data>
+  <data name="FxMatrix" xml:space="preserve">
+    <value>Matrix</value>
+  </data>
+  <data name="FxPulse" xml:space="preserve">
+    <value>Nabız</value>
+  </data>
+  <data name="FxRotate" xml:space="preserve">
+    <value>Dönme</value>
+  </data>
+  <data name="FxShockwave" xml:space="preserve">
+    <value>Şok Dalgası</value>
+  </data>
+  <data name="FxSlideUp" xml:space="preserve">
+    <value>Yukarı Kayma</value>
+  </data>
+  <data name="FxSpiral" xml:space="preserve">
+    <value>Sarmal</value>
+  </data>
+  <data name="FxSupernova" xml:space="preserve">
+    <value>Süpernova</value>
+  </data>
+  <data name="FxTeleport" xml:space="preserve">
+    <value>Işınlanma</value>
+  </data>
+  <data name="FxZoom" xml:space="preserve">
+    <value>Yakınlaşma</value>
+  </data>
+  <data name="GaugeCpu" xml:space="preserve">
+    <value>CPU %</value>
+  </data>
+  <data name="GaugeLeftL" xml:space="preserve">
+    <value>SOL (L)</value>
+  </data>
+  <data name="GaugeLeftVu" xml:space="preserve">
+    <value>SOL VU</value>
+  </data>
+  <data name="GaugeMasterVu" xml:space="preserve">
+    <value>ANA VU</value>
+  </data>
+  <data name="GaugeRam" xml:space="preserve">
+    <value>RAM %</value>
+  </data>
+  <data name="GaugeRightR" xml:space="preserve">
+    <value>SAĞ (R)</value>
+  </data>
+  <data name="GaugeRightVu" xml:space="preserve">
+    <value>SAĞ VU</value>
+  </data>
+  <data name="HkDirectProfile" xml:space="preserve">
+    <value>Doğrudan Profil [0-9]</value>
+  </data>
+  <data name="HkFocusFrame" xml:space="preserve">
+    <value>Çerçeveye Odaklan</value>
+  </data>
+  <data name="HkNextProfile" xml:space="preserve">
+    <value>Sonraki Profil</value>
+  </data>
+  <data name="HkPreviousProfile" xml:space="preserve">
+    <value>Önceki Profil</value>
+  </data>
+  <data name="HkSpotSearch" xml:space="preserve">
+    <value>Hızlı Arama</value>
+  </data>
+  <data name="IconPickerHint" xml:space="preserve">
+    <value>Listeden bir simge seçip Tamam'a tıklayın</value>
+  </data>
+  <data name="IconPickerTitle" xml:space="preserve">
+    <value>Simge Seç</value>
+  </data>
+  <data name="ImportTabNoFrames" xml:space="preserve">
+    <value>İçe aktarılacak başka Veri çerçevesi bulunamadı.</value>
+  </data>
+  <data name="ImportTabPrompt" xml:space="preserve">
+    <value>İçe aktarılacak kaynak çerçeveyi veya sekmeyi seçin:</value>
+  </data>
+  <data name="ImportTabTitle" xml:space="preserve">
+    <value>Sekmeyi İçe Aktar</value>
+  </data>
+  <data name="ItemAgitate" xml:space="preserve">
+    <value>Sarsılma</value>
+  </data>
+  <data name="ItemBeige" xml:space="preserve">
+    <value>Bej</value>
+  </data>
+  <data name="ItemBismark" xml:space="preserve">
+    <value>Bismark</value>
+  </data>
+  <data name="ItemBlack" xml:space="preserve">
+    <value>Siyah</value>
+  </data>
+  <data name="ItemBlue" xml:space="preserve">
+    <value>Mavi</value>
+  </data>
+  <data name="ItemBounce" xml:space="preserve">
+    <value>Zıplama</value>
+  </data>
+  <data name="ItemDefault" xml:space="preserve">
+    <value>Varsayılan</value>
+  </data>
+  <data name="ItemDetails" xml:space="preserve">
+    <value>Ayrıntılar</value>
+  </data>
+  <data name="ItemElastic" xml:space="preserve">
+    <value>Esneme</value>
+  </data>
+  <data name="ItemFadeOut" xml:space="preserve">
+    <value>Solma</value>
+  </data>
+  <data name="ItemFlip3D" xml:space="preserve">
+    <value>3B Çevirme</value>
+  </data>
+  <data name="ItemFuchsia" xml:space="preserve">
+    <value>Fuşya</value>
+  </data>
+  <data name="ItemGray" xml:space="preserve">
+    <value>Gri</value>
+  </data>
+  <data name="ItemGreen" xml:space="preserve">
+    <value>Yeşil</value>
+  </data>
+  <data name="ItemGrowAndFly" xml:space="preserve">
+    <value>Büyüyüp Uçma</value>
+  </data>
+  <data name="ItemHuge" xml:space="preserve">
+    <value>Çok büyük</value>
+  </data>
+  <data name="ItemIcons" xml:space="preserve">
+    <value>Simgeler</value>
+  </data>
+  <data name="ItemLarge" xml:space="preserve">
+    <value>Büyük</value>
+  </data>
+  <data name="ItemMatrix" xml:space="preserve">
+    <value>Matrix</value>
+  </data>
+  <data name="ItemMedium" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="ItemOrange" xml:space="preserve">
+    <value>Turuncu</value>
+  </data>
+  <data name="ItemPulse" xml:space="preserve">
+    <value>Nabız</value>
+  </data>
+  <data name="ItemPurple" xml:space="preserve">
+    <value>Mor</value>
+  </data>
+  <data name="ItemRed" xml:space="preserve">
+    <value>Kırmızı</value>
+  </data>
+  <data name="ItemRotate" xml:space="preserve">
+    <value>Dönme</value>
+  </data>
+  <data name="ItemShockwave" xml:space="preserve">
+    <value>Şok Dalgası</value>
+  </data>
+  <data name="ItemSlideUp" xml:space="preserve">
+    <value>Yukarı Kayma</value>
+  </data>
+  <data name="ItemSmall" xml:space="preserve">
+    <value>Küçük</value>
+  </data>
+  <data name="ItemSpiral" xml:space="preserve">
+    <value>Sarmal</value>
+  </data>
+  <data name="ItemSupernova" xml:space="preserve">
+    <value>Süpernova</value>
+  </data>
+  <data name="ItemTeal" xml:space="preserve">
+    <value>Camgöbeği</value>
+  </data>
+  <data name="ItemTeleport" xml:space="preserve">
+    <value>Işınlanma</value>
+  </data>
+  <data name="ItemTiny" xml:space="preserve">
+    <value>Çok küçük</value>
+  </data>
+  <data name="ItemWhite" xml:space="preserve">
+    <value>Beyaz</value>
+  </data>
+  <data name="ItemYellow" xml:space="preserve">
+    <value>Sarı</value>
+  </data>
+  <data name="ItemZoom" xml:space="preserve">
+    <value>Yakınlaşma</value>
+  </data>
+  <data name="KeyComma" xml:space="preserve">
+    <value>Virgül (,)</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="KeyPeriod" xml:space="preserve">
+    <value>Nokta (.)</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Boşluk</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Sekme (Tab)</value>
+  </data>
+  <data name="KeyTilde" xml:space="preserve">
+    <value>Tilde (~)</value>
+  </data>
+  <data name="LblActivationDelay" xml:space="preserve">
+    <value>Etkinleşme Gecikmesi:</value>
+  </data>
+  <data name="LblArguments" xml:space="preserve">
+    <value>Bağımsız Değişkenler:</value>
+  </data>
+  <data name="LblBoldTitleText" xml:space="preserve">
+    <value>Kalın Başlık Metni</value>
+  </data>
+  <data name="LblColor" xml:space="preserve">
+    <value>Renk</value>
+  </data>
+  <data name="LblCustomColor" xml:space="preserve">
+    <value>Özel Renk:</value>
+  </data>
+  <data name="LblCustomLaunchEffect" xml:space="preserve">
+    <value>Özel Başlatma Efekti:</value>
+  </data>
+  <data name="LblDefaultPortalView" xml:space="preserve">
+    <value>Varsayılan Portal Görünümü:</value>
+  </data>
+  <data name="LblDisableTextShadow" xml:space="preserve">
+    <value>Metin Gölgesini Kapat</value>
+  </data>
+  <data name="LblDisplayName" xml:space="preserve">
+    <value>Görünen Ad:</value>
+  </data>
+  <data name="LblDonate" xml:space="preserve">
+    <value>Bağış Yaparak Bu Projenin Bakımını ve Geliştirilmesini Destekleyin</value>
+  </data>
+  <data name="LblEffect" xml:space="preserve">
+    <value>Efekt</value>
+  </data>
+  <data name="LblEnabledRules" xml:space="preserve">
+    <value>Etkin: {0}</value>
+  </data>
+  <data name="LblEnableProfileAutomation" xml:space="preserve">
+    <value>Profil Otomasyonunu Etkinleştir</value>
+  </data>
+  <data name="LblFontFamily" xml:space="preserve">
+    <value>Yazı Tipi:</value>
+  </data>
+  <data name="LblFontSize" xml:space="preserve">
+    <value>Yazı Boyutu:</value>
+  </data>
+  <data name="LblFrameBorderColor" xml:space="preserve">
+    <value>Çerçeve Kenarlık Rengi:</value>
+  </data>
+  <data name="LblFrameBorderThickness" xml:space="preserve">
+    <value>Çerçeve Kenarlık Kalınlığı:</value>
+  </data>
+  <data name="LblGrayscaleIcons" xml:space="preserve">
+    <value>Gri Tonlamalı Simgeler</value>
+  </data>
+  <data name="LblIcon" xml:space="preserve">
+    <value>Simge:</value>
+  </data>
+  <data name="LblIconSize" xml:space="preserve">
+    <value>Simge Boyutu:</value>
+  </data>
+  <data name="LblIconSpacing" xml:space="preserve">
+    <value>Simge Aralığı:</value>
+  </data>
+  <data name="LblLockIcon" xml:space="preserve">
+    <value>Kilit Simgesi</value>
+  </data>
+  <data name="LblMenuIcon" xml:space="preserve">
+    <value>Menü Simgesi</value>
+  </data>
+  <data name="LblMinimumLogLevel" xml:space="preserve">
+    <value>En Düşük Düzey</value>
+  </data>
+  <data name="LblNotificationSound" xml:space="preserve">
+    <value>Bildirim Sesi:</value>
+  </data>
+  <data name="LblPortalView" xml:space="preserve">
+    <value>Portal Görünümü:</value>
+  </data>
+  <data name="LblProcessName" xml:space="preserve">
+    <value>İşlem Adı (Seçin veya Yazın):</value>
+  </data>
+  <data name="LblSpellCheck" xml:space="preserve">
+    <value>Yazım Denetimi</value>
+  </data>
+  <data name="LblTargetPath" xml:space="preserve">
+    <value>Hedef Yolu:</value>
+  </data>
+  <data name="LblTargetProfile" xml:space="preserve">
+    <value>Hedef Profil:</value>
+  </data>
+  <data name="LblTextColor" xml:space="preserve">
+    <value>Metin Rengi:</value>
+  </data>
+  <data name="LblTitleTextColor" xml:space="preserve">
+    <value>Başlık Metni Rengi:</value>
+  </data>
+  <data name="LblTitleTextSize" xml:space="preserve">
+    <value>Başlık Metni Boyutu:</value>
+  </data>
+  <data name="LblTotalRules" xml:space="preserve">
+    <value>Toplam kural sayısı: {0}</value>
+  </data>
+  <data name="LblWordWrap" xml:space="preserve">
+    <value>Sözcük Kaydırma</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>Hakkında...</value>
+  </data>
+  <data name="MenuAddPlugin" xml:space="preserve">
+    <value>Widget | Eklenti Ekle</value>
+  </data>
+  <data name="MenuAddSpacer" xml:space="preserve">
+    <value>Ayırıcı ekle</value>
+  </data>
+  <data name="MenuAlwaysOnTop" xml:space="preserve">
+    <value>Her zaman üstte</value>
+  </data>
+  <data name="MenuAlwaysRunAsAdmin" xml:space="preserve">
+    <value>Her zaman yönetici olarak çalıştır</value>
+  </data>
+  <data name="MenuAlwaysRunAsDifferentUser" xml:space="preserve">
+    <value>Her zaman farklı kullanıcı olarak çalıştır</value>
+  </data>
+  <data name="MenuAutoRoll" xml:space="preserve">
+    <value>Otomatik daralt</value>
+  </data>
+  <data name="MenuClearDeadShortcuts" xml:space="preserve">
+    <value>Geçersiz Kısayolları Temizle</value>
+  </data>
+  <data name="MenuCopyFolderPath" xml:space="preserve">
+    <value>Klasör yolunu kopyala</value>
+  </data>
+  <data name="MenuCopyItem" xml:space="preserve">
+    <value>Öğeyi Kopyala</value>
+  </data>
+  <data name="MenuCopyItemPath" xml:space="preserve">
+    <value>Öğe yolunu kopyala</value>
+  </data>
+  <data name="MenuCopyPath" xml:space="preserve">
+    <value>Yolu kopyala</value>
+  </data>
+  <data name="MenuCustomize" xml:space="preserve">
+    <value>Özelleştir...</value>
+  </data>
+  <data name="MenuCutItem" xml:space="preserve">
+    <value>Öğeyi Kes</value>
+  </data>
+  <data name="MenuDeleteItem" xml:space="preserve">
+    <value>Öğeyi sil</value>
+  </data>
+  <data name="MenuDeleteThisFrame" xml:space="preserve">
+    <value>Bu Çerçeveyi Sil</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>Düzenle...</value>
+  </data>
+  <data name="MenuEnableTabs" xml:space="preserve">
+    <value>Bu Çerçevede Sekmeleri Etkinleştir</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="MenuExportAllIcons" xml:space="preserve">
+    <value>Tüm simgeleri masaüstüne aktar</value>
+  </data>
+  <data name="MenuExportThisFrame" xml:space="preserve">
+    <value>Bu Çerçeveyi Dışa Aktar</value>
+  </data>
+  <data name="MenuFolderPath" xml:space="preserve">
+    <value>Klasör yolu</value>
+  </data>
+  <data name="MenuFullPath" xml:space="preserve">
+    <value>Tam yol</value>
+  </data>
+  <data name="MenuHideFrame" xml:space="preserve">
+    <value>Çerçeveyi Gizle</value>
+  </data>
+  <data name="MenuImportFrame" xml:space="preserve">
+    <value>Çerçeve İçe Aktar...</value>
+  </data>
+  <data name="MenuMove" xml:space="preserve">
+    <value>Taşı...</value>
+  </data>
+  <data name="MenuNameAfterPath" xml:space="preserve">
+    <value>Çerçeveye Hedef Yolun Adını Ver</value>
+  </data>
+  <data name="MenuNewFrame" xml:space="preserve">
+    <value>Yeni Çerçeve</value>
+  </data>
+  <data name="MenuNewNoteFrame" xml:space="preserve">
+    <value>Yeni Not Çerçevesi</value>
+  </data>
+  <data name="MenuNewPortalFrame" xml:space="preserve">
+    <value>Yeni Portal Çerçevesi</value>
+  </data>
+  <data name="MenuNoPluginsAvailable" xml:space="preserve">
+    <value>(Mevcut düzeyinizde kullanılabilir eklenti yok)</value>
+  </data>
+  <data name="MenuOpenFrameFolder" xml:space="preserve">
+    <value>Çerçeve klasörünü aç</value>
+  </data>
+  <data name="MenuOpenTargetFolder" xml:space="preserve">
+    <value>Hedef klasörü aç...</value>
+  </data>
+  <data name="MenuOpenWith" xml:space="preserve">
+    <value>Birlikte aç...</value>
+  </data>
+  <data name="MenuOptions" xml:space="preserve">
+    <value>Seçenekler...</value>
+  </data>
+  <data name="MenuPasteItem" xml:space="preserve">
+    <value>Öğeyi Yapıştır</value>
+  </data>
+  <data name="MenuPeekBehind" xml:space="preserve">
+    <value>Arkasına Göz At</value>
+  </data>
+  <data name="MenuPluginSettings" xml:space="preserve">
+    <value>Eklenti Ayarları...</value>
+  </data>
+  <data name="MenuRemove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="MenuRenameItem" xml:space="preserve">
+    <value>Öğeyi yeniden adlandır</value>
+  </data>
+  <data name="MenuResetColumns" xml:space="preserve">
+    <value>Sütun düzenini sıfırla</value>
+  </data>
+  <data name="MenuResetSorting" xml:space="preserve">
+    <value>Sıralamayı sıfırla</value>
+  </data>
+  <data name="MenuRestoreLastDeleted" xml:space="preserve">
+    <value>Son Silinen Çerçeveyi Geri Yükle</value>
+  </data>
+  <data name="MenuRunAsAdmin" xml:space="preserve">
+    <value>Yönetici olarak çalıştır</value>
+  </data>
+  <data name="MenuRunAsDifferentUser" xml:space="preserve">
+    <value>Farklı kullanıcı olarak çalıştır...</value>
+  </data>
+  <data name="MenuSendToDesktop" xml:space="preserve">
+    <value>Masaüstüne Gönder</value>
+  </data>
+  <data name="MenuSpacerBlank" xml:space="preserve">
+    <value>Boş</value>
+  </data>
+  <data name="MenuSpacerDot" xml:space="preserve">
+    <value>Nokta</value>
+  </data>
+  <data name="MenuViewAsDetails" xml:space="preserve">
+    <value>Ayrıntılar Olarak Göster</value>
+  </data>
+  <data name="MoveItemPrompt" xml:space="preserve">
+    <value>Hedef çerçeveyi veya sekmeyi seçin:</value>
+  </data>
+  <data name="MoveItemTitle" xml:space="preserve">
+    <value>Öğeyi Şuraya Taşı...</value>
+  </data>
+  <data name="MoveMainItems" xml:space="preserve">
+    <value>📋 Ana Öğeler</value>
+  </data>
+  <data name="MsgAddItemFailed" xml:space="preserve">
+    <value>{0} eklenemedi: {1}</value>
+  </data>
+  <data name="MsgApplyChangesFailed" xml:space="preserve">
+    <value>Değişiklikler uygulanırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgApplySettingsFailed" xml:space="preserve">
+    <value>Ayarlar uygulanırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgBackupDone" xml:space="preserve">
+    <value>Yedekleme başarıyla tamamlandı.</value>
+  </data>
+  <data name="MsgBackupFailed" xml:space="preserve">
+    <value>Yedekleme sırasında bir hata oluştu: {0}</value>
+  </data>
+  <data name="MsgCannotDeleteLastTab" xml:space="preserve">
+    <value>Kalan son sekme silinemez.</value>
+  </data>
+  <data name="MsgClearNoteConfirm" xml:space="preserve">
+    <value>Bu nottaki tüm metni temizlemek istediğinizden emin misiniz?</value>
+  </data>
+  <data name="MsgConfirmDeleteProfile" xml:space="preserve">
+    <value>'{0}' profilini silmek istediğinizden emin misiniz?
+Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="MsgConfirmDisableCtrlAltHotkeys" xml:space="preserve">
+    <value>Profil kısayol tuşlarınız şu anda Ctrl+Alt olarak ayarlı.
+
+Windows bu kısayolu birçok uluslararası klavyede 'AltGr' tuşuyla ortak kullanır. Bu durum @, €, [ veya { gibi özel karakterleri yazmanızı engelleyebilir.
+
+• Devre dışı bırakmak için 'Evet'e tıklayın (yazma sorunlarını giderir)
+• Olduğu gibi bırakmak için 'Hayır'a tıklayın (her şey düzgün çalışıyorsa)</value>
+  </data>
+  <data name="MsgConfirmFactoryReset" xml:space="preserve">
+    <value>UYARI: Bu işlem GEÇERLİ PROFİLDEKİ TÜM çerçeveleri, kısayolları ve ayarları silecek!
+
+Devam etmek istediğinizden emin misiniz?</value>
+  </data>
+  <data name="MsgConfirmImportIntoTab" xml:space="preserve">
+    <value>'{0}' içeriği yeni bir sekmeye aktarılsın mı?</value>
+  </data>
+  <data name="MsgConfirmResetCustomizations" xml:space="preserve">
+    <value>Tüm görsel özelleştirmeler sıfırlansın mı?</value>
+  </data>
+  <data name="MsgConfirmRestoreSettings" xml:space="preserve">
+    <value>Bu yedek, yapılandırma ayarlarını (options.json) içeriyor.
+
+Genel ayarlarınızı da geri yüklemek istiyor musunuz?</value>
+  </data>
+  <data name="MsgConfirmSetPortalHome" xml:space="preserve">
+    <value>Bu klasör yeni ana klasör olarak ayarlansın mı?
+
+{0}</value>
+  </data>
+  <data name="MsgConfirmSweepDesktop" xml:space="preserve">
+    <value>Bu işlem, masaüstünüzdeki mevcut dosyaları kurallarınıza göre hedef klasörlerinize taşıyacak.
+
+Devam edilsin mi?</value>
+  </data>
+  <data name="MsgCopyItemFailed" xml:space="preserve">
+    <value>Öğe kopyalanırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgCopyPathFailed" xml:space="preserve">
+    <value>Yol kopyalanamadı.</value>
+  </data>
+  <data name="MsgCreateProfileFailed" xml:space="preserve">
+    <value>Profil oluşturulamadı. Ad geçersiz veya zaten kullanılıyor.</value>
+  </data>
+  <data name="MsgCustomizationsReset" xml:space="preserve">
+    <value>Tüm görsel özelleştirmeler sıfırlandı.
+Simgeleriniz ve çerçeve konumlarınız korundu.</value>
+  </data>
+  <data name="MsgDeleteItemFailed" xml:space="preserve">
+    <value>Öğe silinemedi.</value>
+  </data>
+  <data name="MsgDesktopOrganized" xml:space="preserve">
+    <value>Masaüstü düzenleme tamamlandı!</value>
+  </data>
+  <data name="MsgDestinationFolderGone" xml:space="preserve">
+    <value>'{0}' hedef klasörü artık yok.</value>
+  </data>
+  <data name="MsgEditNotAvailable" xml:space="preserve">
+    <value>Bu öğe türü düzenlenemez.</value>
+  </data>
+  <data name="MsgExportFailed" xml:space="preserve">
+    <value>Dışa aktarma başarısız oldu: {0}</value>
+  </data>
+  <data name="MsgExportIconsFailed" xml:space="preserve">
+    <value>Simgeler dışa aktarılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgFactoryResetDone" xml:space="preserve">
+    <value>Fabrika ayarlarına sıfırlama tamamlandı.
+Uygulama şimdi yeniden başlatılacak.</value>
+  </data>
+  <data name="MsgFileNotFoundInProfile" xml:space="preserve">
+    <value>Dosya etkin profilde bulunamadı:
+{0}</value>
+  </data>
+  <data name="MsgFormInitFailed" xml:space="preserve">
+    <value>Form başlatılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgFrameExportedTo" xml:space="preserve">
+    <value>Çerçeve şuraya aktarıldı:
+{0}</value>
+  </data>
+  <data name="MsgFrameImported" xml:space="preserve">
+    <value>Çerçeve başarıyla içe aktarıldı!</value>
+  </data>
+  <data name="MsgFramesMovedIntoBounds" xml:space="preserve">
+    <value>Tüm çerçeveler denetlendi ve geçerli ekran sınırları içine taşındı.</value>
+  </data>
+  <data name="MsgGenericError" xml:space="preserve">
+    <value>Hata: {0}</value>
+  </data>
+  <data name="MsgGlobalSettingsRestored" xml:space="preserve">
+    <value>Genel ayarlar geri yüklendi.
+Değişikliklerin uygulanması için uygulama şimdi yeniden başlatılacak.</value>
+  </data>
+  <data name="MsgHotkeysSavedRestartNeeded" xml:space="preserve">
+    <value>Genel kısayol tuşu değişiklikleri kaydedildi ve tüm profillere uygulandı.
+
+Yeni kısayolları etkinleştirmek için lütfen Desktop Frames'i yeniden başlatın.</value>
+  </data>
+  <data name="MsgImportFailed" xml:space="preserve">
+    <value>İçe aktarma başarısız oldu: {0}</value>
+  </data>
+  <data name="MsgImportFrameFailed" xml:space="preserve">
+    <value>Çerçeve içe aktarılamadı: {0}</value>
+  </data>
+  <data name="MsgInitFailed" xml:space="preserve">
+    <value>Başlatılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgInvalidFileOrFolder" xml:space="preserve">
+    <value>Geçersiz dosya veya dizin: {0}</value>
+  </data>
+  <data name="MsgInvalidUrlFile" xml:space="preserve">
+    <value>Geçersiz .url dosyası: {0}</value>
+  </data>
+  <data name="MsgItemCopiedReady" xml:space="preserve">
+    <value>'{0}' öğesi kopyalandı, yapıştırılmaya hazır.</value>
+  </data>
+  <data name="MsgLaunchFailed" xml:space="preserve">
+    <value>Başlatma hatası: {0}</value>
+  </data>
+  <data name="MsgLoadFramePropertiesFailed" xml:space="preserve">
+    <value>Çerçeve özellikleri yüklenirken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgLogFileNotFound" xml:space="preserve">
+    <value>Günlük dosyası bulunamadı.</value>
+  </data>
+  <data name="MsgMoveFailed" xml:space="preserve">
+    <value>Taşıma başarısız oldu: {0}</value>
+  </data>
+  <data name="MsgNameAlreadyExists" xml:space="preserve">
+    <value>Bu ada sahip bir dosya veya klasör zaten var.</value>
+  </data>
+  <data name="MsgNameAndTargetRequired" xml:space="preserve">
+    <value>Görünen ad ve hedef yolu boş olamaz.</value>
+  </data>
+  <data name="MsgNoFrameToRestore" xml:space="preserve">
+    <value>Geri yüklenecek çerçeve yok</value>
+  </data>
+  <data name="MsgNoItemToPaste" xml:space="preserve">
+    <value>Yapıştırılacak öğe yok</value>
+  </data>
+  <data name="MsgNoPortalDestination" xml:space="preserve">
+    <value>Bu Portal Çerçevesi için hedef klasör tanımlanmamış.</value>
+  </data>
+  <data name="MsgOpenCustomizeFailed" xml:space="preserve">
+    <value>Özelleştirme formu açılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgOpenFileBrowserFailed" xml:space="preserve">
+    <value>Dosya tarayıcısı açılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgOpenTextFormatFailed" xml:space="preserve">
+    <value>Metin Biçimi formu açılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgPasteItemFailed" xml:space="preserve">
+    <value>Öğe yapıştırılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgPortalInitFailed" xml:space="preserve">
+    <value>Portal Çerçevesi başlatılamadı: {0}</value>
+  </data>
+  <data name="MsgProfileCreated" xml:space="preserve">
+    <value>'{0}' profili başarıyla oluşturuldu.</value>
+  </data>
+  <data name="MsgProfileNameInvalid" xml:space="preserve">
+    <value>Ad geçersiz veya profil zaten var.</value>
+  </data>
+  <data name="MsgProfileSystemError" xml:space="preserve">
+    <value>Profil Sistemi Hatası: {0}</value>
+  </data>
+  <data name="MsgRecycleBinFailed" xml:space="preserve">
+    <value>Öğe geri dönüşüm kutusuna taşınamadı.</value>
+  </data>
+  <data name="MsgReloadFramesFailed" xml:space="preserve">
+    <value>Çerçeveler yeniden yüklenirken bir hata oluştu: {0}</value>
+  </data>
+  <data name="MsgReloadingFramesFailed" xml:space="preserve">
+    <value>Çerçeveleri yeniden yükleme hatası: {0}</value>
+  </data>
+  <data name="MsgRenameItemFailed" xml:space="preserve">
+    <value>Öğe yeniden adlandırılamadı: {0}</value>
+  </data>
+  <data name="MsgRenameProfileFailed" xml:space="preserve">
+    <value>Yeniden adlandırılamadı. Ad kullanımda veya geçersiz olabilir.</value>
+  </data>
+  <data name="MsgResetCustomizationsFailed" xml:space="preserve">
+    <value>Özelleştirmeler sıfırlanırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgResetDefaultsFailed" xml:space="preserve">
+    <value>Varsayılanlara sıfırlanırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgResetFailed" xml:space="preserve">
+    <value>Sıfırlama başarısız oldu: {0}</value>
+  </data>
+  <data name="MsgRestartForLanguage" xml:space="preserve">
+    <value>Dil kaydedildi.
+
+Pencereler metinlerini oluşturulurken okuduğu için değişiklik, program yeniden başlatıldığında görünür.
+
+Şimdi yeniden başlatılsın mı?</value>
+  </data>
+  <data name="MsgRestoreDefaultsFailed" xml:space="preserve">
+    <value>Varsayılan değerler geri yüklenirken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgRestoreDone" xml:space="preserve">
+    <value>Geri yükleme başarıyla tamamlandı.</value>
+  </data>
+  <data name="MsgRestoreFailed" xml:space="preserve">
+    <value>Geri yükleme başarısız oldu: {0}</value>
+  </data>
+  <data name="MsgRestoreFrameFailed" xml:space="preserve">
+    <value>Çerçeve geri yüklenirken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgRulesSaved" xml:space="preserve">
+    <value>Kurallarınız başarıyla kaydedildi ve uygulandı.</value>
+  </data>
+  <data name="MsgRunAsAdminFailed" xml:space="preserve">
+    <value>Yönetici olarak çalıştırılırken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgSaveChangesFailed" xml:space="preserve">
+    <value>Değişiklikler kaydedilirken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgSaveSettingsFailed" xml:space="preserve">
+    <value>Ayarlar kaydedilirken hata oluştu: {0}</value>
+  </data>
+  <data name="MsgSaveShortcutFailed" xml:space="preserve">
+    <value>Kısayol kaydedilemedi: {0}</value>
+  </data>
+  <data name="MsgTargetNotFound" xml:space="preserve">
+    <value>Hedef bulunamadı:
+{0}</value>
+  </data>
+  <data name="NetChecking" xml:space="preserve">
+    <value>Denetleniyor...</value>
+  </data>
+  <data name="NetExternal" xml:space="preserve">
+    <value>Dış Ağ</value>
+  </data>
+  <data name="NetIpLabel" xml:space="preserve">
+    <value>IP:</value>
+  </data>
+  <data name="NetLocalAdapters" xml:space="preserve">
+    <value>Yerel Bağdaştırıcılar</value>
+  </data>
+  <data name="NetNoInterfaces" xml:space="preserve">
+    <value>Etkin arabirim bulunamadı.</value>
+  </data>
+  <data name="NetOffline" xml:space="preserve">
+    <value>Çevrimdışı</value>
+  </data>
+  <data name="NetPublicWan" xml:space="preserve">
+    <value>Genel WAN Adresi</value>
+  </data>
+  <data name="NetSelectInterfaces" xml:space="preserve">
+    <value>Gösterilecek Arabirimleri Seçin:</value>
+  </data>
+  <data name="NetSettings" xml:space="preserve">
+    <value>Ağ IP İzleyicisi Ayarları</value>
+  </data>
+  <data name="NetShowDisconnected" xml:space="preserve">
+    <value>Bağlı Olmayan Arabirimleri Göster</value>
+  </data>
+  <data name="NetShowPublicWan" xml:space="preserve">
+    <value>Genel WAN IP Adresini Göster</value>
+  </data>
+  <data name="NetStatusDown" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="NetStatusUp" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="NetUnreachable" xml:space="preserve">
+    <value>Ulaşılamıyor</value>
+  </data>
+  <data name="NewFrameDefaultTitle" xml:space="preserve">
+    <value>Yeni Çerçeve - Kısayollarınızı buraya bırakın</value>
+  </data>
+  <data name="NoteAutoOrganize" xml:space="preserve">
+    <value>Not: Otomatik Düzenleme, masaüstünüzü yeni dosyalar için sürekli izler. Bir dosya, etkin bir kuralın koşullarına uyduğunda otomatik olarak hedef Portal Çerçevenize veya klasörünüze fiziksel olarak taşınır. Masaüstünüzü her zaman temiz tutmak ve indirilenleri doğru konumlara otomatik yönlendirmek için bunu kullanın.</value>
+  </data>
+  <data name="NoteAutoRoll" xml:space="preserve">
+    <value>Not: Otomatik daraltmayı her çerçeve için ayrı ayrı, çerçevenin sağ tık menüsünden etkinleştirin.</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>Tüm Metni Temizle</value>
+  </data>
+  <data name="NoteClickEdit" xml:space="preserve">
+    <value>Not içeriğini düzenlemek için tıklayın</value>
+  </data>
+  <data name="NoteClickFinish" xml:space="preserve">
+    <value>Düzenlemeyi bitirmek için tıklayın</value>
+  </data>
+  <data name="NoteCopyAll" xml:space="preserve">
+    <value>Tüm Metni Kopyala</value>
+  </data>
+  <data name="NoteHotkeysRestart" xml:space="preserve">
+    <value>Not: Genel kısayol tuşlarındaki değişikliklerin geçerli olması için uygulamanın yeniden başlatılması gerekir.</value>
+  </data>
+  <data name="NoteTextFormat" xml:space="preserve">
+    <value>Metin Biçimi...</value>
+  </data>
+  <data name="NotificationDontShowAgain" xml:space="preserve">
+    <value>Bunu bir daha gösterme</value>
+  </data>
+  <data name="NotificationTitle" xml:space="preserve">
+    <value>Desktop Frames + Bildirimi</value>
+  </data>
+  <data name="OptAutoHideFrames" xml:space="preserve">
+    <value>Çerçeveleri otomatik gizle</value>
+  </data>
+  <data name="OptAutomaticBackup" xml:space="preserve">
+    <value>Otomatik Yedekleme (Günlük)</value>
+  </data>
+  <data name="OptAutoOrganize" xml:space="preserve">
+    <value>Otomatik Düzenlemeyi Etkinleştir</value>
+  </data>
+  <data name="OptChameleon" xml:space="preserve">
+    <value>Bukalemun Modunu Etkinleştir (Duvar Kağıdı Rengine Otomatik Uyum)</value>
+  </data>
+  <data name="OptDimensionSnap" xml:space="preserve">
+    <value>Boyut Yapıştırmayı Etkinleştir</value>
+  </data>
+  <data name="OptDisableScrollbars" xml:space="preserve">
+    <value>Çerçeve Kaydırma Çubuklarını Kapat</value>
+  </data>
+  <data name="OptEnableLogging" xml:space="preserve">
+    <value>Günlük kaydını etkinleştir</value>
+  </data>
+  <data name="OptEnableSounds" xml:space="preserve">
+    <value>Sesleri Etkinleştir</value>
+  </data>
+  <data name="OptExecutionToasts" xml:space="preserve">
+    <value>Çalıştırma bildirimlerini göster</value>
+  </data>
+  <data name="OptFocusFrameHotkey" xml:space="preserve">
+    <value>Çerçeveye Odaklanma Kısayol Tuşunu Etkinleştir</value>
+  </data>
+  <data name="OptFrameTint" xml:space="preserve">
+    <value>Çerçeve Tonunu (Opaklık) Simgelere ve Metne Uygula</value>
+  </data>
+  <data name="OptHideIconsRunning" xml:space="preserve">
+    <value>Program çalışırken Windows masaüstü simgelerini gizle</value>
+  </data>
+  <data name="OptHideIconsWhenHidden" xml:space="preserve">
+    <value>Çerçeveler gizliyken Windows masaüstü simgelerini gizle</value>
+  </data>
+  <data name="OptIdleFadeOut" xml:space="preserve">
+    <value>Boştayken Soldurmayı Etkinleştir</value>
+  </data>
+  <data name="OptionsHeading" xml:space="preserve">
+    <value>Seçenekler</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Desktop Frames + Seçenekleri</value>
+  </data>
+  <data name="OptNewFrameContextMenu" xml:space="preserve">
+    <value>Masaüstü Sağ Tık Menüsünde 'Yeni Çerçeve'yi Göster</value>
+  </data>
+  <data name="OptNoteWatermark" xml:space="preserve">
+    <value>Not Çerçevesi Filigranını Etkinleştir (Yakında)</value>
+  </data>
+  <data name="OptPortalWatermark" xml:space="preserve">
+    <value>Portal Çerçevesi Filigranını Etkinleştir</value>
+  </data>
+  <data name="OptProfileHotkeys" xml:space="preserve">
+    <value>Profil Değiştirme Kısayol Tuşlarını Etkinleştir</value>
+  </data>
+  <data name="OptRecycleBin" xml:space="preserve">
+    <value>Portal Çerçevelerinde 'Öğeyi sil' komutu için Geri Dönüşüm Kutusu'nu kullan</value>
+  </data>
+  <data name="OptSingleClick" xml:space="preserve">
+    <value>Tek Tıklamayla Başlat</value>
+  </data>
+  <data name="OptSnapNearFrames" xml:space="preserve">
+    <value>Yakındaki Çerçevelere Yapıştırmayı Etkinleştir</value>
+  </data>
+  <data name="OptSpotSearchHotkey" xml:space="preserve">
+    <value>Hızlı Arama Kısayol Tuşunu Etkinleştir</value>
+  </data>
+  <data name="OptStartWithWindows" xml:space="preserve">
+    <value>Windows ile Başlat</value>
+  </data>
+  <data name="OptTrayIcon" xml:space="preserve">
+    <value>Bildirim Alanı Simgesini Etkinleştir</value>
+  </data>
+  <data name="PerfDynamicColors" xml:space="preserve">
+    <value>Çubuklarda Dinamik Renkler Kullan</value>
+  </data>
+  <data name="PerfRefreshRate" xml:space="preserve">
+    <value>Sensör Yenileme Aralığı (ms):</value>
+  </data>
+  <data name="PerfSensors" xml:space="preserve">
+    <value>Gösterilecek Sensörler:</value>
+  </data>
+  <data name="PerfSettings" xml:space="preserve">
+    <value>Sistem Performansı Ayarları</value>
+  </data>
+  <data name="PerfStaticBarColor" xml:space="preserve">
+    <value>Sabit Çubuk Rengi:</value>
+  </data>
+  <data name="PerfThemeLayout" xml:space="preserve">
+    <value>Görsel Tema ve Düzen</value>
+  </data>
+  <data name="PerfVisualStyle" xml:space="preserve">
+    <value>Görsel Stil:</value>
+  </data>
+  <data name="PhotoBlurCrossfade" xml:space="preserve">
+    <value>Bulanık Çapraz Geçiş</value>
+  </data>
+  <data name="PhotoCropToFill" xml:space="preserve">
+    <value>Çerçeveyi Dolduracak Şekilde Kırp</value>
+  </data>
+  <data name="PhotoCrossfade" xml:space="preserve">
+    <value>Klasik Çapraz Geçiş</value>
+  </data>
+  <data name="PhotoFitInside" xml:space="preserve">
+    <value>İçine Sığdır (Tümünü Göster)</value>
+  </data>
+  <data name="PhotoFitMode" xml:space="preserve">
+    <value>Resim Sığdırma Modu:</value>
+  </data>
+  <data name="PhotoLiveRescan" xml:space="preserve">
+    <value>Klasörü canlı olarak yeniden tara (Yeni/silinen resimleri algıla)</value>
+  </data>
+  <data name="PhotoNoTransition" xml:space="preserve">
+    <value>Yok (Anında Geçiş)</value>
+  </data>
+  <data name="PhotoOriginalSize" xml:space="preserve">
+    <value>Özgün Boyut (Ölçekleme Yok)</value>
+  </data>
+  <data name="PhotoSettings" xml:space="preserve">
+    <value>Fotoğraf Çerçevesi Ayarları</value>
+  </data>
+  <data name="PhotoStretch" xml:space="preserve">
+    <value>Doldurmak İçin Uzat (Bozulur)</value>
+  </data>
+  <data name="PhotoSubtleTwist" xml:space="preserve">
+    <value>Hafif Dönüş</value>
+  </data>
+  <data name="PhotoTransition" xml:space="preserve">
+    <value>Geçiş Efekti:</value>
+  </data>
+  <data name="PhotoVerticalWipe" xml:space="preserve">
+    <value>Yumuşak Dikey Silme</value>
+  </data>
+  <data name="PluginCalculator" xml:space="preserve">
+    <value>Hesap Makinesi</value>
+  </data>
+  <data name="PluginIpInfo" xml:space="preserve">
+    <value>IP Bilgisi</value>
+  </data>
+  <data name="PluginPerformance" xml:space="preserve">
+    <value>Sistem Performans Göstergeleri</value>
+  </data>
+  <data name="PluginPhotoFrame" xml:space="preserve">
+    <value>Fotoğraf Çerçevesi</value>
+  </data>
+  <data name="PluginQueueSaturation" xml:space="preserve">
+    <value>Sistem Kuyruğu Doygunluğu</value>
+  </data>
+  <data name="PluginTerminal" xml:space="preserve">
+    <value>Terminal Öykünücüsü</value>
+  </data>
+  <data name="PluginVuMeter" xml:space="preserve">
+    <value>VU Metre</value>
+  </data>
+  <data name="ProfileActive" xml:space="preserve">
+    <value>Etkin</value>
+  </data>
+  <data name="ProfileManagerTitle" xml:space="preserve">
+    <value>Profil Yöneticisi</value>
+  </data>
+  <data name="QueueConfig" xml:space="preserve">
+    <value>Sistem Kuyruğu Yapılandırması</value>
+  </data>
+  <data name="QueueDiagnosticSettings" xml:space="preserve">
+    <value>Tanılama Paneli Ayarları</value>
+  </data>
+  <data name="QueueDynamicColors" xml:space="preserve">
+    <value>Dinamik Renkler Kullan (Yeşil/Sarı/Kırmızı)</value>
+  </data>
+  <data name="QueueInitializing" xml:space="preserve">
+    <value>[Başlatılıyor...]</value>
+  </data>
+  <data name="QueueRefreshRate" xml:space="preserve">
+    <value>Sensör Yenileme Aralığı:</value>
+  </data>
+  <data name="QueueShowCores" xml:space="preserve">
+    <value>Mantıksal Çekirdek Algılama Metnini Göster</value>
+  </data>
+  <data name="QueueShowTitle" xml:space="preserve">
+    <value>Başlık Etiketini Göster (SİSTEM KUYRUĞU DOYGUNLUĞU)</value>
+  </data>
+  <data name="QueueShowValues" xml:space="preserve">
+    <value>Sayısal Değerleri Göster (İş Parçacığı/Çekirdek ve Bekleyen G/Ç)</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>SİSTEM KUYRUĞU DOYGUNLUĞU</value>
+  </data>
+  <data name="QueueWmiError" xml:space="preserve">
+    <value>[WMI Hatası]</value>
+  </data>
+  <data name="RandomNameAdjectives" xml:space="preserve">
+    <value>Yüksek,Alçak,Minik,Engin,Geniş,İnce,Düz,Cesur,Soğuk,Ilık,Yumuşak,Sert,Karanlık,Solgun,Hızlı,Yavaş,Derin,Uzun,Kısa,Eğri,Dar,Parlak,Aydınlık,Keskin,Donuk,Gürültülü,Sessiz,Kasvetli,Nazik,Düzenli,Engebeli,Pürüzsüz,Yiğit,Vahşi,Sade,Yıpranmış,Kuru,Nemli,Güçlü,Zayıf</value>
+  </data>
+  <data name="RandomNameFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="RandomNamePlaces" xml:space="preserve">
+    <value>Körfez,Tepe,Göl,Koy,Zirve,Resif,Kumul,Vadi,Bozkır,Ova,Kaya,Kıyı,Yaka,Geçit,Burun,Sarp,Bataklık,Gölet,Uçurum,Orman,Dere,Boğaz,Mağara,Sırt,Şelale,Koru,Çay,Yamaç,Patika,Uç</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Aramak için yazın...</value>
+  </data>
+  <data name="SearchTitle" xml:space="preserve">
+    <value>Desktop Frames Arama</value>
+  </data>
+  <data name="SecAppearance" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="SecAutoHideFrames" xml:space="preserve">
+    <value>Çerçeveleri Otomatik Gizleme</value>
+  </data>
+  <data name="SecDesktopIconVisibility" xml:space="preserve">
+    <value>Masaüstü Simgesi Görünürlüğü</value>
+  </data>
+  <data name="SecIcons" xml:space="preserve">
+    <value>Simgeler</value>
+  </data>
+  <data name="SecIdleAutoRoll" xml:space="preserve">
+    <value>Boştayken Otomatik Daraltma</value>
+  </data>
+  <data name="SecIdleFadeOut" xml:space="preserve">
+    <value>Boştayken Soldurma</value>
+  </data>
+  <data name="SecLog" xml:space="preserve">
+    <value>Günlük</value>
+  </data>
+  <data name="SecLogCategories" xml:space="preserve">
+    <value>Günlük Kategorileri</value>
+  </data>
+  <data name="SecLogConfiguration" xml:space="preserve">
+    <value>Günlük yapılandırması</value>
+  </data>
+  <data name="SecMaintenance" xml:space="preserve">
+    <value>Bakım</value>
+  </data>
+  <data name="SecProfileManagement" xml:space="preserve">
+    <value>Profil Yönetimi</value>
+  </data>
+  <data name="SecProfileSwitching" xml:space="preserve">
+    <value>Profil Değiştirme</value>
+  </data>
+  <data name="SecSelections" xml:space="preserve">
+    <value>Seçimler</value>
+  </data>
+  <data name="SecSmartDesktopAuto" xml:space="preserve">
+    <value>Akıllı Masaüstü (Otomatik Düzenleme)</value>
+  </data>
+  <data name="SecStartup" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="SecUtilities" xml:space="preserve">
+    <value>Yardımcı Araçlar</value>
+  </data>
+  <data name="SldAutoHideTime" xml:space="preserve">
+    <value>Otomatik gizleme süresi (sn)</value>
+  </data>
+  <data name="SldFadeTargetOpacity" xml:space="preserve">
+    <value>Soldurma Hedef Opaklığı (%)</value>
+  </data>
+  <data name="SldFrameTint" xml:space="preserve">
+    <value>Çerçeve Tonu</value>
+  </data>
+  <data name="SldIdleTime" xml:space="preserve">
+    <value>Boşta Kalma Süresi (sn)</value>
+  </data>
+  <data name="SldMenuTint" xml:space="preserve">
+    <value>Menü Tonu</value>
+  </data>
+  <data name="SndDefault" xml:space="preserve">
+    <value>Varsayılan Ses</value>
+  </data>
+  <data name="SndDoubleDing" xml:space="preserve">
+    <value>Çift Çın</value>
+  </data>
+  <data name="SndGentleDing" xml:space="preserve">
+    <value>Nazik Çın</value>
+  </data>
+  <data name="SndMessageDing" xml:space="preserve">
+    <value>Mesaj Çını</value>
+  </data>
+  <data name="SndSmoothTickle" xml:space="preserve">
+    <value>Yumuşak Tıkırtı</value>
+  </data>
+  <data name="SndSoftDing" xml:space="preserve">
+    <value>Hafif Çın</value>
+  </data>
+  <data name="TabAddNew" xml:space="preserve">
+    <value>Yeni Sekme Ekle</value>
+  </data>
+  <data name="TabAddNewHint" xml:space="preserve">
+    <value>Yeni sekme ekle (İçe aktarmak için Ctrl+Tık)</value>
+  </data>
+  <data name="TabFrame" xml:space="preserve">
+    <value>Çerçeve</value>
+  </data>
+  <data name="TabGeneral" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="TabHotkeys" xml:space="preserve">
+    <value>Kısayol Tuşları</value>
+  </data>
+  <data name="TabIcons" xml:space="preserve">
+    <value>Simgeler</value>
+  </data>
+  <data name="TabLookDeeper" xml:space="preserve">
+    <value>Derinlemesine</value>
+  </data>
+  <data name="TabMoveLeft" xml:space="preserve">
+    <value>Sola Taşı</value>
+  </data>
+  <data name="TabMoveRight" xml:space="preserve">
+    <value>Sağa Taşı</value>
+  </data>
+  <data name="TabProfiles" xml:space="preserve">
+    <value>Profiller</value>
+  </data>
+  <data name="TabRename" xml:space="preserve">
+    <value>Sekmeyi Yeniden Adlandır</value>
+  </data>
+  <data name="TabSmartDesktop" xml:space="preserve">
+    <value>Akıllı Masaüstü</value>
+  </data>
+  <data name="TabStyleFx" xml:space="preserve">
+    <value>Stil ve Efekt</value>
+  </data>
+  <data name="TabTitle" xml:space="preserve">
+    <value>Başlık</value>
+  </data>
+  <data name="TabTools" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="TermClearHistory" xml:space="preserve">
+    <value>Komut Geçmişini Temizle</value>
+  </data>
+  <data name="TermConsoleOptions" xml:space="preserve">
+    <value>Konsol Seçenekleri</value>
+  </data>
+  <data name="TermHistoryCleared" xml:space="preserve">
+    <value>Geçmiş Temizlendi!</value>
+  </data>
+  <data name="TermProcessExited" xml:space="preserve">
+    <value>[İşlem sonlandı. Yeniden başlatma deneniyor...]</value>
+  </data>
+  <data name="TermRestarting" xml:space="preserve">
+    <value>[Kabuk Oturumu Yeniden Başlatılıyor...]</value>
+  </data>
+  <data name="TermSelectStartupDir" xml:space="preserve">
+    <value>Terminal Başlangıç Dizinini Seçin</value>
+  </data>
+  <data name="TermSettings" xml:space="preserve">
+    <value>Terminal Ayarları</value>
+  </data>
+  <data name="TermStartupDirectory" xml:space="preserve">
+    <value>Başlangıç Dizini:</value>
+  </data>
+  <data name="TermTargetShell" xml:space="preserve">
+    <value>Hedef Kabuk:</value>
+  </data>
+  <data name="TextAppearance" xml:space="preserve">
+    <value>Metin Görünümü</value>
+  </data>
+  <data name="TextBehavior" xml:space="preserve">
+    <value>Metin Davranışı</value>
+  </data>
+  <data name="TextFormatTitle" xml:space="preserve">
+    <value>Metin Biçimi</value>
+  </data>
+  <data name="TooltipAutoReposition" xml:space="preserve">
+    <value>Otomatik yeniden konumlandırma etkin (Gizli Ayar). Çerçeveler zaten otomatik yönetiliyor.</value>
+  </data>
+  <data name="TooltipBlankSpacer" xml:space="preserve">
+    <value>Boş Ayırıcı (Taşımak için CTRL tuşunu basılı tutun)</value>
+  </data>
+  <data name="TooltipChameleon" xml:space="preserve">
+    <value>Çerçeveler, masaüstü arka planınızla kusursuz uyum sağlamak için otomatik olarak renk değiştirir.</value>
+  </data>
+  <data name="TooltipClearFilter" xml:space="preserve">
+    <value>Filtreyi temizle ve kapat</value>
+  </data>
+  <data name="TooltipFilterFiles" xml:space="preserve">
+    <value>Dosyaları filtrele (örn. '*.jpg' veya hariç tutmak için '&gt;*.tmp')</value>
+  </data>
+  <data name="TooltipGoUp" xml:space="preserve">
+    <value>Yukarı Git</value>
+  </data>
+  <data name="TooltipSetHome" xml:space="preserve">
+    <value>Geçerli görünümü bu çerçevenin yeni ana klasörü yap</value>
+  </data>
+  <data name="TrayCreateNewProfile" xml:space="preserve">
+    <value>Yeni Profil Oluştur...</value>
+  </data>
+  <data name="TrayExportDoneText" xml:space="preserve">
+    <value>Kayıt defteri değerleri program klasörüne başarıyla aktarıldı.</value>
+  </data>
+  <data name="TrayExportDoneTitle" xml:space="preserve">
+    <value>Desktop Frames Plus</value>
+  </data>
+  <data name="TrayExportFailedText" xml:space="preserve">
+    <value>Kayıt defteri değerleri dışa aktarılamadı. Ayrıntılar için günlüğe bakın.</value>
+  </data>
+  <data name="TrayExportFailedTitle" xml:space="preserve">
+    <value>Desktop Frames Plus - Hata</value>
+  </data>
+  <data name="TrayFocusFrame" xml:space="preserve">
+    <value>Çerçeveye Odaklan... ({0})</value>
+  </data>
+  <data name="TrayManageProfiles" xml:space="preserve">
+    <value>Profilleri Yönet...</value>
+  </data>
+  <data name="TrayProfiles" xml:space="preserve">
+    <value>Profiller</value>
+  </data>
+  <data name="TrayReloadAllFrames" xml:space="preserve">
+    <value>Tüm Çerçeveleri Yeniden Yükle</value>
+  </data>
+  <data name="TrayReloadingFrames" xml:space="preserve">
+    <value>Tüm çerçeveler yeniden yükleniyor, lütfen bekleyin...</value>
+  </data>
+  <data name="TrayShowHiddenFrames" xml:space="preserve">
+    <value>Gizli Çerçeveleri Göster</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Güncelleme Var</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Ayrıntılar</value>
+  </data>
+  <data name="ViewIcons" xml:space="preserve">
+    <value>Simgeler</value>
+  </data>
+  <data name="VuAttack" xml:space="preserve">
+    <value>Tepki Hızı (Atak ms):</value>
+  </data>
+  <data name="VuAttackHint" xml:space="preserve">
+    <value>Varsayılan: 25 | Düşük = Daha hızlı yükselir | Sınır: 1 - 1000</value>
+  </data>
+  <data name="VuBallistics" xml:space="preserve">
+    <value>Gösterge Balistiği ve İnce Ayar</value>
+  </data>
+  <data name="VuDecay" xml:space="preserve">
+    <value>Yumuşaklık (Sönüm ms):</value>
+  </data>
+  <data name="VuDecayHint" xml:space="preserve">
+    <value>Varsayılan: 200 | Yüksek = Daha yumuşak düşer | Sınır: 10 - 3000</value>
+  </data>
+  <data name="VuDisplayOptions" xml:space="preserve">
+    <value>Görüntüleme Seçenekleri</value>
+  </data>
+  <data name="VuGainHint" xml:space="preserve">
+    <value>Varsayılan: 1.2 | Yüksek = Daha hassas | Sınır: 0.1 - 10.0</value>
+  </data>
+  <data name="VuLayoutMode" xml:space="preserve">
+    <value>Düzen Modu:</value>
+  </data>
+  <data name="VuSettings" xml:space="preserve">
+    <value>VU Metre Ayarları</value>
+  </data>
+  <data name="VuSignalGain" xml:space="preserve">
+    <value>Sinyal Kazancı (Çarpan):</value>
+  </data>
+  <data name="SecLanguage" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="LblLanguage" xml:space="preserve">
+    <value>Arayüz dili:</value>
+  </data>
+  <data name="LangAutomatic" xml:space="preserve">
+    <value>Otomatik (Windows'u izle)</value>
+  </data>
+  <data name="BtnImportLanguagePack" xml:space="preserve">
+    <value>Dil paketi içe aktar…</value>
+  </data>
+  <data name="BtnOpenLanguagesFolder" xml:space="preserve">
+    <value>Diller klasörünü aç</value>
+  </data>
+  <data name="LanguagePackFilter" xml:space="preserve">
+    <value>Dil paketleri (*.resx)|*.resx</value>
+  </data>
+  <data name="LanguagePackImported" xml:space="preserve">
+    <value>Dil paketi yüklendi: {0}. Listede görmek için yeniden başlatın.</value>
+  </data>
+  <data name="LanguagePackBadName" xml:space="preserve">
+    <value>Dosya adı it.resx veya pt-BR.resx gibi bir kültür kodu olmalıdır.</value>
+  </data>
+  <data name="NoteLanguageRestart" xml:space="preserve">
+    <value>Not: Dil, program yeniden başlatıldıktan sonra değişir. Languages klasörüne bırakılan paketler bir sonraki başlatmada algılanır.</value>
+  </data>
+  <data name="CatImages" xml:space="preserve">
+    <value>Resimler</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Belgeler</value>
+  </data>
+  <data name="CatExecutables" xml:space="preserve">
+    <value>Çalıştırılabilir Dosyalar</value>
+  </data>
+  <data name="CatArchives" xml:space="preserve">
+    <value>Arşivler</value>
+  </data>
+  <data name="CatCustomExtensions" xml:space="preserve">
+    <value>Özel Uzantılar...</value>
+  </data>
+  <data name="ConflictAutoRename" xml:space="preserve">
+    <value>Otomatik Yeniden Adlandır (örn. Dosya (1).jpg)</value>
+  </data>
+  <data name="ConflictOverwrite" xml:space="preserve">
+    <value>Üzerine Yaz (Eski dosyayı Geri Dönüşüm Kutusu'na gönder)</value>
+  </data>
+  <data name="ConflictSkip" xml:space="preserve">
+    <value>Atla (Masaüstünde Bırak)</value>
+  </data>
+  <data name="TargetPortalFrame" xml:space="preserve">
+    <value>Portal çerçevesi: {0}</value>
+  </data>
+  <data name="LastRunNever" xml:space="preserve">
+    <value>Son başarılı çalışma: hiç</value>
+  </data>
+  <data name="LastRunAt" xml:space="preserve">
+    <value>Son başarılı çalışma: {0}</value>
+  </data>
+  <data name="LayoutSnapshots" xml:space="preserve">
+    <value>Anlık Görüntüler</value>
+  </data>
+  <data name="LayoutWindowTitle" xml:space="preserve">
+    <value>Anlık Görüntüler — {0}</value>
+  </data>
+  <data name="LayoutSnapshotsButton" xml:space="preserve">
+    <value>Anlık Görüntüler…</value>
+  </data>
+  <data name="LayoutOptionsDescription" xml:space="preserve">
+    <value>Çerçeve yerleşimlerini önizleyip geri yükleyin, kayıtlı anlık görüntüleri yönetin.</value>
+  </data>
+  <data name="LayoutMyLayout" xml:space="preserve">
+    <value>Yerleşimim</value>
+  </data>
+  <data name="LayoutSaveSnapshot" xml:space="preserve">
+    <value>Anlık görüntü kaydet</value>
+  </data>
+  <data name="LayoutUseCurrent" xml:space="preserve">
+    <value>Geçerli yerleşimi kullan…</value>
+  </data>
+  <data name="LayoutConfirmCurrent" xml:space="preserve">
+    <value>Çerçevelerin şu anki görünümü, istediğiniz yerleşim olarak kabul edilsin mi?
+
+Bunu, çerçevelerinizi düzenledikten veya monitör kurulumunuzu bilerek değiştirdikten sonra kullanın. Önceki yerleşiminizin bir güvenlik anlık görüntüsü saklanır.</value>
+  </data>
+  <data name="LayoutAutomaticHelp" xml:space="preserve">
+    <value>Bugünün otomatik anlık görüntüsü, bilinçli bir değişiklik yapılmadan 5 saniye geçtikten sonra güncellenir. Önceki günler ve sabitlenmiş anlık görüntüler değişmez. Windows'un çerçeveleri taşıması kayıtlı yerleşimi değiştirmez.</value>
+  </data>
+  <data name="LayoutRetentionDays" xml:space="preserve">
+    <value>En fazla yaş (gün)</value>
+  </data>
+  <data name="LayoutRetentionCount" xml:space="preserve">
+    <value>En fazla anlık görüntü sayısı</value>
+  </data>
+  <data name="LayoutNoLimit" xml:space="preserve">
+    <value>0 = sınırsız</value>
+  </data>
+  <data name="LayoutApplyRetention" xml:space="preserve">
+    <value>Saklama kurallarını uygula…</value>
+  </data>
+  <data name="LayoutDeleteOlder" xml:space="preserve">
+    <value>Eskileri sil…</value>
+  </data>
+  <data name="LayoutRetentionHelp" xml:space="preserve">
+    <value>Elle kaydedilen ve sabitlenmiş anlık görüntüler saklanır. Temizlik, sabitlenmemiş en yeni otomatik/güvenlik anlık görüntüsünü her zaman korur.</value>
+  </data>
+  <data name="LayoutPrevious" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
+  <data name="LayoutNext" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="LayoutPage" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="LayoutRestore" xml:space="preserve">
+    <value>Anlık görüntüyü geri yükle…</value>
+  </data>
+  <data name="LayoutPinToggle" xml:space="preserve">
+    <value>Sabitle / sabitlemeyi kaldır</value>
+  </data>
+  <data name="LayoutDelete" xml:space="preserve">
+    <value>Sil…</value>
+  </data>
+  <data name="LayoutConfirmDelete" xml:space="preserve">
+    <value>Seçilen anlık görüntü silinsin mi? Geçerli yerleşiminiz olduğu gibi kalır.</value>
+  </data>
+  <data name="LayoutRestoreHelp" xml:space="preserve">
+    <value>Geri yükleme yalnızca konumları ve boyutları değiştirir. Mevcut kısayollar, notlar ve çerçeveler korunur. Silinmiş çerçeveler yeniden oluşturulmaz.</value>
+  </data>
+  <data name="LayoutProfileChanged" xml:space="preserve">
+    <value>Etkin profil değişti. Bu pencereyi kapatıp Anlık Görüntüler'i yeniden açın.</value>
+  </data>
+  <data name="LayoutAutomaticToday" xml:space="preserve">
+    <value>Otomatik yerleşim — bugün</value>
+  </data>
+  <data name="LayoutAutomatic" xml:space="preserve">
+    <value>Otomatik yerleşim</value>
+  </data>
+  <data name="LayoutUnreadable" xml:space="preserve">
+    <value>Okunamayan anlık görüntü</value>
+  </data>
+  <data name="LayoutListItem" xml:space="preserve">
+    <value>{0}
+Kaydedilme: {1:G} · {2}</value>
+  </data>
+  <data name="LayoutPinnedTitle" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="LayoutKindAutomatic" xml:space="preserve">
+    <value>Otomatik</value>
+  </data>
+  <data name="LayoutKindManual" xml:space="preserve">
+    <value>Elle</value>
+  </data>
+  <data name="LayoutKindSafety" xml:space="preserve">
+    <value>Güvenlik</value>
+  </data>
+  <data name="LayoutNoSnapshots" xml:space="preserve">
+    <value>Henüz anlık görüntü yok. Oluşturmak için istediğiniz yerleşimi kaydedin.</value>
+  </data>
+  <data name="LayoutSelectSnapshot" xml:space="preserve">
+    <value>Önizlemek için bir anlık görüntü seçin.</value>
+  </data>
+  <data name="LayoutDetails" xml:space="preserve">
+    <value>{0}
+Kaydedilme: {1:G} · Çerçeve: {2} · Monitör: {3}
+{4}</value>
+  </data>
+  <data name="LayoutMissingMonitors" xml:space="preserve">
+    <value>Eksik monitörler: {0}</value>
+  </data>
+  <data name="LayoutMonitorsAvailable" xml:space="preserve">
+    <value>Kayıtlı monitörler kullanılabilir.</value>
+  </data>
+  <data name="LayoutMonitorMismatch" xml:space="preserve">
+    <value>Monitör çözünürlüğü veya ölçeklendirmesi bu anlık görüntüden farklı.</value>
+  </data>
+  <data name="LayoutPreviewUnavailable" xml:space="preserve">
+    <value>Önizleme kullanılamıyor: {0}</value>
+  </data>
+  <data name="LayoutConfirmRestore" xml:space="preserve">
+    <value>Konumlar ve boyutlar “{0}” anlık görüntüsünden geri yüklensin mi?
+
+Bu işlemi geri alabilmeniz için önce istediğiniz geçerli yerleşim kaydedilecek.</value>
+  </data>
+  <data name="LayoutInvalidRetention" xml:space="preserve">
+    <value>Tam sayı girin: 0–36500 gün ve 0–100000 anlık görüntü. Sıfır, sınırsız demektir.</value>
+  </data>
+  <data name="LayoutConfirmRetention" xml:space="preserve">
+    <value>Bu temizlik kuralları kaydedilsin mi? {0} otomatik/güvenlik anlık görüntüsü şimdi silinecek.
+
+Elle kaydedilen ve sabitlenmiş anlık görüntüler korunur, en yeni otomatik/güvenlik anlık görüntüsü saklanır.</value>
+  </data>
+  <data name="LayoutEnterAge" xml:space="preserve">
+    <value>Önce gün olarak bir yaş girin.</value>
+  </data>
+  <data name="LayoutNoOldSnapshots" xml:space="preserve">
+    <value>Silinebilecek eski anlık görüntü bulunamadı.</value>
+  </data>
+  <data name="LayoutConfirmDeleteOlder" xml:space="preserve">
+    <value>{1} günden eski {0} otomatik/güvenlik anlık görüntüsü silinsin mi?
+
+Elle kaydedilen, sabitlenmiş ve en yeni otomatik/güvenlik anlık görüntüsü saklanır.</value>
+  </data>
+  <data name="LayoutNotLoaded" xml:space="preserve">
+    <value>Yüklü yerleşim yok.</value>
+  </data>
+  <data name="LayoutInitial" xml:space="preserve">
+    <value>İlk yerleşim — bu düzeni kontrol edin</value>
+  </data>
+  <data name="LayoutWaiting" xml:space="preserve">
+    <value>Kayıtlı monitör kurulumu bekleniyor. İstediğiniz yerleşim korunuyor.</value>
+  </data>
+  <data name="LayoutProtected" xml:space="preserve">
+    <value>İstediğiniz yerleşim korunuyor.</value>
+  </data>
+  <data name="LayoutReadPositionFailed" xml:space="preserve">
+    <value>Çerçeve konumu okunamadı.</value>
+  </data>
+  <data name="LayoutRestorePositionFailed" xml:space="preserve">
+    <value>Windows bir çerçevenin konumunu geri yükleyemedi.</value>
+  </data>
+  <data name="LayoutDisplayChanged" xml:space="preserve">
+    <value>Ekran kurulumu değişti. Kayıtlı yerleşiminiz korunuyor, monitörleriniz bekleniyor.</value>
+  </data>
+  <data name="LayoutRecovered" xml:space="preserve">
+    <value>Kayıtlı yerleşim geri yüklendi. Bilerek yaptığınız taşıma ve boyutlandırmalar hatırlanacak.</value>
+  </data>
+  <data name="LayoutSnapshotUpdated" xml:space="preserve">
+    <value>Bugünün otomatik anlık görüntüsü güncel. İstediğiniz yerleşim korunuyor.</value>
+  </data>
+  <data name="LayoutSavedName" xml:space="preserve">
+    <value>Kayıtlı yerleşim</value>
+  </data>
+  <data name="LayoutBeforeAdopting" xml:space="preserve">
+    <value>Yeni düzen kabul edilmeden önce</value>
+  </data>
+  <data name="LayoutAdopted" xml:space="preserve">
+    <value>Bu düzen artık istediğiniz yerleşim.</value>
+  </data>
+  <data name="LayoutRestoreMonitorRequired" xml:space="preserve">
+    <value>Bu yerleşimi geri yüklemeden önce kayıtlı monitörleri, kayıtlı çözünürlük ve ölçeklendirmeleriyle bağlayın. Geçerli yerleşiminiz değiştirilmedi.</value>
+  </data>
+  <data name="LayoutRestoreMissingMonitor" xml:space="preserve">
+    <value>Mevcut bir çerçevenin monitörü eksik. Geri yükleme iptal edildi.</value>
+  </data>
+  <data name="LayoutBeforeRestore" xml:space="preserve">
+    <value>Geri yükleme öncesi: {0}</value>
+  </data>
+  <data name="LayoutRestored" xml:space="preserve">
+    <value>Geri yüklenen eşleşen çerçeve sayısı: {0}. Kısayollar ve notlar korundu.</value>
+  </data>
+  <data name="LayoutProtectionError" xml:space="preserve">
+    <value>Yerleşim koruması: {0}</value>
+  </data>
+  <data name="LayoutInvalidName" xml:space="preserve">
+    <value>Geçersiz yerleşim adı.</value>
+  </data>
+  <data name="LayoutIntendedReadFailed" xml:space="preserve">
+    <value>Kayıtlı yerleşim okunamadı. Dosya korundu, yeni bir temel yerleşim yazılmadı.</value>
+  </data>
+  <data name="LayoutFileTooLarge" xml:space="preserve">
+    <value>Yerleşim dosyası çok büyük.</value>
+  </data>
+  <data name="LayoutFileEmpty" xml:space="preserve">
+    <value>Yerleşim dosyası boş.</value>
+  </data>
+  <data name="LayoutInvalidKind" xml:space="preserve">
+    <value>Geçersiz anlık görüntü türü.</value>
+  </data>
+  <data name="LayoutSnapshotNotFound" xml:space="preserve">
+    <value>Anlık görüntü bulunamadı.</value>
+  </data>
+  <data name="LayoutInvalidSnapshot" xml:space="preserve">
+    <value>Geçersiz anlık görüntü.</value>
+  </data>
+  <data name="LayoutUnpinBeforeDelete" xml:space="preserve">
+    <value>Silmeden önce bu anlık görüntünün sabitlemesini kaldırın.</value>
+  </data>
+  <data name="LayoutNegativeRetention" xml:space="preserve">
+    <value>Saklama değerleri negatif olamaz.</value>
+  </data>
+  <data name="LayoutInvalidFile" xml:space="preserve">
+    <value>Desteklenmeyen veya geçersiz yerleşim dosyası.</value>
+  </data>
+  <data name="LayoutInvalidGeometry" xml:space="preserve">
+    <value>Yerleşim, geçersiz monitör veya çerçeve konumları içeriyor.</value>
+  </data>
+  <data name="LayoutMonitorIdentityPending" xml:space="preserve">
+    <value>Windows henüz kararlı bir monitör kimliği bildirmiyor.</value>
+  </data>
+  <data name="LayoutMonitorsNotReady" xml:space="preserve">
+    <value>Monitör yapılandırması hazır değil.</value>
+  </data>
+  <data name="LayoutMonitor" xml:space="preserve">
+    <value>Monitör</value>
+  </data>
+  <data name="LayoutFrame" xml:space="preserve">
+    <value>Çerçeve</value>
+  </data>
+  <data name="TabInterface" xml:space="preserve">
+    <value>Arayüz</value>
+  </data>
+  <data name="TabAppearance" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="TabIdleBehaviors" xml:space="preserve">
+    <value>Boşta Davranışı</value>
+  </data>
+  <data name="BtnExportTemplate" xml:space="preserve">
+    <value>Dil Şablonunu Dışa Aktar...</value>
+  </data>
+  <data name="MsgTemplateExported" xml:space="preserve">
+    <value>Dil şablonu başarıyla dışa aktarıldı!</value>
+  </data>
+  <data name="DlgClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="LayoutDetailsTitle" xml:space="preserve">
+    <value>Yerleşim Ayrıntıları</value>
+  </data>
+  <data name="LayoutCleanupSettings" xml:space="preserve">
+    <value>Temizlik Ayarları</value>
+  </data>
+  <data name="LayoutBtnSave" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="LayoutPreviewTitle" xml:space="preserve">
+    <value>Monitör Yerleşimi Önizlemesi</value>
+  </data>
+  <data name="SecIntegration" xml:space="preserve">
+    <value>Entegrasyon</value>
+  </data>
+  <data name="OptEnableCli" xml:space="preserve">
+    <value>Yerel CLI erişimini etkinleştir (hemen geçerli olur)</value>
+  </data>
+  <data name="BtnTestCli" xml:space="preserve">
+    <value>Bağlantıyı sına</value>
+  </data>
+  <data name="BtnOpenCliHistory" xml:space="preserve">
+    <value>CLI geçmişini aç</value>
+  </data>
+  <data name="BtnDeleteCliHistory" xml:space="preserve">
+    <value>CLI geçmişini sil</value>
+  </data>
+  <data name="CliStatusOff" xml:space="preserve">
+    <value>CLI kapalı</value>
+  </data>
+  <data name="CliStatusMissing" xml:space="preserve">
+    <value>CLI istemcisi eksik. dfp.exe dosyasını Desktop Frames+ ile aynı klasöre geri koyun.</value>
+  </data>
+  <data name="CliStatusTesting" xml:space="preserve">
+    <value>CLI bağlantısı sınanıyor…</value>
+  </data>
+  <data name="CliStatusUnavailable" xml:space="preserve">
+    <value>CLI dinleyicisi kullanılamıyor</value>
+  </data>
+  <data name="CliStatusConnected" xml:space="preserve">
+    <value>CLI başarıyla yanıt verdi</value>
+  </data>
+  <data name="CliStatusTestFailed" xml:space="preserve">
+    <value>CLI istemcisi başarılı yanıt vermedi. İstemci dosyalarını denetleyip yeniden deneyin.</value>
+  </data>
+  <data name="CliStatusListening" xml:space="preserve">
+    <value>CLI dinliyor</value>
+  </data>
+  <data name="MsgCliIntegrationFailed" xml:space="preserve">
+    <value>CLI entegrasyon hatası: {0}</value>
+  </data>
+  <data name="MsgDeleteCliHistory" xml:space="preserve">
+    <value>Geçerli ve önceki CLI geçmişi dosyaları silinsin mi?</value>
+  </data>
+  <data name="LblNoteIdleTextColor" xml:space="preserve">
+    <value>Boştaki metin rengi</value>
+  </data>
+  <data name="NoteIdlePreview" xml:space="preserve">
+    <value>Boştaki metin önizlemesi</value>
+  </data>
+  <data name="NoteIdlePreviewAdjusted" xml:space="preserve">
+    <value>Boştaki metin önizlemesi · Kontrast için ayarlandı</value>
+  </data>
+  <data name="LblIdleFrameHeaders" xml:space="preserve">
+    <value>Boştaki çerçeve başlıkları</value>
+  </data>
+  <data name="OptHeadersAlwaysVisible" xml:space="preserve">
+    <value>Her zaman görünür</value>
+  </data>
+  <data name="OptHeadersDimTitles" xml:space="preserve">
+    <value>Başlıkları soluklaştır</value>
+  </data>
+  <data name="OptHeadersHideTitles" xml:space="preserve">
+    <value>Başlıkları gizle</value>
+  </data>
+  <data name="LblScreenEdgeGap" xml:space="preserve">
+    <value>Ekran kenarı boşluğu</value>
+  </data>
+  <data name="LblFrameSnapGap" xml:space="preserve">
+    <value>Çerçeveler arası boşluk</value>
+  </data>
+  <data name="ItemExtraLarge" xml:space="preserve">
+    <value>Ekstra büyük</value>
+  </data>
+  <data name="TooltipFrameLocked" xml:space="preserve">
+    <value>Çerçeve kilitli (kilidi açmak için tıklayın)</value>
+  </data>
+  <data name="TooltipFrameUnlocked" xml:space="preserve">
+    <value>Çerçevenin kilidi açık (kilitlemek için tıklayın)</value>
+  </data>
+  <data name="OptAllowMultipleInstances" xml:space="preserve">
+    <value>Birden çok örneğe izin ver (sonraki başlatmada)</value>
+  </data>
+  <data name="MsgAppOptionsFallback" xml:space="preserve">
+    <value>Paylaşılan ayarlar açılamadı veya kaydedilemedi. Desktop Frames+ mevcut eski ayarları kullanıyor. Programın bulunduğu klasördeki AppOptions.json dosyasını ve yedeğini denetleyin.</value>
+  </data>
+</root>
