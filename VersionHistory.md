@@ -48,7 +48,6 @@ v 2.9.10.573
 - **Fixed**: Start with Windows checks which installation owns the startup entry so a temporary copy cannot silently replace it.
 - **Improved**: 😎 Logs use clearer categories, rotate automatically and include shortcut validation in the main log.
 - **Fixed**: 🐛 Settings saves roll back on failure, and mixed Newtonsoft.Json versions no longer trigger the reported missing-method error.
-- **Added**: Signed Download and restart support for developer-feed testing, with rollback and optional CLI updates.
 - **Improved**: Reorganized the frame, Options, shortcut and Portal code to make future fixes easier to maintain.
 
 
