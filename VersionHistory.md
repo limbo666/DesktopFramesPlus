@@ -1,4 +1,57 @@
+
 #  Version history
+v 2.9.10.573  
+<img width="285" height="76" alt="image" src="https://github.com/user-attachments/assets/ffabf4a3-6e5f-4438-a7ff-2c010d62da98" />
+- **Added**:⭐ Crystal Glass and eight built-in glass presets, including Dark Smoked Glass, Thin Air and Teal Vitraux.
+- **Added**:🔥 Glass FX Creator with live preview, shadow strength and controls to save, rename or delete custom presets.
+- **Improved**: Tabs and context menus follow the active frame theme, with clearer selected and hovered states in Chameleon and glass modes.
+- **Added**: Selectable tray and idle transitions, including 3D Flip, Swing, Tip, Accordion and Genie, with optional startup animation.
+- **Improved**: Individual frame hide and tray restore use the configured transition, including when a custom command targets a group.
+- **Added**: A seven-piece Origami transition for Peek Behind when an animated tray or idle effect is selected.
+- **Added**: Lift, Zoom, Tilt, Bounce, Sway and Pulse effects for icon hover.
+- **Added**: Draw a Data or Note frame on the desktop with a configurable mouse-and-keyboard gesture.
+- **Improved**: Data Frame icon grids have even side margins, Left, Center and Right alignment, and whole-row scrolling where space permits.
+- **Added**: Clickable top and bottom arrows scroll one icon row at a time when frame scrollbars are hidden.
+- **Improved**: Resize guides pick up nearby frame edges from farther away, including side edges on docked frames.
+- **Fixed**: 🐜 The first resize of the starter Note frame now survives startup and restart.
+- **Fixed**: 🐜 The heart menu closes after the pointer leaves it, and individually hidden frames restore without a double flash.
+- **Added**:🚀 Note alarms with one-time, repeating and countdown schedules, selectable sounds, snooze and missed-alarm indicators.
+- **Added**: ❤️ Markdown previews for notes with headings, lists, checklists, code, dividers and clickable web links.
+- **Improved**: New notes default to Markdown, the startup tips demonstrate it, and preview waits while the editor's context menu is open.
+- **Fixed**: Note Text Format opens on the monitor where it was invoked.
+- **Added**: 💥 Custom Command tiles for app actions, profile and appearance switching, frame visibility and HTTP GET or POST requests.
+- **Added**: Frame visibility commands can target selected frames or all Data, Note, Portal or Widget frames in the active profile.
+- **Added**: Built-in shortcut artwork and colored on/off icon pairs for Custom Commands.
+- **Added**:🍀 Eleven icon-sized system meters for CPU, memory, GPU, disk, network and battery, with number, bar, sparkline and ring styles.
+- **Improved**: System widgets share a more consistent layout, stay usable at smaller sizes and respect the frame scrollbar setting.
+- **Improved**: Options are grouped by task, with searchable settings and an Apply button that saves without closing the window.
+- **Added**: A shortcut from Customize Frame directly to Options → Appearance.
+- **Added**: An Audit Performance panel with live resource and responsiveness metrics, periodic recording and export.
+- **Added**: Optional usage statistics with a shareable summary and separate permission for CLI access.
+- **Improved**: The split CLI shows its version in Options and adds commands for profile and frame management, appearance, tabs, shortcuts, note formatting, alarms, logging and privacy.
+- **Added**: CLI controls for desktop icon visibility, per-frame Auto Roll and idle behavior, plus a preview before frame deletion.
+- **Added**: CLI history can be recovered after moving the portable installation to a new folder.
+- **Improved**: Data Frames accept This PC, Network and shortcuts dragged from AppsFolder search results.
+- **Fixed**:🐛 Shortcut paste and bulk desktop export work with tabbed frames, and editing a shortcut can clear its launch arguments.
+- **Fixed**: Portable shortcuts use the correct working directory when launched from a frame.
+- **Fixed**: 🐜 Copy Path uses bounded clipboard retries and can copy a stored target path even when the target is missing.
+- **Improved**: Portal copies run in the background with an in-frame activity indicator and cancellation.
+- **Improved**: Portals linked to folders inside the installation follow it when moved, and their target can be changed from the frame menu.
+- **Fixed**: Filtered Portal Details lists update and sort correctly as files change.
+- **Added**: Drop a `.frame` or legacy `.fence` file onto a frame to import it, keeping the saved position and size where the display allows.
+- **Improved**: Restore Last Deleted Frame survives restart and recovers stored shortcuts from all saved tabs.
+- **Added**: Backup retention, unused-shortcut cleanup, recoverable quarantine and a dedicated cleanup log.
+- **Added**: Purge Quarantine previews verified unused files before permanently removing them.
+- **Improved**: Startup saves a recovery snapshot before repositioning frames when a saved monitor is missing.
+- **Improved**: Profile restore supports older backups and rolls back if a file cannot be restored.
+- **Fixed**: 🐛 Restoring a backup uses its saved frame positions and keeps the previous layout in the pre-restore recovery copy.
+- **Fixed**: Start with Windows checks which installation owns the startup entry so a temporary copy cannot silently replace it.
+- **Improved**: 😎 Logs use clearer categories, rotate automatically and include shortcut validation in the main log.
+- **Fixed**: 🐛 Settings saves roll back on failure, and mixed Newtonsoft.Json versions no longer trigger the reported missing-method error.
+- **Added**: Signed Download and restart support for developer-feed testing, with rollback and optional CLI updates.
+- **Improved**: Reorganized the frame, Options, shortcut and Portal code to make future fixes easier to maintain.
+
+
 v 2.7.8.381  
 <img width="295" height="79" alt="image" src="https://github.com/user-attachments/assets/264052df-8009-49a8-84dc-0b771cfce656" />
 - **Fixed**: Halloween theme misbehaviors.
