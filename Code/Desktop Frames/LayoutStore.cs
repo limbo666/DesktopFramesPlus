@@ -24,6 +24,9 @@ namespace Desktop_Frames.Layouts
 
     public sealed class LayoutStore
     {
+        internal const string MonitorRecoveryKind = "recovery";
+        internal const string DirectoryName = "Layouts";
+        internal const string IntendedFileName = "intended.json";
         private const int MaxLayoutFileSize = 8 * 1024 * 1024;
         private const string TimestampFormat = "yyyyMMddHHmmssfffffff";
         private readonly string directory;
@@ -31,7 +34,7 @@ namespace Desktop_Frames.Layouts
         private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
         public LayoutStore(string profileDirectory)
         {
-            directory = Path.Combine(profileDirectory, "Layouts");
+            directory = Path.Combine(profileDirectory, DirectoryName);
             Directory.CreateDirectory(directory);
         }
 
@@ -61,16 +64,16 @@ namespace Desktop_Frames.Layouts
         {
             lock (gate)
             {
-                if (!File.Exists(PathFor("intended.json")))
+                if (!File.Exists(PathFor(IntendedFileName)))
                     return null;
                 try
                 {
-                    return Read("intended.json");
+                    return Read(IntendedFileName);
                 }
                 catch (Exception ex) when (ex is JsonException || ex is InvalidOperationException || ex is IOException)
                 {
-                    if (File.Exists(PathFor("intended.json.previous")))
-                        return Read("intended.json.previous");
+                    if (File.Exists(PathFor(IntendedFileName + ".previous")))
+                        return Read(IntendedFileName + ".previous");
                     throw new InvalidOperationException(Strings.LayoutIntendedReadFailed, ex);
                 }
             }
@@ -79,7 +82,7 @@ namespace Desktop_Frames.Layouts
         public void SaveIntended(SavedLayout layout)
         {
             layout.Validate();
-            lock (gate) Write("intended.json", layout);
+            lock (gate) Write(IntendedFileName, layout);
         }
 
         public SavedLayout Read(string file)
@@ -97,6 +100,28 @@ namespace Desktop_Frames.Layouts
 
         public string Snapshot(SavedLayout layout, string kind, string name)
             => CreateSnapshot(layout, kind, name, DateTime.UtcNow);
+
+        internal bool SaveMonitorRecovery(SavedLayout layout)
+        {
+            lock (gate)
+            {
+                var previous = List().FirstOrDefault(entry => entry.Kind == MonitorRecoveryKind);
+                if (previous != null)
+                {
+                    try
+                    {
+                        if (Read(previous.FileName).Fingerprint() == layout.Fingerprint()) return false;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+                    {
+                        // An unreadable older snapshot must not prevent a new recovery copy.
+                    }
+                }
+
+                Snapshot(layout, MonitorRecoveryKind, Strings.LayoutBeforeMonitorRecovery);
+                return true;
+            }
+        }
 
         private string CreateSnapshot(SavedLayout layout, string kind, string name, DateTime now)
         {
@@ -146,7 +171,7 @@ namespace Desktop_Frames.Layouts
             return new LayoutEntry { FileName = file!, Kind = parts[1], CreatedUtc = time };
         }
 
-        private static bool IsSnapshotKind(string kind) => kind is "auto" or "manual" or "undo";
+        private static bool IsSnapshotKind(string kind) => kind is "auto" or "manual" or "undo" or MonitorRecoveryKind;
 
         public void Pin(string file, bool pin)
         {
@@ -188,7 +213,7 @@ namespace Desktop_Frames.Layouts
 
         public List<LayoutEntry> CleanupCandidates(LayoutRetention retention, DateTime now)
         {
-            var eligible = List().Where(entry => entry.Kind != "manual" && !entry.Pinned).ToList();
+            var eligible = List().Where(entry => entry.Kind is "auto" or "undo" && !entry.Pinned).ToList();
             // The newest eligible snapshot is always kept, regardless of the limits.
             return eligible.Skip(1).Where((entry, index) =>
                 (retention.Days > 0 && entry.CreatedUtc < now.AddDays(-retention.Days)) ||
@@ -228,7 +253,7 @@ namespace Desktop_Frames.Layouts
                 }
                 var latest = entries.FirstOrDefault(x => x.Kind == "auto");
                 if (latest != null && Read(latest.FileName).Fingerprint() == intended.Fingerprint()) return false;
-                var newest = entries.FirstOrDefault();
+                var newest = entries.FirstOrDefault(entry => entry.Kind != MonitorRecoveryKind);
                 if (newest != null && Read(newest.FileName).Fingerprint() == intended.Fingerprint()) return false;
                 CreateSnapshot(intended, "auto", Strings.LayoutAutomatic, now);
                 Cleanup();

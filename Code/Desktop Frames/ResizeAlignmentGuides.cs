@@ -11,12 +11,14 @@ namespace Desktop_Frames
 {
     internal sealed class ResizeAlignmentGuides : IDisposable
     {
-        private const double GuideDistance = 9;
+        private const double GuideDistance = 12;
         private const double SnapDistance = 4;
-        private const double NearbyGap = 160;
+        private const double GuideGap = 240;
+        private const double SnapGap = 160;
 
         private readonly NonActivatingWindow frame;
-        private readonly List<(NonActivatingWindow Window, LayoutDisplays.NativeRect Bounds)> neighbors = new();
+        private readonly List<(NonActivatingWindow Window, IntPtr Handle, bool FollowsVertically)> neighbors = new();
+        private readonly List<(LayoutDisplays.NativeRect Bounds, bool FollowsVertically)> visibleNeighbors = new();
         private GuideLine vertical;
         private GuideLine horizontal;
         private int? snappedX;
@@ -28,26 +30,25 @@ namespace Desktop_Frames
         internal ResizeAlignmentGuides(NonActivatingWindow frame)
         {
             this.frame = frame;
-            var unavailable = new HashSet<string> { frame.Tag?.ToString() };
-            // A docked descendant follows this frame during resizing.
+            var stack = new HashSet<string> { frame.Tag?.ToString() };
+            // Docking recomputes descendant Y positions. Their X coordinates and widths remain independent.
             bool added;
             do
             {
                 added = false;
                 foreach (var pair in FrameDataManager.DockingMap)
                 {
-                    if (pair.Value?.Any(unavailable.Contains) == true)
-                        added |= unavailable.Add(pair.Key);
+                    if (pair.Value?.Any(stack.Contains) == true)
+                        added |= stack.Add(pair.Key);
                 }
             } while (added);
 
             foreach (var other in Application.Current.Windows.OfType<NonActivatingWindow>())
             {
-                if (ReferenceEquals(other, frame) || !other.IsVisible || other.Opacity <= 0 ||
-                    unavailable.Contains(other.Tag?.ToString())) continue;
+                if (ReferenceEquals(other, frame)) continue;
                 var handle = new WindowInteropHelper(other).Handle;
-                if (handle != IntPtr.Zero && LayoutDisplays.GetWindowRect(handle, out var bounds))
-                    neighbors.Add((other, bounds));
+                if (handle != IntPtr.Zero)
+                    neighbors.Add((other, handle, stack.Contains(other.Tag?.ToString())));
             }
         }
 
@@ -60,19 +61,28 @@ namespace Desktop_Frames
             snappedX = snappedY = null;
             bool left = (edges & FrameResizeEdges.Left) != 0;
             bool top = (edges & FrameResizeEdges.Top) != 0;
+            bool snapping = SettingsManager.IsSnapEnabled;
 
-            EdgeMatch? x = (edges & (FrameResizeEdges.Left | FrameResizeEdges.Right)) != 0
-                ? Closest(left ? bounds.Left : bounds.Right, bounds.Top, bounds.Bottom, horizontalAxis: true, dpi)
-                : null;
-            EdgeMatch? y = (edges & (FrameResizeEdges.Top | FrameResizeEdges.Bottom)) != 0
-                ? Closest(top ? bounds.Top : bounds.Bottom, bounds.Left, bounds.Right, horizontalAxis: false, dpi)
-                : null;
+            visibleNeighbors.Clear();
+            foreach (var (other, handle, followsVertically) in neighbors)
+            {
+                if (other.IsVisible && other.Opacity > 0 && other.WindowState != WindowState.Minimized &&
+                    LayoutDisplays.GetWindowRect(handle, out var current))
+                    visibleNeighbors.Add((current, followsVertically));
+            }
 
-            if (SettingsManager.IsSnapEnabled && (x.HasValue || y.HasValue))
+            var (x, snapX) = (edges & (FrameResizeEdges.Left | FrameResizeEdges.Right)) != 0
+                ? FindMatches(left ? bounds.Left : bounds.Right, bounds.Top, bounds.Bottom, horizontalAxis: true, dpi, snapping)
+                : default;
+            var (y, snapY) = (edges & (FrameResizeEdges.Top | FrameResizeEdges.Bottom)) != 0
+                ? FindMatches(top ? bounds.Top : bounds.Bottom, bounds.Left, bounds.Right, horizontalAxis: false, dpi, snapping)
+                : default;
+
+            if (snapX.HasValue || snapY.HasValue)
             {
                 var handle = new WindowInteropHelper(frame).Handle;
                 var workArea = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
-                if (x is EdgeMatch nearX && nearX.Distance <= SnapDistance * dpi.DpiScaleX)
+                if (snapX is EdgeMatch nearX)
                 {
                     int width = left ? bounds.Right - nearX.Coordinate : nearX.Coordinate - bounds.Left;
                     if (Fits(width, dpi.DpiScaleX, frame.MinWidth, frame.MaxWidth, workArea.Width))
@@ -80,9 +90,10 @@ namespace Desktop_Frames
                         if (left) bounds.Left = nearX.Coordinate;
                         else bounds.Right = nearX.Coordinate;
                         snappedX = nearX.Coordinate;
+                        x = nearX;
                     }
                 }
-                if (y is EdgeMatch nearY && nearY.Distance <= SnapDistance * dpi.DpiScaleY)
+                if (snapY is EdgeMatch nearY)
                 {
                     int height = top ? bounds.Bottom - nearY.Coordinate : nearY.Coordinate - bounds.Top;
                     if (Fits(height, dpi.DpiScaleY, frame.MinHeight, frame.MaxHeight, workArea.Height))
@@ -90,6 +101,7 @@ namespace Desktop_Frames
                         if (top) bounds.Top = nearY.Coordinate;
                         else bounds.Bottom = nearY.Coordinate;
                         snappedY = nearY.Coordinate;
+                        y = nearY;
                     }
                 }
             }
@@ -125,19 +137,21 @@ namespace Desktop_Frames
             return result;
         }
 
-        private EdgeMatch? Closest(int moving, int start, int end, bool horizontalAxis, DpiScale dpi)
+        private (EdgeMatch? Guide, EdgeMatch? Snap) FindMatches(int moving, int start, int end,
+            bool horizontalAxis, DpiScale dpi, bool snapping)
         {
             double alongScale = horizontalAxis ? dpi.DpiScaleX : dpi.DpiScaleY;
             double acrossScale = horizontalAxis ? dpi.DpiScaleY : dpi.DpiScaleX;
-            EdgeMatch? best = null;
+            EdgeMatch? guide = null;
+            EdgeMatch? snap = null;
 
-            foreach (var (other, rect) in neighbors)
+            foreach (var (rect, followsVertically) in visibleNeighbors)
             {
-                if (!other.IsVisible || other.Opacity <= 0) continue;
+                if (!horizontalAxis && followsVertically) continue;
                 int from = horizontalAxis ? rect.Top : rect.Left;
                 int to = horizontalAxis ? rect.Bottom : rect.Right;
                 int gap = Math.Max(0, Math.Max(start - to, from - end));
-                if (gap > NearbyGap * acrossScale) continue;
+                if (gap > GuideGap * acrossScale) continue;
 
                 Consider(horizontalAxis ? rect.Left : rect.Top);
                 Consider(horizontalAxis ? rect.Right : rect.Bottom);
@@ -146,13 +160,18 @@ namespace Desktop_Frames
                 {
                     int distance = Math.Abs(moving - coordinate);
                     if (distance > GuideDistance * alongScale) return;
-                    if (best is EdgeMatch previous && (distance > previous.Distance ||
-                        (distance == previous.Distance && gap >= previous.Gap))) return;
-                    best = new EdgeMatch(coordinate, from, to, distance, gap);
+                    var candidate = new EdgeMatch(coordinate, from, to, distance, gap);
+                    if (IsCloser(candidate, guide)) guide = candidate;
+                    if (snapping && gap <= SnapGap * acrossScale && distance <= SnapDistance * alongScale &&
+                        IsCloser(candidate, snap)) snap = candidate;
                 }
             }
-            return best;
+            return (guide, snap);
         }
+
+        private static bool IsCloser(EdgeMatch candidate, EdgeMatch? previous) =>
+            previous is not EdgeMatch match || candidate.Distance < match.Distance ||
+            (candidate.Distance == match.Distance && candidate.Gap < match.Gap);
 
         private static bool Fits(int pixels, double scale, double minimum, double maximum, int workArea)
         {

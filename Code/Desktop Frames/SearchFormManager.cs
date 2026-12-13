@@ -242,6 +242,7 @@ namespace Desktop_Frames
         {
             foreach (var item in items)
             {
+                if (FrameCommandItem.IsInternal(item["Filename"]?.ToString())) continue;
                 string name = item["DisplayName"]?.ToString() ?? System.IO.Path.GetFileNameWithoutExtension(item["Filename"]?.ToString());
                 _allShortcuts.Add(new SearchResult
                 {
@@ -466,7 +467,13 @@ namespace Desktop_Frames
                 }
 
                 // 4. EXECUTE
-                System.Diagnostics.Process.Start(psi);
+                using var process = System.Diagnostics.Process.Start(psi);
+                if (UsageStatistics.Collect)
+                {
+                    string profile = ProfileManager.CurrentProfileName;
+                    UsageStatistics.RecordShortcut(profile, finalPath, ProfileManager.CurrentProfileDir);
+                    UsageStatistics.RecordFrame(profile, result.frameId, "Data");
+                }
                 this.SafeClose();
             }
             catch (Exception ex)

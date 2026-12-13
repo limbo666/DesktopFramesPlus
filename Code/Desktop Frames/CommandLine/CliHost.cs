@@ -53,8 +53,8 @@ internal sealed class CliHost : IDisposable
             catch (Exception ex)
             {
                 listening = false;
-                Desktop_Frames.LogManager.Log(Desktop_Frames.LogManager.LogLevel.Warn,
-                    Desktop_Frames.LogManager.LogCategory.General, $"CLI listener: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Integration,
+                    $"The CLI listener will retry after {ex.GetType().Name}: {ex.Message}");
                 try { await Task.Delay(500, cancellation).ConfigureAwait(false); }
                 catch (OperationCanceledException) { return; }
             }
@@ -86,8 +86,8 @@ internal sealed class CliHost : IDisposable
         }
         catch (Exception ex)
         {
-            Desktop_Frames.LogManager.Log(Desktop_Frames.LogManager.LogLevel.Error,
-                Desktop_Frames.LogManager.LogCategory.General, $"CLI command failed: {ex.Message}");
+            LogManager.LogError(LogManager.LogCategory.Integration,
+                $"CLI command '{CliAudit.CommandName(request?.Args)}' failed in profile '{profile}'", ex);
             response = CliResponse.Failure("internal_error", "The command could not be completed.");
         }
 

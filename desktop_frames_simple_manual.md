@@ -41,7 +41,7 @@ Frames are containers on your desktop that group related shortcuts and files tog
 
 - **Data Frames** group shortcuts to apps, files, folders, and websites. Use tabs to keep multiple groups in one frame.
 - **Portal Frames** mirror a folder and offer navigation and filters.
-- **Note Frames** display and autosave text.
+- **Note Frames** display and autosave text, support Markdown, and can schedule alarms.
 - **Plugin Frames** display widgets available in the New Frame menu.
 
 **Create or rename a frame**
@@ -49,9 +49,11 @@ Frames are containers on your desktop that group related shortcuts and files tog
 1. Open the heart menu on an existing frame and choose the frame type to create. You can also create a frame from the tray.
 2. Hold **Ctrl** and click the title to rename it. Press **Enter** or click outside the editor to finish.
 
+To draw a frame, hold **Ctrl + Shift** and drag on an empty part of the desktop. Choose a name and a Data or Note Frame. Find the switch in **Desktop & Layout** and change the modifier in **Hotkeys**.
+
 ### 2. Adding items
 
-Drag a shortcut, file, folder, or web link onto a Data Frame to add it to the active tab. You can also open `shell:AppsFolder` in Explorer and drag a Microsoft Store app directly into a Data Frame. Data Frames can hold Windows shortcuts such as `.lnk` and `.url` entries, including shortcuts to network locations, Steam, and Spotify.
+Drag a shortcut, file, folder, or web link onto a Data Frame to add it to the active tab. You can also open `shell:AppsFolder` in Explorer and drag a Microsoft Store app directly into a Data Frame. You can also drag This PC and Network from the desktop into a Data Frame. Data Frames can hold Windows shortcuts such as `.lnk` and `.url` entries, including shortcuts to network locations, Steam, and Spotify.
 
 ### 3. Moving, copying, and exporting items
 
@@ -116,17 +118,23 @@ When you click on items in Frames, choose from these visual effects:
 
 Drag the title to move the frame. Resize an unlocked, expanded frame from any edge or corner. Cyan guides show nearby edges as you resize. **Enable Snap Near Frames** aligns close edges. **Enable Dimension Snap** rounds free resizing to ten-unit increments.
 
-Under **Options → General**, choose a **Screen edge gap** and a **Gap between frames**. Both accept 0–16. The screen-edge gap defaults to 0 for flush placement. The frame gap defaults to 10 and also sets the spacing in existing docked stacks.
+Under **Options → Desktop & Layout**, choose a **Screen edge gap** and a **Gap between frames**. Both accept 0–16. The screen-edge gap defaults to 0 for flush placement. The frame gap defaults to 10 and also sets the spacing in existing docked stacks.
 
 ### Notes
 
 Click in a Note to edit it. Changes autosave. After five seconds without editing, the editor blends into the frame. Clicking or typing brings back the editing appearance. Right-click the Note and choose **Text Format** to set font, word wrap, spell check, and **Idle text color**. The preview shows the resulting color, including any contrast adjustment.
 
+New notes have Markdown enabled by default. Use the editor's context menu to format text, or use the title menu to switch Markdown on or off. In preview, links can open directly.
+
+Choose **Alarm…** from the Note title menu to set a one-time, repeating or countdown reminder. Use the bell to check its status, snooze it or change the schedule. Alarms run while Desktop Frames + is open in the active profile.
+
 ## Customize Shortcuts
 
 You can check and change the icons properties by right clicking the icon and selecting "Edit..."
 
-In the edit window you can set name, target path, arguments and icon for the shortcut. Note: The program supports ico, exe and dll files as icon sources. 
+In the edit window you can set name, target path, arguments and icon for the shortcut. Note: The program supports ICO, EXE and DLL files as icon sources. Choose **Built-in Icons** for included artwork.
+
+From the Data Frame context menu, **Add Custom Command** also adds spacers, action tiles and live system meters. Frame actions can target a single frame, selected frames, or all Data, Note, Portal or Widget frames in the active profile.
 
 
 
@@ -174,7 +182,7 @@ Triple-click an empty area of a frame or press the SpotSearch hotkey to find sho
 ## Import/Export Frames
 
 Click on the heart ❤️ menu and select "Export this frame" to export a frame into a  *.frame file.  This file will be exported into "Exports" subfolder on program path.
-To import a frame exported previously click on the heart ❤️ menu and select "Import a frame", browse for a *.frame file and import it.
+To import a frame exported previously click on the heart ❤️ menu and select "Import a frame", browse for a *.frame file and import it. You can also drop a `.frame` file onto a frame. Import uses the saved position and size where the connected displays allow it.
 
 
 
@@ -182,28 +190,28 @@ To import a frame exported previously click on the heart ❤️ menu and select 
 
 ## Application Settings
 
-Access settings through the system tray icon → "Options":
+Access settings through the system tray icon → "Options". Use the search box or **Ctrl + F** to find controls. **Apply** keeps Options open and **Save** closes it.
 
 ### General
 
 - **Start with Windows** launches the app when you sign in.
 - **Allow multiple instances** applies on the next launch. Use separate profile folders when running instances in parallel.
-- **Single Click to Launch**, **Enable Snap Near Frames**, **Screen edge gap**, **Gap between frames**, and **Enable Dimension Snap** control everyday interaction.
-- **Use Recycle Bin** controls how Portal deletion handles files.
-- **Integration** enables local CLI access and offers a connection test and command history. See the [CLI guide](CLI.md).
+- **Language** follows Windows or uses the language you choose.
 
-### Interface and Appearance
+### Desktop & Layout and Appearance
 
-**Interface** includes language, tray visibility, Portal view, scrollbars, sounds, and **Idle frame headers**. Choose **Always visible**, **Dim titles**, or **Hide titles**. Hover to restore the header controls. Rolled frames keep their title and locked frames keep the shield.
+**Desktop & Layout** includes desktop drawing, desktop icon visibility, snapping gaps and **Snapshots** for saved display layouts.
 
-**Appearance** includes frame tint, menu tint, default color, launch effect, menu and lock icons, and **Chameleon Mode**.
+**Appearance** includes frame tint, default color, **Chameleon Mode**, glass presets, **Glass FX Creator**, and Data Frame icon alignment.
 
 ### Other tabs
 
-- **Idle Behaviors** controls auto-hide, idle fading, and the auto-roll delay.
-- **Tools** provides backups, restore, and saved display layouts.
-- **Profiles**, **Hotkeys**, and **Smart Desktop** handle profile automation, shortcut keys, and organizer rules.
-- **Look Deeper** contains logging controls.
+- **Effects** controls launch and icon hover effects and the tray, idle and optional startup transitions.
+- **Frame Behavior** controls single-click launch, auto-hide, idle fading, auto-roll delay, scrollbars and idle frame headers. Hover to reveal dimmed header controls.
+- **Profiles & Rules** and **Hotkeys** handle profiles, Desktop Organizer rules and keyboard shortcuts.
+- **Integration & Privacy** contains the CLI connection test, command history and [optional usage statistics](UsageStatisticsPrivacy.md).
+- **Backups & Tools** provides backup, restore, cleanup and the Portal Recycle Bin setting. Restoring a backup uses its saved frame positions.
+- **Diagnostics** contains the application and cleanup logs.
 
 ---
 
@@ -256,7 +264,7 @@ Try a lighter launch effect or turn off detailed logging when you finish trouble
 - `AppOptions.json` is beside the executable and holds shared settings and profile metadata.
 - `Profiles/<name>/options.json` holds individual preferences. An optional `MasterOptions.json` beside the executable supplies unified preferences for every profile.
 - `Profiles/<name>/frames.json` stores that profile's frames and content. Its `Shortcuts`, `Backups`, and `Layouts` folders hold shortcut files, backups, and saved layouts.
-- Use **Look Deeper → Open Log** to find the desktop application log.
+- Use **Options → Diagnostics → Open Log** to find the desktop application log.
 
 Desktop Frames + runs on .NET 8 with WPF and Windows Forms. See the [settings guide](tweaks.md) for migration and recovery details.
 

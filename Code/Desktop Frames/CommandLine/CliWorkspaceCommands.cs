@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using Desktop_Frames;
@@ -19,10 +20,56 @@ internal static partial class CliWorkspaceCommands
     {
         switch (request.Args)
         {
+            case ["usage", "status" or "summary" or "list"]:
+                return ReadUsage(request, request.Args[1]);
+            case ["usage", "list", var usageFrame]:
+                return ReadUsage(request, "list", usageFrame);
             case ["settings", "schema"]:
                 return SettingsSchema(request);
             case ["settings", "set"]:
                 return SetSetting(request);
+            case ["appearance", "list"]:
+                NoInput(request);
+                var selectedPreset = GlassPresetStore.Find(SettingsManager.FrameSurfacePreset);
+                return Ok(new
+                {
+                    Profile = ActiveProfile, Scope = ScopeFor("FrameSurface"),
+                    BuiltIn = ChoiceSettings["FrameSurface"],
+                    Presets = GlassPresetStore.Available().Select(preset => new
+                    { preset.Name, preset.Key, BuiltIn = GlassPresetStore.IsBuiltIn(preset), Style = preset.Style.ToString(), Engine = preset.Engine.ToString() }).ToArray(),
+                    SelectedSurface = SettingsManager.FrameSurface.ToString(),
+                    SelectedPreset = selectedPreset?.Name,
+                    SelectedPresetKey = selectedPreset?.Key,
+                    EffectiveSurface = GlassTuning.Style.ToString(), EffectiveEngine = GlassTuning.Engine.ToString()
+                });
+            case ["appearance", "status"]:
+                NoInput(request);
+                var (native, fallback, details) = FrameSurfaceAppearance.EngineStatus();
+                return Ok(new
+                {
+                    Profile = ActiveProfile, Surface = GlassTuning.Style.ToString(), Engine = GlassTuning.Engine.ToString(),
+                    SelectedPresetKey = GlassPresetStore.Find(SettingsManager.FrameSurfacePreset)?.Key,
+                    NativeFrames = native, FallbackFrames = fallback, FallbackDetails = details
+                });
+            case ["desktop", "frames", var action] when action is "status" or "show" or "hide":
+                return DesktopFrames(request, action);
+            case ["desktop", "icons", var action] when action is "status" or "show" or "hide":
+                return DesktopIcons(request, action);
+            case ["log", "status"]:
+                NoInput(request);
+                return Ok(LogStatus());
+            case ["frame", "appearance", "schema"]:
+                NoInput(request);
+                return Ok(AppearanceSchema());
+            case ["frame", "appearance", "get", var id]:
+                NoInput(request);
+                return Ok(AppearanceResult(FindFrame(id)));
+            case ["frame", "appearance", "set", var id]:
+                return SetAppearance(request, id);
+            case ["frame", "verify", var id]:
+                return VerifyFrame(request, id, false);
+            case ["frame", "verify", var id, "fit"]:
+                return VerifyFrame(request, id, true);
             case ["frame", var bounds, var id] when bounds is "move" or "resize":
                 return FrameBounds(request, id, bounds == "resize");
             case ["item", "launch", var id]:
@@ -58,6 +105,13 @@ internal static partial class CliWorkspaceCommands
                 return Ok(FrameResult(FindFrame(id)));
             case ["frame", "create"]:
                 return CreateFrame(request);
+            case ["frame", "delete-preview", var id]:
+                NoInput(request);
+                return Ok(FrameDeletionPreview(FindFrame(id)));
+            case ["frame", "delete", var id]:
+                return DeleteFrame(request, id);
+            case ["frame", "auto-roll", var action, var id] when action is "status" or "enable" or "disable":
+                return FrameAutoRoll(request, id, action);
             case ["frame", "rename", var id]:
                 return RenameFrame(request, id);
             case ["frame", var visibility, var id] when visibility is "show" or "hide":
@@ -69,16 +123,34 @@ internal static partial class CliWorkspaceCommands
                 return Ok(NoteResult(FindNote(id)));
             case ["note", var operation, var id] when operation is "append" or "replace":
                 return WriteNote(request, id, operation == "append");
+            case ["note", "alarm", "list"]:
+                return ListAlarms(request);
+            case ["note", "alarm", "status", var id]:
+                return ReadAlarm(request, id);
+            case ["note", "alarm", var operation, var id] when operation is "set" or "reset" or "snooze" or "postpone" or "disable" or "dismiss" or "clear":
+                return ChangeAlarm(request, operation, id);
+            case ["sound", "list"]:
+                return ListSounds(request);
+            case ["sound", "play", var name]:
+                return PlaySound(request, name);
             case ["tab", "list", var id]:
                 NoInput(request);
                 return Ok(TabsResult(DataFrame(id)));
             case ["tab", "select", var id]:
                 return SelectTab(request, id);
+            case ["tab", var action, var id] when action is "add" or "rename" or "move" or "remove":
+                return ChangeTabs(request, id, action);
             case ["item", "list", var id]:
                 NoInput(request);
                 return Ok(ItemsResult(DataFrame(id)));
+            case ["item", "list", var id, var tab]:
+                NoInput(request);
+                if (!int.TryParse(tab, out int slot)) throw new ArgumentException("Supply a tab index.");
+                return Ok(ItemsResult(DataFrame(id), slot));
             case ["item", "remove", var id]:
                 return RemoveItem(request, id);
+            case ["item", var action, var id] when action is "rename" or "reorder":
+                return EditItem(request, id, action);
             case ["item", "move"]:
                 return MoveItem(request);
             case ["portal", "status", var id]:
@@ -174,7 +246,7 @@ internal static partial class CliWorkspaceCommands
     {
         internal string Id => Data["Id"]!.ToString();
         internal string Type => Data["ItemsType"]?.ToString() ?? "";
-        internal string Revision => Hash(Data.ToString(Newtonsoft.Json.Formatting.None));
+        internal string Revision => Hash(Data.ToString(Newtonsoft.Json.Formatting.None, Array.Empty<Newtonsoft.Json.JsonConverter>()));
     }
 
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
@@ -202,7 +274,25 @@ internal static partial class CliWorkspaceCommands
     private static FrameRecord FindNote(string id) => WithType(id, "Note");
     private static FrameRecord FindPortal(string id) => WithType(id, "Portal");
 
-    private static object FrameResult(FrameRecord frame)
+    private static CliDesktopVisibility.FrameState ReadRuntime(string id) =>
+        CliDesktopVisibility.ReadFrame(CliDesktopVisibility.ReadDesktop(), FindWindow(id));
+
+    private static CliResponse VerifyFrame(CliRequest request, string id, bool requireFit)
+    {
+        NoInput(request);
+        var frame = requireFit ? DataFrame(id) : FindFrame(id);
+        var runtime = ReadRuntime(frame.Id);
+        var result = FrameResult(frame, runtime);
+        if (!runtime.VisibleOnDesktop)
+            return new CliResponse(false, result, new("frame_not_visible",
+                $"The frame is not visible on the current Windows input desktop ({runtime.State})."));
+        if (requireFit && (runtime.IconViewportVisible != true || runtime.HasIconOverflow != false))
+            return new CliResponse(false, result, new("icons_not_fitted",
+                "The Data Frame icon viewport is collapsed, still laying out, or has overflow."));
+        return Ok(result);
+    }
+
+    private static object FrameResult(FrameRecord frame, CliDesktopVisibility.FrameState? runtime = null)
     {
         var json = frame.Data;
         return new
@@ -219,14 +309,18 @@ internal static partial class CliWorkspaceCommands
             UnrolledHeight = Number(json["UnrolledHeight"]),
             Hidden = True(json["IsHidden"]),
             Rolled = True(json["IsRolled"]),
+            AutoRoll = True(json["AutoRoll"]),
+            AutoRolled = Framemanager.IsFrameAutoRolled(frame.Id),
             Locked = True(json["IsLocked"]),
-            PortalPath = json["Path"]?.ToString(),
+            Runtime = runtime ?? ReadRuntime(frame.Id),
+            Appearance = AppearanceValues(frame),
+            PortalPath = frame.Type == "Portal" ? PortalPaths.Home(json) : null,
             PluginId = json["PluginId"]?.ToString()
         };
     }
 
     private static double? Number(JToken? value) =>
-        double.TryParse(value?.ToString(Newtonsoft.Json.Formatting.None).Trim('"'),
+        double.TryParse(value?.ToString(Newtonsoft.Json.Formatting.None, Array.Empty<Newtonsoft.Json.JsonConverter>()).Trim('"'),
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsed) &&
             double.IsFinite(parsed) ? parsed : null;
 
@@ -291,7 +385,21 @@ internal static partial class CliWorkspaceCommands
             throw new ArgumentException("Path belongs to Portal frames and pluginId belongs to Plugin frames.");
 
         var frame = JObject.FromObject(FrameDataManager.BuildFrame(title, type, input.X ?? 20, input.Y ?? 20));
-        if (type == "Portal") frame["Path"] = OrganizerRuleStore.NormalizePath(input.Path!);
+        if ((input.X.HasValue && !double.IsFinite(input.X.Value)) || (input.Y.HasValue && !double.IsFinite(input.Y.Value)))
+            throw new ArgumentException("Frame coordinates must be finite.");
+        if (input.Width.HasValue || input.Height.HasValue)
+        {
+            if (input.Width is not double width || !double.IsFinite(width) || width < 120 || width > 10000 ||
+                input.Height is not double height || !double.IsFinite(height) || height < 72 || height > 10000)
+                throw new ArgumentException("Supply both width (120–10000) and height (72–10000).");
+            frame["Width"] = width;
+            frame["Height"] = height;
+            frame["UnrolledHeight"] = height;
+        }
+        if (input.Appearance != null)
+            foreach (var entry in ValidateAppearance(type, input.Appearance))
+                frame[entry.Key] = entry.Value == null ? JValue.CreateNull() : JToken.FromObject(entry.Value);
+        if (type == "Portal") PortalPaths.Assign(frame, PortalPaths.NormalizeAbsolute(input.Path));
         if (type == "Plugin")
         {
             string plugin = RequiredText(input.PluginId, "pluginId");
@@ -305,8 +413,19 @@ internal static partial class CliWorkspaceCommands
         frames.Add(frame);
         try { FrameDataManager.SaveFrameData(); }
         catch { frames.RemoveAt(frames.Count - 1); throw; }
-        Framemanager.OpenWorkspaceFrame(frame);
-        return Ok(FrameResult(FindFrame(frame["Id"]!.ToString())));
+        string id = frame["Id"]!.ToString();
+        try { Framemanager.OpenWorkspaceFrame(frame); }
+        catch (Exception ex)
+        {
+            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
+                $"Could not open the CLI-created frame {id}: {ex.Message}");
+            return new CliResponse(false, FrameResult(FindFrame(id)), new("frame_open_failed",
+                "The frame was saved, but its window could not be opened. Use the returned ID before retrying."));
+        }
+        var runtime = ReadRuntime(id);
+        var created = FrameResult(FindFrame(id), runtime);
+        return runtime.WindowCreated ? Ok(created) : new CliResponse(false, created, new("frame_open_failed",
+            "The frame was saved, but no window was created. Use the returned ID before retrying."));
     }
 
     private static CliResponse RenameFrame(CliRequest request, string id)
@@ -371,7 +490,7 @@ internal static partial class CliWorkspaceCommands
     private static object NoteResult(FrameRecord frame)
     {
         string text = NoteText(frame);
-        return new { Profile = ActiveProfile, frame.Id, Text = text, Revision = Hash(text) };
+        return new { Profile = ActiveProfile, frame.Id, NoteMarkup = NoteMarkupMode(frame), Text = text, Revision = Hash(text) };
     }
 
     private static CliResponse WriteNote(CliRequest request, string id, bool append)
@@ -388,17 +507,6 @@ internal static partial class CliWorkspaceCommands
         NoteFramemanager.ApplySavedText(NoteFramemanager.FindEditor(id), next);
         return Ok(NoteResult(FindNote(id)));
     }
-
-    private static object TabsResult(FrameRecord frame) => new
-    {
-        Profile = ActiveProfile,
-        frame.Id,
-        frame.Revision,
-        Enabled = True(frame.Data["TabsEnabled"]),
-        ActiveIndex = IconDragDropManager.ActiveTab((dynamic)frame.Raw),
-        Tabs = (frame.Data["Tabs"] as JArray ?? new JArray()).OfType<JObject>()
-            .Select((tab, index) => new { Index = index, Name = tab["TabName"]?.ToString() }).ToArray()
-    };
 
     private static CliResponse SelectTab(CliRequest request, string id)
     {
@@ -417,28 +525,48 @@ internal static partial class CliWorkspaceCommands
 
     private sealed record ItemList(FrameRecord Frame, int Tab, string Revision, List<JObject> Items);
 
-    private static ItemList ReadItems(FrameRecord frame)
+    private static ItemList ReadItems(FrameRecord frame, int? requestedTab = null)
     {
-        int tab = IconDragDropManager.ActiveTab((dynamic)frame.Raw);
+        bool enabled = True(frame.Data["TabsEnabled"]);
+        int tab = requestedTab ?? IconDragDropManager.ActiveTab((dynamic)frame.Raw);
+        if (!enabled && tab != -1) throw new ArgumentException("This frame has no active tabs.");
+        if (enabled) TabIndex(tab, ReadTabs(frame).Length, "tab");
         JArray data = IconDragDropManager.Items((dynamic)frame.Raw, tab);
         if (data == null || data.Any(item => item is not JObject))
             throw new InvalidDataException("The active item list is unavailable.");
-        return new(frame, tab, Hash($"{tab}:{data.ToString(Newtonsoft.Json.Formatting.None)}"),
+        JToken revisionData = enabled ? frame.Data["Tabs"]! : data;
+        return new(frame, tab, Hash($"{tab}:{revisionData.ToString(Newtonsoft.Json.Formatting.None, Array.Empty<Newtonsoft.Json.JsonConverter>())}"),
             IconDragDropManager.Ordered(data));
     }
 
-    private static object ItemsResult(FrameRecord frame)
+    private static object ItemsResult(FrameRecord frame, int? tab = null)
     {
-        var list = ReadItems(frame);
+        var list = ReadItems(frame, tab);
         return new
         {
             Profile = ActiveProfile, frame.Id, list.Tab, list.Revision,
-            Items = list.Items.Select((item, index) => new
+            Items = list.Items.Select((item, index) =>
             {
-                Index = index,
-                Name = item["DisplayName"]?.ToString(),
-                Path = item["Filename"]?.ToString(),
-                IsFolder = True(item["IsFolder"])
+                string? path = (string?)item["Filename"];
+                var command = FrameCommandItem.IsInternal(path) ? FrameCommandItem.Read(item) : null;
+                var definition = CustomFrameCommands.Find(command?.Action);
+                bool spacer = definition?.IsSpacer == true;
+                string? label = (string?)item["DisplayName"];
+                return new
+                {
+                    Index = index,
+                    Name = command != null && !spacer && string.IsNullOrWhiteSpace(label) ? definition?.Label : label,
+                    Path = path,
+                    Arguments = item["Arguments"]?.ToString(),
+                    IsFolder = True(item["IsFolder"]),
+                    Kind = command == null ? "shortcut" : spacer ? "spacer" : definition?.Meter != null ? "meter" : "command",
+                    Command = command == null ? null : new
+                    {
+                        command.Action, command.Target, command.Icon, command.FrameTargets, command.AllWidgets,
+                        MeterStyle = definition?.Meter != null ? command.MeterStyle.ToString() : null,
+                        FrameType = command.FrameType?.ToString()
+                    }
+                };
             }).ToArray()
         };
     }
@@ -451,17 +579,18 @@ internal static partial class CliWorkspaceCommands
         string to = RequiredText(input.DestinationFrame, "destinationFrame");
         EnsureWorkspaceIdle(from);
         if (from != to) EnsureWorkspaceIdle(to);
-        var source = ReadItems(DataFrame(from));
-        var destination = from == to ? source : ReadItems(DataFrame(to));
+        var source = ReadItems(DataFrame(from), input.SourceTab);
+        var destination = ReadItems(from == to ? source.Frame : DataFrame(to), input.DestinationTab);
+        bool sameList = from == to && source.Tab == destination.Tab;
         RequireRevision(input.SourceRevision, source.Revision);
         RequireRevision(input.DestinationRevision, destination.Revision);
-        int remaining = destination.Items.Count - (from == to ? 1 : 0);
+        int remaining = destination.Items.Count - (sameList ? 1 : 0);
         if (input.SourceIndex is not int sourceIndex || sourceIndex < 0 || sourceIndex >= source.Items.Count ||
             input.DestinationIndex is not int destinationIndex || destinationIndex < 0 || destinationIndex > remaining)
             throw new ArgumentException("Source or destination index is outside the item list.");
 
         var moved = source.Items[sourceIndex];
-        if (from == to)
+        if (sameList)
         {
             if (destinationIndex != sourceIndex)
             {
@@ -482,7 +611,7 @@ internal static partial class CliWorkspaceCommands
             RefreshFrames(from, to);
         }
 
-        return Ok(new { Source = ItemsResult(DataFrame(from)), Destination = ItemsResult(DataFrame(to)) });
+        return Ok(new { Source = ItemsResult(DataFrame(from), source.Tab), Destination = ItemsResult(DataFrame(to), destination.Tab) });
     }
 
     private static void RefreshFrames(string first, string? second = null)
@@ -503,7 +632,7 @@ internal static partial class CliWorkspaceCommands
         return new
         {
             Profile = ActiveProfile, frame.Id, frame.Revision, manager.Availability,
-            Home = frame.Data["Path"]?.ToString(), Folder = manager.CurrentFolder,
+            Home = PortalPaths.Home(frame.Data), Folder = manager.CurrentFolder,
             View = manager.IsDetailsView ? "details" : "icons", Filter = frame.Data["FilterString"]?.ToString()
         };
     }
@@ -520,18 +649,16 @@ internal static partial class CliWorkspaceCommands
         switch (operation)
         {
             case "navigate":
-                Framemanager.NavigatePortalFrame(frame.Raw, OrganizerRuleStore.NormalizePath(input.Path!));
+                Framemanager.NavigatePortalFrame(frame.Raw, PortalPaths.NormalizeAbsolute(input.Path));
                 break;
             case "home":
-                Framemanager.NavigatePortalFrame(frame.Raw, OrganizerRuleStore.NormalizePath(frame.Data["Path"]?.ToString()!));
+                Framemanager.NavigatePortalFrame(frame.Raw, PortalPaths.NormalizeAbsolute(PortalPaths.Home(frame.Data)));
                 break;
             case "refresh":
                 manager.RequestRefresh();
                 break;
             case "set-path":
-                string path = OrganizerRuleStore.NormalizePath(input.Path!);
-                Persist(frame, "Path", new JValue(path));
-                Framemanager.NavigatePortalFrame(FindFrame(id).Raw, path);
+                Framemanager.SetPortalHome(frame.Raw, PortalPaths.NormalizeAbsolute(input.Path));
                 break;
             case "filter":
                 if (input.Filter == null) throw new ArgumentException("Provide filter, or an empty string to clear it.");
@@ -605,14 +732,19 @@ internal static partial class CliWorkspaceCommands
         public string? PluginId { get; set; }
         public double? X { get; set; }
         public double? Y { get; set; }
+        public double? Width { get; set; }
+        public double? Height { get; set; }
+        public Dictionary<string, JsonElement>? Appearance { get; set; }
     }
 
     private sealed class ItemMove : ProfileScope
     {
         public string? SourceFrame { get; set; }
+        public int? SourceTab { get; set; }
         public int? SourceIndex { get; set; }
         public string? SourceRevision { get; set; }
         public string? DestinationFrame { get; set; }
+        public int? DestinationTab { get; set; }
         public int? DestinationIndex { get; set; }
         public string? DestinationRevision { get; set; }
     }

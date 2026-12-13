@@ -2,6 +2,7 @@ using DesktopFrames;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -21,6 +22,7 @@ namespace Desktop_Frames
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            if (PortableUpdate.HandleStartup(e.Args)) return;
             var appOptions = AppOptionsStore.Current.Load();
             bool isNewInstance;
             try { _mutex = new Mutex(false, UNIQUE_APP_NAME, out isNewInstance); }
@@ -65,11 +67,13 @@ namespace Desktop_Frames
                 System.IO.Directory.SetCurrentDirectory(ProfileManager.CurrentProfileDir);
                 SettingsManager.LoadSettings();
                 Strings.SetLanguage(SettingsManager.Language);
+                if (isNewInstance && SettingsManager.DeletePreviousLogOnStart)
+                    LogManager.ClearAtStartup();
                 // --- NEW: Sanitize Registry on Startup ---
                 RegistryHelper.DeleteTrigger();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
-                    $"Startup: Working Directory set to {ProfileManager.CurrentProfileDir}");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
+                    $"Starting Desktop Frames+ {typeof(App).Assembly.GetName().Version}. Profile '{ProfileManager.CurrentProfileName}', runtime {Environment.Version}, Newtonsoft.Json {typeof(JToken).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0]}.");
 
                 // 3. Continue Normal Startup
                 {
@@ -97,6 +101,7 @@ namespace Desktop_Frames
                     _trayManager = new TrayManager();
                     _trayManager.InitializeTray();
 
+
          
 
                     // Initialize TargetChecker
@@ -107,13 +112,14 @@ namespace Desktop_Frames
                     LazyIconLoader.Start();
 
                     // Load frames (Now loads from Profile/frames.json)
-                    Framemanager.LoadAndCreateFrames(_targetChecker);
+                    Framemanager.LoadAndCreateFrames(_targetChecker, animateStartup: true);
+                    NoteAlarms.LoadActiveProfile();
 
                     // --- PRODUCTION START LOGIC ---
                     if (SettingsManager.EnableProfileAutomation)
                     {
                         AutomationManager.Start();
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Startup: Profile Automation Engine ignited.");
+                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup, "Startup: Profile Automation Engine ignited.");
                     }
 
                     // Ensure UI reflects the current state of profiles and automation
@@ -126,12 +132,12 @@ namespace Desktop_Frames
                     {
                         GlobalHotkeyManager.WindowsPlusDDetected += OnWindowsPlusDDetected;
                         GlobalHotkeyManager.StartMonitoring();
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                             "GlobalHotkeyManager: Successfully initialized hotkey monitoring");
                     }
                     catch (System.Exception ex)
                     {
-                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                             $"GlobalHotkeyManager: Failed to initialize: {ex.Message}");
                     }
 
@@ -141,17 +147,20 @@ namespace Desktop_Frames
                     try
                     {
                         DesktopMouseHook.Start();
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "DesktopMouseHook started.");
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup, "DesktopMouseHook started.");
                     }
                     catch (Exception ex)
                     {
-                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to start DesktopMouseHook: {ex.Message}");
+                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup, $"Failed to start DesktopMouseHook: {ex.Message}");
                     }
 
 
 
+                    UsageStatistics.Initialize(Dispatcher, AppContext.BaseDirectory);
                     DesktopFrames.CommandLine.CliIntegration.Initialize(Dispatcher,
                         e.Args.Contains("--enable-cli", StringComparer.OrdinalIgnoreCase));
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
+                        $"Workspace ready. Profile '{ProfileManager.CurrentProfileName}', {FrameDataManager.FrameData.Count} saved frames.");
 
                     if (!appOptions.CanWrite)
                         Dispatcher.BeginInvoke(new Action(() => MessageBoxesManager.ShowOKOnlyMessageBoxForm(
@@ -175,6 +184,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
+                LogManager.LogError(LogManager.LogCategory.Startup, "Desktop Frames+ could not complete startup", ex);
                 MessageBox.Show($"Critical Startup Error: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }
@@ -195,7 +205,14 @@ namespace Desktop_Frames
 
         protected override void OnExit(ExitEventArgs e)
         {
+            if (PortableUpdate.TestShell || Environment.GetCommandLineArgs().Contains("--update-probe"))
+            {
+                base.OnExit(e);
+                return;
+            }
+            NoteAlarms.Stop();
             DesktopFrames.CommandLine.CliIntegration.Stop();
+            UsageStatistics.Stop();
             AutoOrganizeManager.Stop();
             InterCore.Cleanup();
             try
@@ -212,6 +229,8 @@ namespace Desktop_Frames
             catch { }
 
             _trayManager?.Dispose();
+            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup, "Desktop Frames+ stopped.");
+            LogManager.FlushAsync().Wait(TimeSpan.FromMilliseconds(750));
             _mutex?.Dispose();
             base.OnExit(e);
         }

@@ -1,6 +1,7 @@
 ﻿using Desktop_Frames.Localization;
 using System;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -17,6 +18,7 @@ namespace Desktop_Frames
         private DispatcherTimer _autoCloseTimer;
         private ProgressBar _timerBar;
         private CheckBox _chkDismiss;
+        private readonly Func<Task>? installUpdate;
 
         public static void Show(RemoteAnnouncement msg)
         {
@@ -24,13 +26,14 @@ namespace Desktop_Frames
             win.Show();
         }
 
-        public NotificationFormManager(RemoteAnnouncement msg)
+        public NotificationFormManager(RemoteAnnouncement msg, Func<Task>? install = null)
         {
             _msg = msg;
+            installUpdate = install;
             InitializeComponent();
 
             // Increment display count immediately
-            RegistryHelper.IncrementMessageCount(_msg.Id);
+            if (!PortableUpdate.TestShell) RegistryHelper.IncrementMessageCount(_msg.Id);
 
             if (_msg.AutoCloseSeconds > 0)
                 StartAutoCloseTimer();
@@ -156,7 +159,27 @@ namespace Desktop_Frames
             }
 
             // "Don't Show Again"
-            if (_msg.CanUserDismiss)
+            if (installUpdate != null)
+            {
+                var download = new Button
+                {
+                    Name = "DownloadAndRestartButton", Content = Strings.Get("UpdateDownloadAndRestart"),
+                    HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(10, 5, 10, 5),
+                    Margin = new Thickness(0, 0, 0, 10), Cursor = System.Windows.Input.Cursors.Hand
+                };
+                var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+                download.Click += async (_, _) =>
+                {
+                    download.IsEnabled = false;
+                    status.Text = Strings.Get("UpdateDownloading");
+                    try { await installUpdate(); status.Text = ""; }
+                    catch (Exception ex) { status.Text = ex.Message; }
+                    finally { download.IsEnabled = true; }
+                };
+                footer.Children.Add(download);
+                footer.Children.Add(status);
+            }
+            if (_msg.CanUserDismiss && !PortableUpdate.TestShell)
             {
                 _chkDismiss = new CheckBox
                 {

@@ -23,6 +23,9 @@ internal static class CliCommands
 
         if (request.Args is ["item", "add", var frameId])
             return await CliWorkspaceCommands.AddItemAsync(request, frameId, dispatcher, cancellation).ConfigureAwait(false);
+        if (request.Args is ["item", var transfer, var itemFrame] && transfer is "export" or "set-arguments")
+            return await CliWorkspaceCommands.TransferShortcutAsync(request, itemFrame, transfer == "export", dispatcher, cancellation)
+                .ConfigureAwait(false);
 
         if (request.Args is ["organizer", "preview"])
         {
@@ -54,13 +57,21 @@ internal static class CliCommands
                     Protocol = CliProtocol.Version,
                     Groups = new
                     {
-                        General = new[] { "capabilities", "status" },
+                        General = new[] { "capabilities", "status", "status visible" },
                         Profile = new[] { "list", "get", "create", "rename", "switch" },
                         Settings = new[] { "get", "schema", "set" },
-                        Frame = new[] { "list", "get", "create", "rename", "show", "hide", "roll", "unroll", "lock", "unlock", "move", "resize" },
-                        Note = new[] { "read", "append", "replace" },
-                        Tab = new[] { "list", "select" },
-                        Item = new[] { "list", "add", "move", "remove", "launch" },
+                        Appearance = new[] { "list", "status" },
+                        Desktop = new[] { "icons status", "icons show", "icons hide", "frames status", "frames show", "frames hide" },
+                        Frame = new[] { "list", "get", "verify", "verify fit", "create", "rename", "show", "hide", "roll", "unroll", "lock", "unlock", "move", "resize",
+                            "appearance schema", "appearance get", "appearance set", "auto-roll status", "auto-roll enable", "auto-roll disable",
+                            "delete-preview", "delete" },
+                        Log = new[] { "status" },
+                        Usage = new[] { "status", "summary", "list", "list <frame-id>" },
+                        Note = new[] { "read", "append", "replace", "alarm list", "alarm status", "alarm set", "alarm reset",
+                            "alarm snooze", "alarm postpone", "alarm disable", "alarm dismiss", "alarm clear" },
+                        Sound = new[] { "list", "play" },
+                        Tab = new[] { "list", "add", "select", "rename", "move", "remove" },
+                        Item = new[] { "list", "add", "rename", "reorder", "move", "remove", "launch", "export", "set-arguments" },
                         Portal = new[] { "status", "list", "navigate", "home", "refresh", "set-path", "filter", "view" },
                         Layout = new[] { "list", "monitors", "get", "preview", "save", "apply", "pin", "unpin" },
                         Plugin = new[] { "list", "get", "set" },
@@ -69,16 +80,26 @@ internal static class CliCommands
                     }
                 });
             case ["status"]:
+            case ["status", "visible"]:
                 RequireNoInput(request);
-                return CliResponse.Success(new
+                var desktop = CliDesktopVisibility.ReadDesktop();
+                int visibleFrames = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>()
+                    .Count(window => window.Tag is string id && !string.IsNullOrWhiteSpace(id) &&
+                        CliDesktopVisibility.ReadFrame(desktop, window).VisibleOnDesktop);
+                var status = new
                 {
                     AppVersion = typeof(App).Assembly.GetName().Version?.ToString(),
                     Protocol = CliProtocol.Version,
                     Profile = ProfileManager.CurrentProfileName,
                     Installation = AppContext.BaseDirectory,
                     Integration = new { CliIntegration.Enabled, CliIntegration.Listening, ClientPresent = CliIntegration.HasClient },
+                    Desktop = new { desktop.State, desktop.IsOnInputDesktop, VisibleFrames = visibleFrames },
                     Organizer = OrganizerStatus()
-                });
+                };
+                return request.Args.Length == 1 || visibleFrames > 0
+                    ? CliResponse.Success(status)
+                    : new CliResponse(false, status, new("frames_not_visible",
+                        "No Desktop Frames+ frames are visible on the current Windows input desktop."));
             case ["profile", "list"]:
                 RequireNoInput(request);
                 var profiles = ProfileManager.GetProfiles().OrderBy(profile => profile.Id)
@@ -150,8 +171,9 @@ internal static class CliCommands
             Type = frame["ItemsType"]?.ToString(),
             Hidden = IsTrue(frame["IsHidden"]),
             Rolled = IsTrue(frame["IsRolled"]),
+            AutoRoll = IsTrue(frame["AutoRoll"]),
             Locked = IsTrue(frame["IsLocked"]),
-            PortalPath = frame["ItemsType"]?.ToString() == "Portal" ? frame["Path"]?.ToString() : null,
+            PortalPath = frame["ItemsType"]?.ToString() == "Portal" ? PortalPaths.Home(frame) : null,
             PluginId = frame["PluginId"]?.ToString()
         };
     }

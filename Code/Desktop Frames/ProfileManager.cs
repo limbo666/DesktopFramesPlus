@@ -83,7 +83,7 @@ namespace Desktop_Frames
 
                 if (legacyDataExists && !profilesDirExists)
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Legacy data detected. Migrating...");
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Profiles, "Legacy data detected. Migrating...");
                     MigrateLegacyData();
                 }
 
@@ -93,11 +93,11 @@ namespace Desktop_Frames
                 // 3. Load & Sanitize
                 LoadAndSanitizeConfig();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Profile System Initialized. Active: {_currentProfileName} (ID: {GetProfileId(_currentProfileName)})");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Profiles, $"Profile System Initialized. Active: {_currentProfileName} (ID: {GetProfileId(_currentProfileName)})");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Profile Init Failed: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Profile Init Failed: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgProfileSystemError", ex.Message), Strings.DlgCriticalError);
             }
         }
@@ -236,7 +236,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to save AppOptions profiles: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Failed to save AppOptions profiles: {ex.Message}");
             }
         }
 
@@ -270,12 +270,12 @@ namespace Desktop_Frames
                 File.WriteAllText(Path.Combine(newProfilePath, "options.json"), "{}");
 
                 LoadAndSanitizeConfig();
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Created new profile: {profileName}");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Profiles, $"Created new profile: {profileName}");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error creating profile: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Error creating profile: {ex.Message}");
                 return false;
             }
         }
@@ -298,6 +298,7 @@ namespace Desktop_Frames
                 if (Directory.Exists(newDir)) return false;
 
                 Directory.Move(oldDir, newDir);
+                UsageStatistics.RenameProfile(oldName, newName);
 
                 var pInfo = _profileCache.FirstOrDefault(p => p.Name.Equals(oldName, StringComparison.OrdinalIgnoreCase));
                 if (pInfo != null) pInfo.Name = newName;
@@ -323,7 +324,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Rename failed: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Rename failed: {ex.Message}");
                 return false;
             }
         }
@@ -339,6 +340,7 @@ namespace Desktop_Frames
                 if (!Directory.Exists(targetDir)) return false;
 
                 Directory.Delete(targetDir, true);
+                UsageStatistics.RemoveProfile(profileName);
 
                 var profile = _profileCache.FirstOrDefault(p => p.Name.Equals(profileName, StringComparison.OrdinalIgnoreCase));
                 if (profile != null)
@@ -350,7 +352,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Delete failed: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Delete failed: {ex.Message}");
                 return false;
             }
         }
@@ -370,16 +372,17 @@ namespace Desktop_Frames
             }
         }
 
-        public static void SwitchToProfile(string profileName) => SwitchToProfile(profileName, runEnterHook: true);
+        public static void SwitchToProfile(string profileName) =>
+            SwitchToProfile(profileName, runEnterHook: true, userInitiated: true);
 
-        internal static void SwitchToProfile(string profileName, bool runEnterHook)
+        internal static void SwitchToProfile(string profileName, bool runEnterHook, bool userInitiated = false)
         {
             if (string.Equals(_currentProfileName, profileName, StringComparison.OrdinalIgnoreCase)) return;
 
             string targetDir = Path.Combine(_profilesRootDir, profileName);
             if (!Directory.Exists(targetDir)) return;
 
-            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"SWITCHING PROFILE: {_currentProfileName} -> {profileName}");
+            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Profiles, $"SWITCHING PROFILE: {_currentProfileName} -> {profileName}");
 
             // --- CRITICAL FIX: Close Ghost Windows ---
             // Close auxiliary windows to prevent them from persisting data from the previous profile
@@ -394,6 +397,7 @@ namespace Desktop_Frames
                         "SearchFormManager",
                         "IconPickerDialog",
                         "EditShortcutWindow",
+                        nameof(CustomFrameCommandWindow),
                         "CustomizeFrameFormManager"
                     };
 
@@ -407,7 +411,7 @@ namespace Desktop_Frames
                             try
                             {
                                 win.Close();
-                                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Closed ghost window: {win.GetType().Name}");
+                                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Profiles, $"Closed ghost window: {win.GetType().Name}");
                             }
                             catch { }
                         }
@@ -416,13 +420,14 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error cleaning ghost windows: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Profiles, $"Error cleaning ghost windows: {ex.Message}");
             }
             // ----------------------------------------
 
             if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
             Layouts.LayoutManager.FlushWindowEdits();
             AutoOrganizeManager.Stop();
+            NoteAlarms.Stop();
             _currentProfileName = profileName;
             SaveConfigInternal();
 
@@ -441,7 +446,9 @@ namespace Desktop_Frames
 
             // 2. NOW load the new fences (which will re-populate the list correctly)
             Framemanager.ReloadFrames();
+            NoteAlarms.LoadActiveProfile();
             AutoOrganizeManager.Initialize();
+            if (userInitiated) UsageStatistics.RecordProfile(profileName);
             // -----------------------------------------
 
             if (TrayManager.Instance != null)
@@ -618,7 +625,7 @@ namespace Desktop_Frames
             }
             else
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, $"Hotkey ignored: No profile with ID {id}");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Profiles, $"Hotkey ignored: No profile with ID {id}");
             }
         }
 

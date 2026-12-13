@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -121,12 +121,10 @@
     <value> en </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames + maakt virtuele frames op je bureaublad, waarmee je pictogrammen op een overzichtelijke en praktische manier kunt groeperen en ordenen.</value>
+    <value>Desktop Frames+ maakt van het Windows-bureaublad een snelle, overzichtelijke werkruimte. De app brengt snelkoppelingsframes met tabbladen, portalen met live mapweergave, bureaubladnotities, praktische plug-ins en wisselbare profielen samen. Desktop Frames+ is gemaakt voor gevorderde gebruikers en veeleisende werkprocessen en helpt je organiseren en automatiseren zonder afleiding.</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames + is een opensource-hulpprogramma voor Windows, oorspronkelijk gemaakt door HakanKokcu onder de naam BirdyFences.
-
-Desktop Frames + wordt onderhouden door Nikos Georgousis en is verbeterd en geoptimaliseerd voor stabiliteit en een betere gebruikerservaring.</value>
+    <value>Ontwikkeld en voortdurend uitgebreid door Nikos Georgousis. Oorspronkelijke inspiratie: BirdyFences van HakanKokcu.</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>Doneer 999,00 €</value>
@@ -148,6 +146,9 @@ Desktop Frames + wordt onderhouden door Nikos Georgousis en is verbeterd en geop
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>Credits</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Gebruikt de Markdig-bibliotheek van Alexandre Mutel</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>Gebruikt gratis geluidsbestanden van </value>
@@ -370,6 +371,12 @@ Desktop Frames + wordt onderhouden door Nikos Georgousis en is verbeterd en geop
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>Percentage</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>Beweeg de aanwijzer over de rekenmachine om te typen. Klik om daarna te blijven typen.</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>Toetsenbord actief. Druk op Esc om te stoppen.</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>Rekenmachine-instellingen</value>
@@ -1004,6 +1011,9 @@ Desktop Frames + wordt onderhouden door Nikos Georgousis en is verbeterd en geop
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>Nieuw Note Frame</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>Portalmap wijzigen…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>Nieuw Portal Frame</value>
   </data>
@@ -1056,10 +1066,10 @@ Desktop Frames + wordt onderhouden door Nikos Georgousis en is verbeterd en geop
     <value>Verzenden naar bureaublad</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>Leeg</value>
+    <value>Lege opvulling</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>Punt</value>
+    <value>Opvulling met stip</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>Weergeven als details</value>
@@ -1474,6 +1484,24 @@ Nu opnieuw starten?</value>
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Sneltoets voor Spot Search inschakelen</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Windows gebruikt bij het opstarten een andere kopie. Schakel starten met Windows in en pas de wijziging toe om deze kopie te gebruiken.</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>Een extra opstartvermelding verwijst ook naar een andere kopie.</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>De Windows-opstartvermelding kon niet worden gelezen.</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>De Windows-opstartvermelding verwijst momenteel naar {0}. Deze kopie van Desktop Frames+ gebruiken?</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>Deze kopie gebruiken bij opstarten</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>De Windows-opstartvermelding is gewijzigd of bezet. Controleer de instelling en probeer het opnieuw.</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Starten met Windows</value>
   </data>
@@ -1635,6 +1663,57 @@ Nu opnieuw starten?</value>
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>Logboekcategorieën</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>Algemeen</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>Frames maken</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>Framewijzigingen</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>Snelkoppelingen en pictogrammen</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>Back-up, import en export</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>Instellingen en opslag</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>Snelkoppelingen controleren</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>Opstarten en afsluiten</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>Profielen</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>Indelingen en beeldschermen</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>Portalen</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>Notities en alarmen</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>Widgets</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>Bureaublad organiseren</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Windows- en CLI-integratie</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>Bij actieve logboekregistratie worden fouten altijd vastgelegd. Categoriefilters gelden voor de overige niveaus.</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>Logboekconfiguratie</value>
@@ -1978,7 +2057,7 @@ Gebruik dit nadat u uw frames hebt gerangschikt of uw monitorconfiguratie bewust
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
     <value>Handmatige en vastgezette momentopnamen worden behouden. Opruimen bewaart altijd de nieuwste niet-vastgezette automatische/veiligheidsmomentopname.
-</value>
+ Momentopnamen voor monitorherstel worden ook bewaard.</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>Vorige
@@ -2026,6 +2105,12 @@ Opgeslagen {1:G} · {2}</value>
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>Vóór monitorherstel</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>Herstel</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>Automatisch</value>
@@ -2255,8 +2340,44 @@ Handmatige, vastgezette en de nieuwste automatische/veiligheidsmomentopname blij
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>Fout bij CLI-integratie: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>CLI-geschiedenis herstellen…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>Herstelde geschiedenis openen</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>Vorige installatiemap (mag ontbreken)</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>Herstelde vermeldingen: {0}.</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>Onleesbare vermeldingen overgeslagen: {0}.</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>Voer het volledige pad naar de vorige installatiemap in.</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>Kies de vorige installatiemap. Dit is de huidige map.</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>Voor die map is geen CLI-geschiedenis gevonden in dit Windows-account.</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>Er zijn geen leesbare CLI-vermeldingen gevonden.</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>De herstelde geschiedenis bevat onleesbare vermeldingen. Het importeren is geannuleerd.</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>De geschiedenis is te groot om te importeren. De bestaande geschiedenis is behouden.</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>De CLI-geschiedenis is in gebruik. Probeer het opnieuw.</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>Het huidige en vorige CLI-geschiedenisbestand verwijderen?</value>
+    <value>De huidige, vorige en herstelde CLI-geschiedenis van deze installatie verwijderen?</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>Tekstkleur in ruststand</value>
@@ -2300,4 +2421,1099 @@ Handmatige, vastgezette en de nieuwste automatische/veiligheidsmomentopname blij
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>De gedeelde instellingen konden niet worden geopend of opgeslagen. Desktop Frames+ gebruikt de beschikbare oudere instellingen. Controleer AppOptions.json en de reservekopie in de programmamap.</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>Pictogramuitlijning in gegevensframes</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>Midden</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>Eén rij pictogrammen omhoog scrollen</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>Eén rij pictogrammen omlaag scrollen</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>CLI-versie: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>Alarm…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>Alarm — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>Planning</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>Eenmalig</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>Herhalen</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>Aftellen</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>Datum</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>Tijd (HH:mm)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>Duur (minuten)</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>Elke dag</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>Maandag tot vrijdag</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>Geluid</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>Systeempiep</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>Stil</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>Geluid testen</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>Aftellen starten</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>Aftellen herstarten</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>Voer een duur van 1 tot 525600 minuten in.</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>Voer een tijd in 24-uursnotatie in (HH:mm).</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>Selecteer minstens één dag.</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>Kies een datum en tijd in de toekomst.</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>Het alarm kon voor dit profiel niet worden opgeslagen.</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Alarmen werken zolang Desktop Frames met dit profiel geopend is.</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>Deze melding sluiten</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>{0} min. sluimeren</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>Opnieuw plannen…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>Alarm uitschakelen</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>Notitiealarmen</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>Een alarm is afgegaan. Open Notitiealarmen in het systeemvak.</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>Alarm afgegaan · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>Volgend alarm · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>Alarm uit</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>Nog {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>Herhaalschema wijzigen</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>Alleen de volgende melding verplaatsen…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>Alleen deze melding verplaatsen…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>Kies een nieuwe datum en tijd voor één melding. De overige herhalingen blijven gepland.</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>Opslaan wijzigt het herhaalschema. Verplaats één melding via Alleen de volgende melding verplaatsen.</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>Sluit de huidige melding en behoudt het herhaalschema.</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>Schakelt het alarm uit en annuleert uitstel. Het schema blijft opgeslagen.</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>Uitgesteld tot · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>Bel</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>Telefoonbel</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>Echo</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>Melding</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>Piano</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>Gemist alarm · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>Alarm bevestigd · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>Uur (24 u)</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>Minuut</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>Minuten vanaf nu</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>Tijd instellen</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>Berekende tijd · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>Vul een uur en een minuut in.</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>Alarmtype</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>Berekenen</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>Kopieert de berekende tijd naar de planningsvelden.</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>Alarm opslaan</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>Pas de tijd direct aan of klik op Berekenen om die in te vullen.</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>Sluimeren</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} min</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>Alarmacties</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>Uitgebreide herinnering</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>De rand pulseert maximaal twee minuten lang om de 30 seconden tot je het alarm bevestigt.</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Markdown inschakelen</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Markdown bewerken</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Markdown-voorbeeld</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>Opmaak</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>Vet</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>Cursief</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>Inline code</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>Kop</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>Opsomming</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>Genummerde lijst</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>Checklist</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>Spellingsuggesties</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>Uiterlijk van het kader</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>Klassiek</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>Matglas</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>Kristalglas</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>Prestaties controleren</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>Interval (seconden)</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>Automatisch registreren</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>Momentopname opslaan…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>Registratie exporteren…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>De registratie loopt door na het sluiten van dit venster.</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>De registratie staat uit.</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>Registratie gestopt bij de bestandslimiet.</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Opgeslagen in {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Controlefout · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>Responsiviteit en bronnen</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>Frames en weergave</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>Fotoframe</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>Actieve tijd</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>Privé toegewezen geheugen</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>Werkset</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>Beheerde heap</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>Proces-ID</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>UI-vertraging</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>Maximale UI-vertraging</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>Handles</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>Threads</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>GDI-objecten</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>USER-objecten</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>Zichtbaar / totaal</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>Ingeklapt</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>Widgets</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>Frameweergave</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>Renderengine</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>Systeemeigen / alternatief</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>Laatste gebeurtenis</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>Tijdstip</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>Duur</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>Decodeertijd</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>Afbeeldingsgrootte</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>Opname</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>Opnamebestand</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>Wordt geactiveerd</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>Foto gereed</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>Afbeelding geladen</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>Laden mislukt</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>Glas afstellen…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>Glas afstellen</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>Bekijk wijzigingen direct. Sluit dit paneel voor de opgeslagen weergave. Sluit eerst Opties om kaders te verplaatsen of te schalen.</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>Sterkte vervaging</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>Achtergrondlaag</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>Achtergrond dimmen</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>Dekking van tint</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>Invloed kaderkleur</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>Helderheid rand</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>Reflecties</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>Schaduw kopbalk</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>Schaduw voor notities</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>Achtergrondlaag beschikbaar</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>Achtergrond laden…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>Achtergrond niet beschikbaar. Tint en reflecties blijven zichtbaar.</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>Waarden kopiëren</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>Waarden gekopieerd. Voeg ze toe aan uw feedback.</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>Klembord niet beschikbaar. Probeer opnieuw.</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>Voorinstelling</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>Aangepast</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>Voorbeeldtint</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>Kaderkleur gebruiken</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>Oppervlaktekorrel</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>Feedback opslaan…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>Feedback opgeslagen.</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>Feedback kon niet worden opgeslagen.</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>Kristalglas 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>Kristalglas 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>Rookglas</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>Matglas 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>Matglas 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>Helder met lichte randen</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>Helder voor lichte achtergronden</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>Zilverkristal</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>Blauw kristal</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>Donker kristal</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>Zacht matglas</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>Dicht matglas</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>Dunne acrylstijl</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>Dichte acrylstijl</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>Warm glas</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>Engine · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>Comp. achtergrond</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>Comp. live</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>Comp. hybride</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>Rendering-engine</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · Achtergrond uit cache</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>Compositie · Vervaagde achtergrond</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>Compositie · Live achtergrond</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>Wachten op zichtbare kaders…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>Compositie verbonden: {0} · WPF-terugval: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>Windows regelt de native vervaging. De schuifregelaar geldt voor WPF.</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>Helder met lichte randen (95% achtergrond)</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>Hybride · Live achtergrond en cache</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>De achtergrondlaag mengt de live achtergrond met de cache. Vervaging geldt voor de cache.</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>Mijn voorinstellingen</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>Voorinstellingen beheren</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>Importeren…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>Exporteren…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>Opgeslagen: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>Voorinstelling geëxporteerd.</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>Voorinstelling kon niet worden verwerkt: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>Kies eerst matglas of kristalglas.</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>Kies een opgeslagen voorinstelling om te exporteren.</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>Sterkte kadertint</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>Hoekradius (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>Kaderrand verbergen</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>Schaduwsterkte</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>Randgloed</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>In dit portaal wordt al gekopieerd.</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>Kopiëren…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>Kopiëren annuleren?</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>Dit kopiëren annuleren? Al gekopieerde items blijven op de bestemming.</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>Bezig met annuleren…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>Kopiëren geannuleerd · gekopieerde items: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>Gekopieerde items: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>Doel: {0}&#10;Gekopieerd: {1} · Mislukt: {2}&#10;&#10;Eerste fout: {3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>De hoofdmap van een schijf of share kan niet als map worden gekopieerd.</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>Een map kan niet naar zichzelf of een eigen submap worden gekopieerd.</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>De kopie bevat een koppeling of een omgeleide map: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>De maplocatie kon niet worden gecontroleerd: {0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows kon het doel van de snelkoppeling niet op tijd lezen. Probeer het opnieuw.</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Het Windows-klembord is bezet of niet beschikbaar. Probeer het opnieuw.</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>Dit doel heeft geen mappad in het bestandssysteem.</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>De snelkoppeling heeft geen leesbaar doel.</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>Aangepaste opdracht toevoegen…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>Aangepaste opdracht bewerken</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>Actie</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>Eén frame</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>Geselecteerde frames</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>Alle gegevensframes</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>Alle notitieframes</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>Alle portaalframes</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>Pictogrameffect bij aanwijzen</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>Optillen</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>Vergroten</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>Kantelen</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>Stuiteren</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>Schommelen</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>Pulseren</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>Alle widgets</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>Doel</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>Bureaubladpictogrammen tonen of verbergen</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>Profiel wisselen</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>Frameweergave instellen</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>Deze opdracht of het doel ervan is niet beschikbaar.</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>Momentopname van indeling opgeslagen.</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>Frame tonen</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>Zichtbaarheid van frame wisselen</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>Weblink openen</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>HTTP GET verzenden</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>HTTP POST verzenden</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>Webadres</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>JSON-inhoud (optioneel)</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>Voer een geldig HTTP- of HTTPS-adres in.</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>Voer geldige JSON in of laat de inhoud leeg.</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>Resultaatmeldingen tonen</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>Vóór verzending bevestigen</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>Een HTTP GET-verzoek naar {0} verzenden?</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>Een HTTP POST-verzoek naar {0} verzenden?</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>Verzenden</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>De server gaf HTTP {0} terug.</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>Het verzoek is verlopen.</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>Er kon geen verbinding worden gemaakt voor het webverzoek.</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>Back-ups opschonen</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>Ongebruikte snelkoppelingen opschonen</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>Scannen</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>Back-ups verwijderen</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>Naar quarantaine verplaatsen</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>Controleert de gedateerde back-ups van dit profiel. Back-ups boven een limiet worden getoond. De nieuwste bruikbare back-up en herstelkopieën blijven behouden.</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>Controleert beheerde snelkoppelingen en tijdelijke kopieën. Recente bestanden en verwijzingen uit profielen, tabbladen en herstelgegevens worden beschermd.</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>Maximumleeftijd (dagen)</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>Maximumaantal back-ups</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>Bestanden controleren…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>Voer 1 tot 3650 dagen en 1 tot 9999 back-ups in.</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>Het profiel of de selectie is gewijzigd. Scan opnieuw.</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>Gecontroleerd {0} · Behouden {1} · Getoond {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>De {0} getoonde back-ups definitief verwijderen?</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>De {0} getoonde snelkoppelingen in quarantaine plaatsen?</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Opschoning geannuleerd.</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>Voltooi het slepen of importeren en sluit andere instanties van deze installatie.</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>{0} back-ups verwijderd.</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>{0} snelkoppelingen naar {1} verplaatst.</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>{0} van {1} items verwerkt. Zie {2}.</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>Een frame- of herstelbestand kon niet worden gecontroleerd. De opschoning is niet gestart.</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>Gekoppelde mappen en paden buiten het gekozen profiel zijn uitgesloten.</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>Quarantaine legen</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>Controleert de snelkoppelingen in quarantaine opnieuw. Ongebruikte bestanden die met het logboek overeenkomen kunnen definitief worden verwijderd.</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>De {0} getoonde snelkoppelingen in quarantaine definitief verwijderen?</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>{0} snelkoppelingen uit quarantaine verwijderd ({1}).</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>Opschoningslogboek openen</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>Ingebouwde pictogrammen…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0} (aan)</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0} (uit)</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>Algemeen</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>Hulpmiddelen</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>Apparaten</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>Schakelaar ({0})</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>Aan/uit-paren</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>Importeren</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>“{0}” als nieuw frame importeren in profiel “{1}”?</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>Het framepakket is ongeldig, bevat niet-ondersteunde bestanden of overschrijdt de importlimieten.</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>Deze widget kan niet uit een framepakket worden geïmporteerd.</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>Het actieve profiel is gewijzigd. Importeer het bestand opnieuw in het gewenste profiel.</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>Het frame is opgeslagen, maar het venster kon niet worden geopend. Laad de frames opnieuw.</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>Glaseffecteditor</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>Pas het glaseffect van je frames live aan. Sla de stijl op als nieuwe voorinstelling en selecteer deze bij Opties.</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>Opslaan als nieuw</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>Naam wijzigen</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>Voorinstelling ‘{0}’ uit de lijst met weergaven verwijderen?</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>Naam van voorinstelling gewijzigd in ‘{0}’.</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>Voorinstelling ‘{0}’ verwijderd.</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>Een voorinstelling gebruikt deze naam al.</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>De voorinstelling is op schijf gewijzigd. Open de editor opnieuw en probeer het nog eens.</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>Tintsterkte</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>Tintdekking</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>Instellingen toegepast.</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>Instellingen opgeslagen. Sommige wijzigingen worden actief na het opnieuw starten.</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>Instellingen opgeslagen, maar sommige wijzigingen zijn niet toegepast. Kies Toepassen om het opnieuw te proberen.</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>Het actieve profiel is gewijzigd. Sluit Opties en open het opnieuw om dat profiel te bewerken.</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>Direct van kracht</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>Teken een frame op het bureaublad</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>Voer een naam in voor het nieuwe frame</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>Dataframe</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>Notitieframe</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>Toets voor tekenen op bureaublad</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>Geen toets</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>Zonder toets kan een selectie op het bureaublad ook het framevenster openen.</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>Effect bij tonen/verbergen via het systeemvak</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>Effect bij tonen/verbergen bij inactiviteit</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>Vervagen</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>Schalen en vervagen</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>Schuiven en vervagen</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>Vouwen en vervagen</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>Samentrekken en vervagen</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>Kantelen en vervagen</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>Frames animeren bij het opstarten (systeemvakeffect)</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>3D-omslag</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>3D-zwenken</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>3D-kantelen</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>3D-accordeon</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>3D-genie</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>Inspiratie voor animaties: AppDock van samoray22</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>Opstarteffect · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>Opstarteffect · Vervagen / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Composition-glas gebruikt vervagen voor bewegingseffecten. De gekozen effecten blijven behouden voor WPF.</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Composition-frames vervagen. WPF-frames gebruiken de gekozen effecten.</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Composition-glas gebruikt de WPF-terugvalmodus. De gekozen effecten zijn beschikbaar.</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>Tijdens 3D-beweging vervangt een stilstaand beeld het live Composition-glas.</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>De opstartanimatie staat uit.</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>3D-effecten kunnen de CPU en GPU extra belasten, vooral bij veel frames.</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>Gebruiksstatistieken</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>Gebruiksstatistieken verzamelen</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>CLI toegang geven tot gebruiksstatistieken</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>Voorbeeld van deelbaar overzicht…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>Geschiedenis wissen</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>Gebruiksstatistieken zijn niet beschikbaar. Een andere instantie gebruikt de gegevens mogelijk of ze zijn onleesbaar.</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>De laatste 30 dagen blijven op deze pc. Deze instellingen worden direct toegepast.</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>Verzamelen staat uit. Je kunt de opgeslagen geschiedenis nog bekijken of wissen.</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>Alle opgeslagen gebruiksstatistieken voor deze installatie wissen?</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>Deelbaar overzicht van de laatste 30 dagen. Namen, paden en gebruikstijden zijn weggelaten.</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>Er is te weinig activiteit om een groep in het rapport te tonen.</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} items · {2} keer gebruikt</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>Snelkoppelingen</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>Profielen</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>Gegevensframes</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>Notitieframes</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>Portaalframes</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>Widgetframes</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>Bureaublad en indeling</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>Effecten</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>Framegedrag</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>Profielen en regels</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>Integratie en privacy</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>Back-ups en tools</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>Geluiden</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>Frames maken</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>Uitlijnen</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>Indeling herstellen</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>Portalen</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>Frame-inhoud</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>Frameovergangen</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>Framebediening</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>Zichtbaarheid bij inactiviteit</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>Importeer de opdrachtgeschiedenis van vóór het verplaatsen van deze kopie van Desktop Frames+.</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>Instellingen zoeken</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>Instellingen zoeken (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>Zoekresultaten voor instellingen</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>Geen passende instellingen.</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>Bestandsbewerkingen</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>Systeemmeters</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>Geheugen</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>Schijfruimte</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>Schijf</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>Schijf {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · Wacht op meting</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB in gebruik</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB vrij</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>GPU-geheugen</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>Schijfactiviteit</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>Schijf lezen</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>Schijf schrijven</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>Accu</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>Netwerkadapter</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>Adapter niet beschikbaar</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>Weergavestijl</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>Getal</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>Balk</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>Minigrafiek</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Downloaden en opnieuw starten</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>De update wordt gedownload en gecontroleerd…</value></data>
 </root>

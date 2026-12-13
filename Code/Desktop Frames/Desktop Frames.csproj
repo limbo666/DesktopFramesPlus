@@ -8,11 +8,22 @@
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>True</UseWindowsForms>
-		<AssemblyVersion>2.7.8.381</AssemblyVersion>
-		<FileVersion>2.7.8.381</FileVersion>
-		<Version>2.7.8.381</Version>
+		<DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+		<Copyright>Copyright (c) 2026 Nikos Georgousis</Copyright>
 		<ApplicationIcon>Resources\logo2.ico</ApplicationIcon>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\UpdateTransport\UpdateContract.cs" Link="Updates\UpdateContract.cs" />
+		<None Remove="Resources\AlarmSounds\*.mp3" />
+		<EmbeddedResource Include="Resources\AlarmSounds\*.mp3" LogicalName="NoteAlarmSounds.%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<WpfActionIcon Include="Resources\ActionIcons\**\*.png" Exclude="Resources\ActionIcons\Source\**\*.png" />
+		<None Remove="@(WpfActionIcon)" />
+		<Resource Include="@(WpfActionIcon)" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<None Remove="file-WhiteX.png" />
@@ -150,7 +161,13 @@
 
 	<ItemGroup>
 		<PackageReference Include="NAudio" Version="2.2.1" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+		<PackageReference Include="Markdig" Version="1.6.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\LICENSE" Link="Licenses\Desktop Frames Plus.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Include="..\Licenses\BirdyFences-MIT.txt" Link="Licenses\BirdyFences-MIT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Include="..\Licenses\Markdig-LICENSE.txt" Link="Licenses\Markdig-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>

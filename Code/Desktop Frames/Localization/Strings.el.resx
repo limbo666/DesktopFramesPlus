@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -121,12 +121,10 @@
     <value> και </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Το Desktop Frames + δημιουργεί εικονικά frames στην επιφάνεια εργασίας, επιτρέποντας την οργάνωση των εικονιδίων με καθαρό και πρακτικό τρόπο.</value>
+    <value>Το Desktop Frames+ μετατρέπει την επιφάνεια εργασίας των Windows σε έναν γρήγορο και οργανωμένο χώρο εργασίας. Συνδυάζει πλαίσια συντομεύσεων με καρτέλες, πύλες φακέλων με ζωντανή προβολή, σημειώσεις στην επιφάνεια εργασίας, χρήσιμα πρόσθετα και εναλλασσόμενα προφίλ σε μία εφαρμογή. Σχεδιασμένο για προχωρημένους χρήστες και απαιτητικές ροές εργασίας, προσφέρει καλύτερη οργάνωση και αυτοματοποίηση χωρίς περισπασμούς.</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Το Desktop Frames + είναι λογισμικό ανοιχτού κώδικα για Windows, που αρχικά δημιουργήθηκε από τον HakanKokcu με το όνομα BirdyFences.
-
-Συντηρείται από τον Νίκο Γεωργούση, έχει βελτιωθεί και βελτιστοποιηθεί για σταθερότητα και καλύτερη εμπειρία χρήστη.</value>
+    <value>Αναπτύσσεται και επεκτείνεται συνεχώς από τον Νίκο Γεωργούση. Αρχική έμπνευση: BirdyFences του HakanKokcu.</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>Δωρεά 999,00 €</value>
@@ -148,6 +146,9 @@
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>Συντελεστές</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Χρησιμοποιεί τη βιβλιοθήκη Markdig του Alexandre Mutel</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>Χρήση δωρεάν ήχων από </value>
@@ -370,6 +371,12 @@
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>Ποσοστό</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>Περάστε τον δείκτη πάνω από την αριθμομηχανή για να πληκτρολογήσετε. Κάντε κλικ για να συνεχίσετε όταν απομακρύνετε τον δείκτη.</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>Το πληκτρολόγιο είναι ενεργό. Πατήστε Esc για έξοδο.</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>Ρυθμίσεις Calculator</value>
@@ -1004,6 +1011,9 @@
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>Νέο Note Frame</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>Αλλαγή φακέλου πύλης…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>Νέο Portal Frame</value>
   </data>
@@ -1056,10 +1066,10 @@
     <value>Αποστολή στην Επιφάνεια Εργασίας</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>Κενό (Blank)</value>
+    <value>Κενό διαχωριστικό</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>Τελεία (Dot)</value>
+    <value>Διαχωριστικό με τελεία</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>Προβολή ως Λεπτομέρειες</value>
@@ -1457,6 +1467,24 @@
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Ενεργοποίηση Hotkey για Spot Search</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Η εκκίνηση των Windows δείχνει σε άλλο αντίγραφο. Για να χρησιμοποιήσετε αυτό το αντίγραφο, ενεργοποιήστε την εκκίνηση με τα Windows και εφαρμόστε την αλλαγή.</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>Μια επιπλέον καταχώριση εκκίνησης δείχνει επίσης σε άλλο αντίγραφο.</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση της καταχώρισης εκκίνησης των Windows.</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>Η εκκίνηση των Windows δείχνει τώρα στο {0}. Να χρησιμοποιηθεί αυτό το αντίγραφο του Desktop Frames+;</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>Χρήση αυτού του αντιγράφου</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>Η καταχώριση εκκίνησης των Windows άλλαξε ή χρησιμοποιείται. Ελέγξτε τη ρύθμιση και δοκιμάστε ξανά.</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Εκκίνηση με τα Windows</value>
   </data>
@@ -1618,6 +1646,57 @@
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>Κατηγορίες Log</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>Γενικά</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>Δημιουργία πλαισίων</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>Αλλαγές πλαισίων</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>Περιβάλλον χρήστη</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>Συντομεύσεις και εικονίδια</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>Αντίγραφα, εισαγωγή και εξαγωγή</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>Ρυθμίσεις και αποθήκευση</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>Έλεγχος συντομεύσεων</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>Εκκίνηση και τερματισμός</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>Προφίλ</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>Διατάξεις και οθόνες</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>Πύλες</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>Σημειώσεις και ειδοποιήσεις</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>Γραφικά στοιχεία</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>Οργάνωση επιφάνειας εργασίας</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Ενσωμάτωση Windows και CLI</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>Τα σφάλματα καταγράφονται πάντα όταν η καταγραφή είναι ενεργή. Τα φίλτρα κατηγοριών ισχύουν για τα υπόλοιπα επίπεδα.</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>Διαμόρφωση Log</value>
@@ -1955,7 +2034,7 @@
     <value>Διαγραφή παλαιότερων…</value>
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
-    <value>Τα χειροκίνητα και τα καρφιτσωμένα στιγμιότυπα διατηρούνται. Η εκκαθάριση διατηρεί πάντα το νεότερο μη καρφιτσωμένο αυτόματο/εφεδρικό στιγμιότυπο.</value>
+    <value>Τα χειροκίνητα και τα καρφιτσωμένα στιγμιότυπα διατηρούνται. Η εκκαθάριση διατηρεί πάντα το νεότερο μη καρφιτσωμένο αυτόματο/εφεδρικό στιγμιότυπο. Διατηρούνται επίσης τα στιγμιότυπα επαναφοράς οθονών.</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>Προηγούμενο</value>
@@ -1999,6 +2078,12 @@
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>Πριν από την επαναφορά οθονών</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>Επαναφορά</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>Αυτόματο</value>
@@ -2250,8 +2335,44 @@
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>Σφάλμα ενσωμάτωσης CLI: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>Ανάκτηση ιστορικού CLI…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>Άνοιγμα ανακτημένου ιστορικού</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>Προηγούμενος φάκελος εγκατάστασης (μπορεί να λείπει)</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>Ανακτήθηκαν {0} καταχωρίσεις.</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>Παραλείφθηκαν {0} μη αναγνώσιμες καταχωρίσεις.</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>Εισαγάγετε την πλήρη διαδρομή του προηγούμενου φακέλου εγκατάστασης.</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>Επιλέξτε τον προηγούμενο φάκελο εγκατάστασης. Αυτός είναι ο τρέχων.</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>Δεν βρέθηκε ιστορικό CLI για αυτόν τον φάκελο στον λογαριασμό Windows.</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>Δεν βρέθηκαν αναγνώσιμες καταχωρίσεις στο ιστορικό CLI.</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>Το ανακτημένο ιστορικό περιέχει μη αναγνώσιμες καταχωρίσεις. Η εισαγωγή ακυρώθηκε.</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>Το ιστορικό είναι υπερβολικά μεγάλο για εισαγωγή. Το υπάρχον ιστορικό διατηρήθηκε.</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>Το ιστορικό CLI χρησιμοποιείται. Δοκιμάστε ξανά.</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>Να διαγραφούν το τρέχον και το προηγούμενο αρχείο ιστορικού CLI;</value>
+    <value>Να διαγραφεί το τρέχον, το προηγούμενο και το ανακτημένο ιστορικό CLI αυτής της εγκατάστασης;</value>
   </data>
   <data name="ItemExtraLarge" xml:space="preserve">
     <value>Πολύ μεγάλο</value>
@@ -2268,4 +2389,1099 @@
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>Δεν ήταν δυνατό το άνοιγμα ή η αποθήκευση των κοινών ρυθμίσεων. Το Desktop Frames+ χρησιμοποιεί τις διαθέσιμες παλαιότερες ρυθμίσεις. Ελέγξτε το AppOptions.json και το αντίγραφο ασφαλείας του στον φάκελο της εφαρμογής.</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>Στοίχιση εικονιδίων πλαισίων δεδομένων</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>Αριστερά</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>Κέντρο</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>Δεξιά</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>Κύλιση κατά μία σειρά εικονιδίων προς τα πάνω</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>Κύλιση κατά μία σειρά εικονιδίων προς τα κάτω</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>Έκδοση CLI: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>Υπενθύμιση…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>Υπενθύμιση — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>Πρόγραμμα</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>Μία φορά</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>Επανάληψη</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>Αντίστροφη μέτρηση</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>Ημερομηνία</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>Ώρα (HH:mm)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>Διάρκεια (λεπτά)</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>Κάθε μέρα</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>Δευτέρα έως Παρασκευή</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>Ήχος</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>Ήχος συστήματος</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>Αθόρυβο</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>Δοκιμή ήχου</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>Έναρξη μέτρησης</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>Επανεκκίνηση μέτρησης</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>Εισαγάγετε διάρκεια από 1 έως 525600 λεπτά.</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>Εισαγάγετε ώρα σε 24ωρη μορφή (HH:mm).</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία ημέρα.</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>Επιλέξτε μελλοντική ημερομηνία και ώρα.</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>Η υπενθύμιση δεν αποθηκεύτηκε σε αυτό το προφίλ.</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Οι υπενθυμίσεις λειτουργούν όσο το Desktop Frames είναι ανοιχτό με αυτό το προφίλ.</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>Κλείσιμο αυτής της ειδοποίησης</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>Αναβολή {0} λεπτών</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>Αλλαγή προγράμματος…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>Απενεργοποίηση υπενθύμισης</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>Υπενθυμίσεις σημειώσεων</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>Ενεργοποιήθηκε υπενθύμιση. Ανοίξτε τις Υπενθυμίσεις σημειώσεων από την περιοχή ειδοποιήσεων.</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>Ώρα υπενθύμισης · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>Επόμενη υπενθύμιση · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>Υπενθύμιση ανενεργή</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>Απομένουν {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>Αλλαγή επαναλαμβανόμενου προγράμματος</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>Μετακίνηση μόνο της επόμενης ειδοποίησης…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>Μετακίνηση μόνο αυτής της ειδοποίησης…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>Ορίστε νέα ημερομηνία και ώρα για μία ειδοποίηση. Οι υπόλοιπες επαναλήψεις διατηρούν το πρόγραμμά τους.</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>Η αποθήκευση αλλάζει το επαναλαμβανόμενο πρόγραμμα. Για μία μόνο εμφάνιση, επιλέξτε τη μετακίνηση της επόμενης ειδοποίησης.</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>Κλείνει την τρέχουσα ειδοποίηση και διατηρεί τις επαναλήψεις.</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>Απενεργοποιεί την υπενθύμιση και ακυρώνει τυχόν αναβολή. Το πρόγραμμα παραμένει αποθηκευμένο.</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>Αναβολή έως · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>Καμπανάκι</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>Ήχος τηλεφώνου</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>Ηχώ</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>Ειδοποίηση</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>Πιάνο</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>Χαμένη υπενθύμιση · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>Η υπενθύμιση επιβεβαιώθηκε · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>Ώρα (24ωρο)</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>Λεπτό</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>Λεπτά από τώρα</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>Ορισμός ώρας</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>Ώρα που υπολογίστηκε · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>Εισαγάγετε ώρα και λεπτό.</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>Τύπος υπενθύμισης</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>Υπολογισμός</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>Μεταφέρει την υπολογισμένη ώρα στα πεδία του προγράμματος.</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>Αλλάξτε την ώρα απευθείας ή επιλέξτε Υπολογισμός για να τη συμπληρώσετε.</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>Αναβολή</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} λεπ.</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>Ενέργειες υπενθύμισης</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>Παρατεταμένη υπενθύμιση</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>Το περίγραμμα αναβοσβήνει κάθε 30 δευτερόλεπτα για έως δύο λεπτά, μέχρι να επιβεβαιώσετε την υπενθύμιση.</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Ενεργοποίηση Markdown</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Επεξεργασία Markdown</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Προεπισκόπηση Markdown</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>Μορφοποίηση</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>Έντονα</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>Πλάγια</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>Κώδικας εντός γραμμής</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>Επικεφαλίδα</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>Λίστα με κουκκίδες</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>Αριθμημένη λίστα</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>Λίστα ελέγχου</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>Προτάσεις ορθογραφίας</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>Εμφάνιση πλαισίου</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>Κλασική</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>Θαμπό γυαλί</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>Κρυστάλλινο γυαλί</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>Έλεγχος απόδοσης</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>Διάστημα (δευτ.)</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>Αυτόματη καταγραφή</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>Αποθήκευση στιγμιότυπου…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>Εξαγωγή καταγραφής…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>Η καταγραφή συνεχίζεται μετά το κλείσιμο του παραθύρου.</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>Η καταγραφή είναι ανενεργή.</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>Η καταγραφή σταμάτησε στο όριο του αρχείου.</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Αποθηκεύτηκε στο {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Σφάλμα ελέγχου · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>Διεργασία</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>Απόκριση και πόροι</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>Πλαίσια και απόδοση</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>Πλαίσιο φωτογραφιών</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>Χρόνος λειτουργίας</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>Ιδιωτική δεσμευμένη μνήμη</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>Μνήμη σε RAM</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>Διαχειριζόμενη μνήμη</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>Αναγνωριστικό διεργασίας</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>Έκδοση</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>Καθυστέρηση διεπαφής</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>Μέγιστη καθυστέρηση</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>Λαβές</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>Νήματα</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>Αντικείμενα GDI</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>Αντικείμενα USER</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>Ορατά / σύνολο</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>Συμπτυγμένα</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>Γραφικά στοιχεία</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>Εμφάνιση πλαισίου</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>Μηχανή απόδοσης</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>Εγγενή / εφεδρικά</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>Τελευταίο συμβάν</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>Ώρα συμβάντος</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>Διάρκεια</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>Χρόνος αποκωδικοποίησης</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>Μέγεθος εικόνας</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>Καταγραφή</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>Αρχείο καταγραφής</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>Επαναφορά σε λειτουργία</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>Φωτογραφία έτοιμη</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>Σε παύση</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>Η εικόνα φορτώθηκε</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>Αποτυχία φόρτωσης</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>Ρύθμιση γυαλιού…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>Ρύθμιση γυαλιού</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>Οι αλλαγές εμφανίζονται άμεσα. Κλείστε αυτό το παράθυρο για επαναφορά. Κλείστε πρώτα τις Επιλογές για μετακίνηση ή αλλαγή μεγέθους πλαισίων.</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>Ένταση θόλωσης</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>Στρώση ταπετσαρίας</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>Σκούρυνση φόντου</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>Αδιαφάνεια απόχρωσης</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>Επίδραση χρώματος</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>Φωτεινότητα άκρων</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>Αντανακλάσεις</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>Σκίαση κεφαλίδας</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>Σκίαση σημειώσεων</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>Η ταπετσαρία είναι διαθέσιμη</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>Φόρτωση ταπετσαρίας…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>Ταπετσαρία μη διαθέσιμη. Εμφανίζονται η απόχρωση και οι αντανακλάσεις.</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>Αντιγραφή τιμών</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>Οι τιμές αντιγράφηκαν. Συμπεριλάβετε τις στα σχόλιά σας.</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>Το πρόχειρο δεν είναι διαθέσιμο. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>Προεπιλογή</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>Προσαρμοσμένο</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>Απόχρωση προεπισκόπησης</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>Χρώμα πλαισίου</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>Κόκκος επιφάνειας</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>Αποθήκευση σχολίων…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>Τα σχόλια αποθηκεύτηκαν.</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση των σχολίων.</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>Κρυστάλλινο γυαλί 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>Κρυστάλλινο γυαλί 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>Φιμέ γυαλί</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>Θαμπό γυαλί 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>Θαμπό γυαλί 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>Διαφανές με φωτεινά άκρα</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>Διαφανές για φωτεινό φόντο</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>Ασημί κρύσταλλο</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>Μπλε κρύσταλλο</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>Σκούρο κρύσταλλο</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>Απαλό ματ</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>Πυκνό ματ</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>Λεπτή όψη ακρυλικού</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>Πυκνή όψη ακρυλικού</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>Ζεστό γυαλί</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>Μηχανή · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>Σύνθ. ταπετσαρίας</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>Ζωντ. σύνθεση</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>Υβρ. σύνθεση</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>Μηχανή απόδοσης</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · Προσωρινή ταπετσαρία</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>Σύνθεση · Θολή ταπετσαρία</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>Σύνθεση · Ζωντανό φόντο</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>Αναμονή για ορατά πλαίσια…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>Σύνδεση σύνθεσης: {0} · Εφεδρικό WPF: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>Τα Windows ελέγχουν την εγγενή θόλωση. Ο ρυθμιστής αφορά το WPF.</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>Διαφανές με φωτεινά άκρα (95% ταπετσαρία)</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>Υβριδικό · Ζωντανό φόντο και ταπετσαρία</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>Η στρώση ταπετσαρίας συνδυάζει ζωντανό φόντο και αποθηκευμένη ταπετσαρία. Η θόλωση αφορά την ταπετσαρία.</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>Οι ρυθμίσεις μου</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>Διαχείριση ρυθμίσεων</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>Όνομα ρύθμισης</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>Εισαγωγή…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>Εξαγωγή…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>Αποθηκεύτηκε: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>Η ρύθμιση εξήχθη.</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>Αδυναμία επεξεργασίας ρύθμισης: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>Επιλέξτε πρώτα θαμπό ή κρυστάλλινο γυαλί.</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>Επιλέξτε αποθηκευμένη ρύθμιση για εξαγωγή.</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>Ένταση απόχρωσης</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>Ακτίνα γωνίας (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>Απόκρυψη περιγράμματος</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>Ένταση σκιάς</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>Λάμψη άκρων</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>Εκτελείται ήδη αντιγραφή σε αυτήν την πύλη.</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>Αντιγραφή…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>Ακύρωση αντιγραφής;</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>Να ακυρωθεί η αντιγραφή; Τα στοιχεία που αντιγράφηκαν θα παραμείνουν στον προορισμό.</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>Ακύρωση σε εξέλιξη…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>Η αντιγραφή ακυρώθηκε · στοιχεία που αντιγράφηκαν: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>Στοιχεία που αντιγράφηκαν: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>Προορισμός: {0}&#10;Αντιγράφηκαν: {1} · Απέτυχαν: {2}&#10;&#10;Πρώτη αποτυχία: {3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>Η ρίζα μονάδας ή κοινόχρηστου πόρου δεν μπορεί να αντιγραφεί ως φάκελος.</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>Ένας φάκελος δεν μπορεί να αντιγραφεί στον εαυτό του ή σε υποφάκελό του.</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>Η αντιγραφή περιέχει σύνδεσμο ή ανακατευθυνόμενο φάκελο: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η επαλήθευση της θέσης του φακέλου: {0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Τα Windows δεν πρόλαβαν να διαβάσουν τον προορισμό της συντόμευσης. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Το πρόχειρο των Windows χρησιμοποιείται ή δεν είναι διαθέσιμο. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>Ο προορισμός δεν έχει διαδρομή φακέλου στο σύστημα αρχείων.</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>Η συντόμευση δεν έχει αναγνώσιμο προορισμό.</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>Προσθήκη προσαρμοσμένης εντολής…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>Επεξεργασία προσαρμοσμένης εντολής</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>Ενέργεια</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>Ένα πλαίσιο</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>Επιλεγμένα πλαίσια</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>Όλα τα πλαίσια δεδομένων</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>Όλα τα πλαίσια σημειώσεων</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>Όλα τα πλαίσια πυλών</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>Εφέ εικονιδίου με τον δείκτη</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>Ανύψωση</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>Μεγέθυνση</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>Κλίση</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>Αναπήδηση</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>Ταλάντωση</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>Παλμός</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>Όλα τα widget</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>Προορισμός</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>Εναλλαγή εικονιδίων επιφάνειας εργασίας</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>Αλλαγή προφίλ</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>Ορισμός εμφάνισης πλαισίων</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>Η εντολή ή ο προορισμός της δεν είναι διαθέσιμος.</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>Το στιγμιότυπο διάταξης αποθηκεύτηκε.</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>Εμφάνιση πλαισίου</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>Εναλλαγή ορατότητας πλαισίου</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>Ιστός</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>Άνοιγμα συνδέσμου ιστού</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>Αποστολή HTTP GET</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>Αποστολή HTTP POST</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>Διεύθυνση ιστού</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>Σώμα JSON (προαιρετικό)</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη διεύθυνση HTTP ή HTTPS.</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρο JSON ή αφήστε το σώμα κενό.</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>Εμφάνιση μηνυμάτων αποτελέσματος</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>Επιβεβαίωση πριν από την αποστολή</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>Να σταλεί αίτημα HTTP GET προς {0};</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>Να σταλεί αίτημα HTTP POST προς {0};</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>Ο διακομιστής επέστρεψε HTTP {0}.</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>Το αίτημα έληξε λόγω χρονικού ορίου.</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση για το αίτημα ιστού.</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>Εκκαθάριση αντιγράφων ασφαλείας</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>Εκκαθάριση αχρησιμοποίητων συντομεύσεων</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>Σάρωση</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>Διαγραφή αντιγράφων</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>Μεταφορά σε καραντίνα</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>Ελέγχει τα χρονολογημένα αντίγραφα αυτού του προφίλ. Εμφανίζει όσα υπερβαίνουν κάποιο όριο. Διατηρεί το νεότερο έγκυρο αντίγραφο και τα αντίγραφα επαναφοράς.</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>Ελέγχει τις διαχειριζόμενες συντομεύσεις και τα προσωρινά αντίγραφά τους. Προστατεύει τα πρόσφατα αρχεία και τις αναφορές προφίλ, καρτελών και δεδομένων επαναφοράς.</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>Μέγιστη ηλικία (ημέρες)</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>Μέγιστα αντίγραφα</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>Έλεγχος αρχείων…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>Εισαγάγετε 1 έως 3650 ημέρες και 1 έως 9999 αντίγραφα.</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>Το προφίλ ή τα υποψήφια στοιχεία άλλαξαν. Σαρώστε ξανά.</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>Ελέγχθηκαν {0} · Διατηρούνται {1} · Εμφανίζονται {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>Να διαγραφούν οριστικά τα {0} αντίγραφα της λίστας;</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>Να μεταφερθούν οι {0} συντομεύσεις της λίστας σε καραντίνα;</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Η εκκαθάριση ακυρώθηκε.</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>Ολοκληρώστε τη μεταφορά ή εισαγωγή και κλείστε τυχόν άλλη εκτέλεση αυτής της εγκατάστασης.</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>Διαγράφηκαν {0} αντίγραφα.</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>Μεταφέρθηκαν {0} συντομεύσεις στο {1}.</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>Ολοκληρώθηκαν {0} από {1} στοιχεία. Λεπτομέρειες στο {2}.</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η επαλήθευση αρχείου πλαισίων ή επαναφοράς. Η εκκαθάριση δεν ξεκίνησε.</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>Δεν επιτρέπονται συνδεδεμένοι φάκελοι ή διαδρομές εκτός του επιλεγμένου προφίλ.</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>Οριστική διαγραφή καραντίνας</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>Επανελέγχει τις συντομεύσεις σε καραντίνα. Μπορούν να διαγραφούν οριστικά όσες παραμένουν αχρησιμοποίητες και αντιστοιχούν στο αρχείο καταγραφής.</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>Να διαγραφούν οριστικά οι {0} συντομεύσεις της λίστας;</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>Διαγράφηκαν {0} συντομεύσεις από την καραντίνα ({1}).</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>Άνοιγμα αρχείου καταγραφής εκκαθάρισης</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>Ενσωματωμένα εικονίδια…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0} (ενεργό)</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0} (ανενεργό)</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>Γενικά</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>Εργαλεία</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>Συσκευές</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>Διακόπτης ({0})</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>Ζεύγη ενεργό/ανενεργό</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>Εισαγωγή</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>Εισαγωγή του «{0}» ως νέο πλαίσιο στο προφίλ «{1}»;</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>Το πακέτο πλαισίου δεν είναι έγκυρο, περιέχει μη υποστηριζόμενα αρχεία ή υπερβαίνει τα όρια εισαγωγής.</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>Αυτό το γραφικό στοιχείο δεν μπορεί να εισαχθεί από πακέτο πλαισίου.</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>Το ενεργό προφίλ άλλαξε. Εισαγάγετε ξανά το αρχείο στο προφίλ που θέλετε.</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>Το πλαίσιο αποθηκεύτηκε, αλλά δεν άνοιξε το παράθυρό του. Επαναφορτώστε τα πλαίσια.</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>Δημιουργία εφέ γυαλιού</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>Ρυθμίστε ζωντανά το εφέ γυαλιού στα πλαίσια. Για να κρατήσετε την εμφάνιση, αποθηκεύστε τη ως νέα προρύθμιση και επιλέξτε τη στις Επιλογές.</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>Αποθήκευση ως νέα</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>Μετονομασία</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>Να διαγραφεί η προρύθμιση «{0}» από τη λίστα εμφάνισης;</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>Η προρύθμιση μετονομάστηκε σε «{0}».</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>Η προρύθμιση «{0}» διαγράφηκε.</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>Υπάρχει ήδη προρύθμιση με αυτό το όνομα.</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>Η προρύθμιση άλλαξε στον δίσκο. Ανοίξτε ξανά το εργαλείο και δοκιμάστε πάλι.</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>Ένταση απόχρωσης</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>Κάλυψη απόχρωσης</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>Οι ρυθμίσεις εφαρμόστηκαν.</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>Οι ρυθμίσεις αποθηκεύτηκαν. Ορισμένες αλλαγές ισχύουν μετά την επανεκκίνηση.</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>Οι ρυθμίσεις αποθηκεύτηκαν, αλλά κάποιες αλλαγές δεν εφαρμόστηκαν. Επιλέξτε ξανά Εφαρμογή.</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>Το ενεργό προφίλ άλλαξε. Κλείστε και ανοίξτε ξανά τις Επιλογές.</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>Ισχύει αμέσως</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>Σχεδίαση πλαισίου στην επιφάνεια εργασίας</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>Εισαγάγετε όνομα για το νέο πλαίσιο</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>Πλαίσιο δεδομένων</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>Πλαίσιο σημειώσεων</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>Πλήκτρο για σχεδίαση πλαισίου</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>Χωρίς πλήκτρο</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>Χωρίς πλήκτρο, η επιλογή στην επιφάνεια εργασίας μπορεί επίσης να ανοίξει το παράθυρο πλαισίου.</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>Εφέ εμφάνισης/απόκρυψης από το tray</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>Εφέ εμφάνισης/απόκρυψης σε αδράνεια</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>Άμεσα</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>Σταδιακή εμφάνιση</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>Κλίμακα + σταδιακή εμφάνιση</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>Ολίσθηση + σταδιακή εμφάνιση</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>Δίπλωμα + σταδιακή εμφάνιση</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>Σύμπτυξη + σταδιακή εμφάνιση</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>Κλίση + σταδιακή εμφάνιση</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>Κίνηση πλαισίων κατά την εκκίνηση (εφέ περιοχής ειδοποιήσεων)</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>Αναστροφή 3D</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>Πλευρική περιστροφή 3D</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>Κλίση 3D</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>Ακορντεόν 3D</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>Τζίνι 3D</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>Έμπνευση για τα εφέ κίνησης: AppDock του samoray22</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>Εφέ εκκίνησης · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>Εφέ εκκίνησης · Ομαλή εμφάνιση / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Το γυαλί Composition χρησιμοποιεί ομαλή μετάβαση για εφέ κίνησης. Τα επιλεγμένα εφέ διατηρούνται για το WPF.</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Τα πλαίσια Composition χρησιμοποιούν ομαλή μετάβαση. Τα πλαίσια WPF χρησιμοποιούν τα επιλεγμένα εφέ.</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Το γυαλί Composition λειτουργεί σε εφεδρική λειτουργία WPF. Τα επιλεγμένα εφέ είναι διαθέσιμα.</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>Κατά την κίνηση 3D, μια στατική εικόνα αντικαθιστά προσωρινά το ζωντανό γυαλί Composition.</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>Η κίνηση κατά την εκκίνηση είναι απενεργοποιημένη.</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>Τα εφέ 3D ενδέχεται να αυξήσουν το φορτίο της CPU και της GPU, ειδικά με πολλά πλαίσια.</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>Στατιστικά χρήσης</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>Συλλογή στατιστικών χρήσης</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>Να επιτρέπεται η ανάγνωση στατιστικών μέσω CLI</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>Προεπισκόπηση σύνοψης για κοινοποίηση…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>Εκκαθάριση ιστορικού</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>Τα στατιστικά χρήσης δεν είναι διαθέσιμα. Ίσως χρησιμοποιούνται από άλλη διεργασία ή δεν είναι δυνατή η ανάγνωσή τους.</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>Τα δεδομένα των τελευταίων 30 ημερών μένουν σε αυτόν τον υπολογιστή. Οι επιλογές ισχύουν αμέσως.</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>Η συλλογή είναι ανενεργή. Μπορείτε ακόμη να δείτε σε προεπισκόπηση ή να διαγράψετε το αποθηκευμένο ιστορικό.</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>Να διαγραφούν όλα τα αποθηκευμένα στατιστικά χρήσης αυτής της εγκατάστασης;</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>Σύνοψη των τελευταίων 30 ημερών για κοινοποίηση. Δεν περιλαμβάνονται ονόματα, διαδρομές και ώρες χρήσης.</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>Δεν υπάρχει αρκετή δραστηριότητα για εμφάνιση ομάδας στην αναφορά.</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} στοιχεία · {2} χρήσεις</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>Συντομεύσεις</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>Προφίλ</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>Πλαίσια δεδομένων</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>Πλαίσια σημειώσεων</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>Πλαίσια πυλών</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>Πλαίσια γραφικών στοιχείων</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>Επιφάνεια &amp; διάταξη</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>Εφέ</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>Συμπεριφορά πλαισίων</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>Προφίλ &amp; κανόνες</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>Συνδέσεις &amp; απόρρητο</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>Αντίγραφα &amp; εργαλεία</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>Διαγνωστικά</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>Ήχοι</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>Δημιουργία πλαισίων</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>Προσκόλληση</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>Ανάκτηση διάταξης</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>Πύλες</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>Περιεχόμενα πλαισίων</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>Μεταβάσεις πλαισίων</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>Χειρισμός πλαισίων</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>Ορατότητα σε αδράνεια</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>Εισαγωγή του ιστορικού εντολών πριν από τη μετακίνηση αυτού του αντιγράφου του Desktop Frames+.</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>Αναζήτηση ρυθμίσεων</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>Αναζήτηση ρυθμίσεων (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>Αποτελέσματα αναζήτησης ρυθμίσεων</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>Δεν βρέθηκαν σχετικές ρυθμίσεις.</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>Ενέργειες αρχείων</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>Μετρητές συστήματος</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>Μνήμη</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>Χώρος δίσκου</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>Μονάδα</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>Δίσκος {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · Αναμονή για μέτρηση</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB σε χρήση</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB ελεύθερα</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>Μνήμη GPU</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>Δραστηριότητα δίσκου</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>Ανάγνωση δίσκου</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>Εγγραφή δίσκου</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>Λήψη</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>Μπαταρία</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>Προσαρμογέας δικτύου</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>Μη διαθέσιμος προσαρμογέας</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>Στυλ εμφάνισης</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>Αυτόματο</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>Αριθμός</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>Μπάρα</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>Γραμμή ιστορικού</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>Δακτύλιος</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Λήψη και επανεκκίνηση</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Γίνεται λήψη και επαλήθευση της ενημέρωσης…</value></data>
 </root>

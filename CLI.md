@@ -6,9 +6,9 @@ Use `dfp.exe` to operate a running copy of Desktop Frames + from PowerShell, a s
 
 ## Get started
 
-1. Keep the Windows x64 `dfp.exe` beside `Desktop Frames.exe`. Use the matching release and install the Microsoft .NET 8 Desktop Runtime required by the desktop app.
-2. Start Desktop Frames +. Open **Options → General → Integration**.
-3. Turn on **Enable local CLI access** and select **Test connection**. A successful test means the app responded to the client.
+1. Keep `dfp.exe`, `dfp.dll`, `dfp.deps.json`, and `dfp.runtimeconfig.json` together beside `Desktop Frames.exe`. Use the matching release and install the Microsoft .NET 8 Desktop Runtime required by the desktop app.
+2. Start Desktop Frames +. Open **Options → Integration & Privacy**.
+3. Turn on **Enable local CLI access** and select **Test connection**. The connection test reports whether the app responded and shows the CLI version.
 4. Open PowerShell in that folder and try these commands.
 
 ```powershell
@@ -31,15 +31,20 @@ The connection is local to the installation, Windows account, and interactive se
 
 | Area | Commands to start with |
 | --- | --- |
-| Profiles and settings | `profile list`, `profile get <name>`, `settings get`, `settings schema` |
+| Profiles and settings | `profile list`, `profile get <name>`, `profile switch`, `settings get`, `settings schema`, `settings set` |
 | Frames | `frame list` and `frame get <id>`. Create, rename, show, hide, move, resize, roll, or lock frames with the corresponding frame commands. |
-| Notes | `note read <id>`, `note append <id>`, `note replace <id>` |
-| Tabs and Data Frame shortcuts | `tab list <frame-id>`, `item list <frame-id>`, `item add`, `item move`, `item remove`, `item launch` |
+| Notes | `note read <id>`, `note append <id>`, `note replace <id>`, `note alarm list`, `note alarm status <id>`, `sound play` |
+| Tabs and Data Frame shortcuts | `tab list <frame-id>`, `item list <frame-id>`, `item add`, `item move`, `item remove`, `item launch`, `item export`, `item set-arguments` |
 | Portals and plugins | `portal status <id>`, `portal list <id>`, `plugin list`, `plugin get <frame-id>` |
 | Layouts | `layout monitors`, `layout list`, `layout preview <id>`. Save or apply a layout with the corresponding layout commands. |
+| Appearance and visibility | `appearance list`, `appearance status`, `desktop frames status`, `desktop icons status`, `frame appearance schema`, `frame auto-roll status` |
+| Usage statistics | `usage status`, `usage summary`, `usage list`. Detailed access is separately opt-in. |
+| Diagnostics | `log status`, `status visible`, `frame verify` |
 | Desktop Organizer | `organizer status`, `organizer preview`, `organizer rule list`. Create, edit, reorder, enable, disable, or delete rules. |
 
 Use `capabilities` to discover the connected app's features and `--help` to check the command syntax. Many writes take `--input <file>` or `--input -` for JSON on standard input. Read the current object first and use the returned profile and revision where requested. A conflict means the state needs to be read again before retrying.
+
+**Usage statistics:** See [Usage statistics and privacy](UsageStatisticsPrivacy.md) for what the CLI can read and what you can share.
 
 **Settings:** `settings get` reports the effective options and their sources. A valid `MasterOptions.json` supplies unified settings and receives supported settings writes while active. See [Settings and JSON tweaks](tweaks.md) for individual and unified preferences.
 
@@ -96,8 +101,8 @@ Example prompts:
 
 ## Troubleshooting and history
 
-- **Connection unavailable:** Check **Options → General → Integration**, confirm the running installation, and use **Test connection**. If `dfp.exe` is missing, restore it from the matching release.
+- **Connection unavailable:** Check **Options → Integration & Privacy**, confirm the running installation, and use **Test connection**. If `dfp.exe` is missing, restore it from the matching release.
 - **Conflict:** Refresh the profile, object, or rule list and use its current revision. For a settings write, close the Options window first.
 - **Timeout:** Check the current state before repeating a write.
 
-The folder and trash icons in **Integration** open or clear command history. History records request time, command, profile, known target IDs, outcome, and duration. It omits raw payloads and Note text. Disable local CLI access when you finish using it.
+The folder and trash icons in **Integration & Privacy** open or clear command history. **Recover CLI history** can import history from a previous installation folder under the same Windows account. History records request time, command, profile, known target IDs, outcome, and duration. It omits raw payloads and Note text. Disable local CLI access when you finish using it.

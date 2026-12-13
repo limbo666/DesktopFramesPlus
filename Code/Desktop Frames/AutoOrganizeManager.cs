@@ -74,11 +74,11 @@ namespace Desktop_Frames
                 watcher.Renamed += (s, e) => QueueFile(watcher, e.FullPath);
                 watcher.EnableRaisingEvents = true;
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Auto-Organize engine started.");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.DesktopOrganizer, "Auto-Organize engine started.");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to start Auto-Organize: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.DesktopOrganizer, $"Failed to start Auto-Organize: {ex.Message}");
             }
         }
 
@@ -90,7 +90,7 @@ namespace Desktop_Frames
                 var watcher = _watcher;
                 _watcher = null;
                 watcher.Dispose();
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Auto-Organize engine stopped.");
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.DesktopOrganizer, "Auto-Organize engine stopped.");
             }
         }
   
@@ -128,7 +128,7 @@ namespace Desktop_Frames
                 }
                 catch (Exception ex)
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error organizing desktop: {ex.Message}");
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.DesktopOrganizer, $"Error organizing desktop: {ex.Message}");
                 }
             });
         }
@@ -309,7 +309,7 @@ namespace Desktop_Frames
                     if (plan.Action == "overwrite")
                         FileSystem.DeleteFile(plan.Destination, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
                     File.Move(sourcePath, plan.Destination);
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.DesktopOrganizer,
                         $"Auto-Organize moved {plan.FileName} to {folder}");
                     ruleStore.RecordRun(snapshot, rule.Id, DateTime.Now);
                 }
@@ -331,7 +331,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.DesktopOrganizer,
                     $"Auto-Organize failed to complete {Path.GetFileName(sourcePath)}: {ex.Message}");
             }
         }
@@ -344,19 +344,17 @@ namespace Desktop_Frames
             {
                 try
                 {
-                    string fType = null, fPath = null;
+                    string fType = null;
                     if (f is Newtonsoft.Json.Linq.JObject jObj)
                     {
                         fType = jObj["ItemsType"]?.ToString();
-                        fPath = jObj["Path"]?.ToString(); // FIX: Changed from PortalFolderPath to Path
                     }
                     else
                     {
                         fType = f.GetType().GetProperty("ItemsType")?.GetValue(f)?.ToString() ?? f.ItemsType?.ToString();
-                        fPath = f.GetType().GetProperty("Path")?.GetValue(f)?.ToString() ?? f.Path?.ToString(); // FIX
                     }
 
-                    if (fType == "Portal" && string.Equals(fPath, targetFolder, StringComparison.OrdinalIgnoreCase))
+                    if (fType == "Portal" && string.Equals(PortalPaths.Home((object)f), PortalPaths.NormalizeAbsolute(targetFolder), StringComparison.OrdinalIgnoreCase))
                     {
                         return; // Frame already exists!
                     }
@@ -373,7 +371,7 @@ namespace Desktop_Frames
             newFrame.Width = 350.0;
             newFrame.Height = 250.0;
             newFrame.ItemsType = "Portal";
-            newFrame.Path = targetFolder; // FIX: Changed from PortalFolderPath to Path
+            PortalPaths.Assign((object)newFrame, targetFolder);
             newFrame.Items = ""; // Portal expects empty string for Items
 
             // FIX: Initialize ALL frame properties with defaults to match JSON structure exactly
@@ -411,7 +409,7 @@ namespace Desktop_Frames
                 FrameDataManager.SaveFrameData();
             });
 
-            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Auto-Organize spawned a new Portal Frame for {targetFolder}");
+            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.DesktopOrganizer, $"Auto-Organize spawned a new Portal Frame for {targetFolder}");
         }
 
         private static async Task<bool> WaitForFileUnlockAsync(string filePath, int timeoutMs, Func<bool> isCurrent)

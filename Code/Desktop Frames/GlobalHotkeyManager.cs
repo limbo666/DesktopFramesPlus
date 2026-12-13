@@ -96,18 +96,18 @@ namespace Desktop_Frames
                 if (_hookID == IntPtr.Zero)
                 {
                     int errorCode = Marshal.GetLastWin32Error();
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                         $"GlobalHotkeyManager: CRITICAL FAILURE. Hook failed to start. Error Code: {errorCode}");
                 }
                 else
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                         $"GlobalHotkeyManager: Hook started successfully. ID: {_hookID}");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"GlobalHotkeyManager Exception: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup, $"GlobalHotkeyManager Exception: {ex.Message}");
             }
         }
 
@@ -119,7 +119,7 @@ namespace Desktop_Frames
                 {
                     UnhookWindowsHookEx(_hookID);
                     _hookID = IntPtr.Zero;
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "GlobalHotkeyManager: Hook stopped.");
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup, "GlobalHotkeyManager: Hook stopped.");
                 }
             }
             catch { }
@@ -131,7 +131,7 @@ namespace Desktop_Frames
         {
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Taskbar Show Desktop Click Detected.");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, "Taskbar Show Desktop Click Detected.");
                 WindowsPlusDDetected?.Invoke(null, EventArgs.Empty);
             }));
         }
@@ -197,7 +197,7 @@ namespace Desktop_Frames
                                     int profileId = i;
                                     System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                                     {
-                                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"Hotkey: Switching to Profile ID {profileId}");
+                                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Profiles, $"Hotkey: Switching to Profile ID {profileId}");
                                         ProfileManager.SwitchToProfileById(profileId);
                                         TrayManager.Instance?.UpdateProfilesMenu();
                                         TrayManager.Instance?.UpdateTrayIcon();

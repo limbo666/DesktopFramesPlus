@@ -15,7 +15,7 @@ The `CTRL` key acts as a "modifier" that reveals advanced context menus and shor
 * **Frame Icons Export:** `CTRL + Right Click` an empty area inside a frame to access hidden administrative tools (e.g., *Export all icons to desktop*).
 * **Portal Navigation:** `CTRL + Left Click` a folder inside a **Portal Frame** to navigate into that folder within the same frame, rather than opening a new Windows Explorer window.
 * **Portal Frame Naming:** `CTRL + Right Click` and select "Name Frame After Target Path" renames Portal Frame to target path.
-* **Adding Separators (spacers) Data Frames:** `CTRL + Right Click` any area on a data frame and select "Add spacer" > "Blank" or "Dot" adds a spacer into the frame. You can move it by using `CTRL + Drag` to any place you like within the frame. (v2.6.5.222 and later)
+* **Add a spacer or action tile:** Right-click a Data Frame and choose **Add Custom Command**. Pick a blank or dot spacer, an app action, or a live system meter.
 * **Export all shortcuts from a frame:** `CTRL + Right Click` any area on a data frame and select "Export all icons to desktop" 
 * **Export a single shortcut:** `CTRL + Right Click` an icon and select "Send to desktop"
 * **Run as different user:** `CTRL + Right Click` an icon and select "Run as a different user"  (v2.6.5.222 and later)
@@ -43,10 +43,10 @@ Triple-click an empty area of a frame or press the configured SpotSearch hotkey.
 
 ## Line up your frames
 
-* Drag the title to position the frame. In **Options → General**, **Screen edge gap** sets the distance from the usable monitor edge and **Gap between frames** sets the spacing between snapped frames. Use zero for flush edges or touching frames.
+* Drag the title to position the frame. In **Options → Desktop & Layout**, **Screen edge gap** sets the distance from the usable monitor edge and **Gap between frames** sets the spacing between snapped frames. Use zero for flush edges or touching frames.
 * Resize an unlocked, expanded frame from any edge or corner. Cyan guides show nearby frame edges. **Snap Near Frames** makes close edges align, and **Dimension Snap** rounds free resizing to ten-unit increments.
 * Snap a frame below another to dock it. A child can dock under two overlapping parents and follows the lowest bottom edge when a parent rolls or resizes.
-* Under **Options → Interface → Idle frame headers**, choose **Dim titles** or **Hide titles** for a quieter desktop. Hover to reveal the controls. Rolled frames keep the title readable, and locked frames keep the shield visible.
+* Under **Options → Frame Behavior → Idle frame headers**, choose **Dim titles** or **Hide titles** for a quieter desktop. Hover to reveal the controls. Rolled frames keep the title readable, and locked frames keep the shield visible.
 
 ---
 
@@ -87,12 +87,16 @@ Use the tray to switch profiles, or enable profile hotkeys in **Options → Hotk
 
 ---
 
+## Find a setting quickly
+
+Open Options and press `Ctrl + F`. Search for a setting by name, then select the result to open its category and highlight the control. Use **Apply** to update the app while keeping Options open.
+
 ## Advanced JSON tweaks
 
-For the file layout, recovery steps, and advanced keys, see [Settings and JSON tweaks](tweaks.md). Use **Options → Hotkeys** for SpotSearch and **Options → General** for the instance policy and snap gaps.
+For the file layout, recovery steps, and advanced keys, see [Settings and JSON tweaks](tweaks.md). Use **Options → Hotkeys** for SpotSearch and **Options → General** for the instance policy and **Options → Desktop & Layout** for snap gaps.
 
 ## Use Desktop Frames from PowerShell or an AI tool
 
-Enable local CLI access in **Options → General → Integration**, then use **Test connection**. See the [CLI guide](CLI.md) for commands, examples, and history.
+Enable local CLI access in **Options → Integration & Privacy**, then use **Test connection**. See the [CLI guide](CLI.md) for commands, examples, and history.
 
 ---

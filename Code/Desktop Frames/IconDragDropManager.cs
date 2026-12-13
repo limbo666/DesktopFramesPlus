@@ -113,6 +113,7 @@ namespace Desktop_Frames
                 if (wrapPanel == null || list == null || ResolveItem(iconStackPanel, list) == null) return;
 
                 _isDragging = true;
+                IconHoverAnimation.Reset();
                 _draggedIcon = iconStackPanel;
                 _dragStartScreen = iconStackPanel.PointToScreen(startPoint);
                 _sourceWrapPanel = wrapPanel;
@@ -128,7 +129,7 @@ namespace Desktop_Frames
                 // Create visual drag preview
                 CreateDragPreview(iconStackPanel);
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Started reorder in {frameId}");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Started reorder in {frameId}");
             }
             catch (Exception ex)
             {
@@ -405,7 +406,7 @@ namespace Desktop_Frames
         private static string StageShortcut(JObject item)
         {
             string original = item["Filename"]?.ToString();
-            if (string.IsNullOrEmpty(original) || !File.Exists(original)) return null;
+            if (string.IsNullOrEmpty(original) || FrameCommandItem.IsInternal(original) || !File.Exists(original)) return null;
             string extension = Path.GetExtension(original);
             if (!extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) &&
                 !extension.Equals(".url", StringComparison.OrdinalIgnoreCase)) return null;
@@ -486,6 +487,7 @@ namespace Desktop_Frames
             foreach (var tile in panel.Children.OfType<StackPanel>())
             {
                 if (!tile.IsVisible || tile.GetValue(ItemProperty) == null) continue;
+                if (panel is DataFrameIconPanel dataPanel && !dataPanel.IsTileInViewport(tile)) continue;
                 var center = tile.TranslatePoint(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2), panel);
                 double next = (point - center).LengthSquared;
                 if (next >= distance) continue;

@@ -20,6 +20,7 @@ public class NonActivatingWindow : Window
 {
     private const int WM_SYSCOMMAND = 0x0112;
     private const int WM_NCHITTEST = 0x0084;
+    private const int HTBOTTOM = 15;
     private const int WM_SIZING = 0x0214;
     private const int WM_ENTERSIZEMOVE = 0x0231;
     private const int WM_EXITSIZEMOVE = 0x0232;
@@ -37,7 +38,13 @@ public class NonActivatingWindow : Window
     private ResizeAlignmentGuides resizeGuides;
     private LayoutDisplays.NativeRect? resizeStart;
     internal bool IsNativeResizing => resizeEdges != FrameResizeEdges.None;
+    internal bool IsKeyboardEntryActive { get; set; }
     internal FrameHeaderAppearance? HeaderAppearance { get; set; }
+    internal DataFrameScrollViewer? DataFrameViewer { get; set; }
+
+    internal static ResizeMode GetFrameResizeMode(bool isLocked) => isLocked
+        ? ResizeMode.NoResize
+        : GlassTuning.Style == FrameSurfaceStyle.Classic ? ResizeMode.CanResizeWithGrip : ResizeMode.CanResize;
 
     private bool CanResizeFromBorder =>
         (ResizeMode == ResizeMode.CanResizeWithGrip || ResizeMode == ResizeMode.CanResize) &&
@@ -79,7 +86,9 @@ public class NonActivatingWindow : Window
             int y = unchecked((short)(lParam.ToInt64() >> 16));
             var dpi = VisualTreeHelper.GetDpi(this);
             int hit = ResizeHitTest(x, y, windowRect, dpi.DpiScaleX, dpi.DpiScaleY);
-            if (hit != 0)
+            // The centered scroll button can share part of the bottom resize band.
+            // Its bounds leave the outer edge and both corners available for resizing.
+            if (hit != 0 && (hit != HTBOTTOM || DataFrameViewer?.IsBottomScrollButtonAt(new Point(x, y)) != true))
             {
                 handled = true;
                 return new IntPtr(hit);
@@ -186,7 +195,7 @@ public class NonActivatingWindow : Window
         bool left = x < bounds.Left + horizontalBand;
         bool right = x >= bounds.Right - horizontalBand;
         if (y < bounds.Top + verticalBand) return left ? 13 : right ? 14 : 12; // HTTOPLEFT, HTTOPRIGHT, HTTOP
-        if (y >= bounds.Bottom - verticalBand) return left ? 16 : right ? 17 : 15; // HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
+        if (y >= bounds.Bottom - verticalBand) return left ? 16 : right ? 17 : HTBOTTOM; // HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
         return left ? 10 : right ? 11 : 0; // HTLEFT, HTRIGHT, or let WPF handle it
     }
 
@@ -235,7 +244,10 @@ public class NonActivatingWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
-    public void BeginKeyboardInteractiveEdit(UIElement targetElement)
+    public void BeginKeyboardInteractiveEdit(UIElement targetElement) =>
+        BeginKeyboardInteractiveEdit(targetElement, selectText: true);
+
+    internal void BeginKeyboardInteractiveEdit(UIElement targetElement, bool selectText)
     {
         EnableFocusPrevention(false);
 
@@ -267,7 +279,7 @@ public class NonActivatingWindow : Window
         this.Dispatcher.BeginInvoke(new Action(() =>
         {
             targetElement.Focus();
-            if (targetElement is System.Windows.Controls.TextBox tb) tb.SelectAll();
+            if (selectText && targetElement is System.Windows.Controls.TextBox tb) tb.SelectAll();
             else if (targetElement is System.Windows.Controls.ComboBox cb)
             {
                 var innerTextBox = (System.Windows.Controls.TextBox)cb.Template.FindName("PART_EditableTextBox", cb);
@@ -302,9 +314,25 @@ public class NonActivatingWindow : Window
         RefreshIdleSettings();
     }
 
+    private bool globalVisibilityTransition;
+    internal bool IsGlobalVisibilityTransitionActive => globalVisibilityTransition;
+
+    internal void BeginGlobalVisibilityTransition()
+    {
+        globalVisibilityTransition = true;
+        _isIdleFaded = false;
+        _idleTimer?.Stop();
+    }
+
+    internal void EndGlobalVisibilityTransition(bool visible)
+    {
+        globalVisibilityTransition = false;
+        if (visible) RefreshIdleSettings();
+    }
+
     public void RefreshIdleSettings()
     {
-        if (_idleTimer == null) return;
+        if (_idleTimer == null || globalVisibilityTransition) return;
 
         if (SettingsManager.FramesFadeOutFx)
         {
@@ -320,7 +348,7 @@ public class NonActivatingWindow : Window
 
     private void ResetIdleTimer(bool isMouseInside)
     {
-        if (!SettingsManager.FramesFadeOutFx) return;
+        if (!SettingsManager.FramesFadeOutFx || globalVisibilityTransition) return;
 
         _idleTimer.Stop();
 
@@ -337,9 +365,10 @@ public class NonActivatingWindow : Window
     private void ExecuteIdleFadeOut()
     {
         _idleTimer.Stop();
+        if (globalVisibilityTransition) return;
 
         // --- BUG FIX: Prevent fading if the mouse is currently resting on the frame ---
-        if (this.IsMouseOver)
+        if (this.IsMouseOver || IsKeyboardEntryActive)
         {
             _idleTimer.Start(); // Restart the countdown and check again later
             return;
@@ -369,6 +398,12 @@ public class NonActivatingWindow : Window
         }
     }
 
+    internal void WakeFromIdleFade()
+    {
+        if (_isIdleFaded && IsVisible)
+            RestoreOpacity();
+    }
+
     private void RestoreOpacity()
     {
         if (!_isIdleFaded)
@@ -381,6 +416,7 @@ public class NonActivatingWindow : Window
 
         var fadeIn = new System.Windows.Media.Animation.DoubleAnimation
         {
+            From = Opacity,
             To = 1.0,
             Duration = TimeSpan.FromMilliseconds(200)
         };

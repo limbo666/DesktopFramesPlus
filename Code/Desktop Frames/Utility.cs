@@ -207,35 +207,38 @@ namespace Desktop_Frames
                 : GetColorFromName(SettingsManager.SelectedColor);
         }
 
+        internal static bool IsDarkThemeColor(Color color) =>
+            0.2126 * color.ScR + 0.7152 * color.ScG + 0.0722 * color.ScB < 0.179;
+
         public static void ApplyTintAndColorToFrame(Window frame, string colorName = null)
         {
             var frameControl = frame.Content as Border; // Matches your structure
             if (frameControl == null) return;
 
-            // --- THE ARCHITECTURAL FIX ---
-            // We now properly distinguish between an explicit custom color and a global fallback
-            bool isDefault = string.IsNullOrEmpty(colorName) || colorName == "Default";
 
             Color finalColor = GetFrameThemeColor(colorName);
 
             LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Settings,
-                $"ApplyTintAndColorToFrame: TintValue={SettingsManager.TintValue}, Color={(isDefault ? "Default" : colorName)}, Opacity={SettingsManager.TintValue / 100.0}");
+                $"ApplyTintAndColorToFrame: TintValue={SettingsManager.TintValue}, Color={colorName ?? "Default"}, Opacity={SettingsManager.TintValue / 100.0}");
 
             // Use TintValue from SettingsManager to determine if tint is applied
-            frameControl.Background = SettingsManager.TintValue > 0 && finalColor.A > 0
-                ? new SolidColorBrush(finalColor) { Opacity = SettingsManager.TintValue / 100.0 }
-                : SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible
-                    ? Brushes.Transparent
-                    // Layered windows need a nonzero pixel alpha to receive mouse input.
-                    : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+            if (frame is not NonActivatingWindow surfaceWindow ||
+                !FrameSurfaceAppearance.Apply(surfaceWindow, frameControl, finalColor))
+            {
+                frameControl.Background = SettingsManager.TintValue > 0 && finalColor.A > 0
+                    ? new SolidColorBrush(finalColor) { Opacity = SettingsManager.TintValue / 100.0 }
+                    : SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible
+                        ? Brushes.Transparent
+                        // Layered windows need a nonzero pixel alpha to receive mouse input.
+                        : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+            }
 
-            // TABS FEATURE: Refresh tab colors when frame color changes
             if (frame is NonActivatingWindow frameWindow)
             {
-                string tabColorName = isDefault
-                    ? (SettingsManager.EnableChameleonMode ? "Chameleon" : SettingsManager.SelectedColor)
-                    : colorName;
-                TabManager.RefreshTabColors(frameWindow, tabColorName);
+                TabManager.RefreshTabColors(frameWindow, finalColor);
+                FrameContextMenu.RefreshOpen(frameWindow.Tag?.ToString(), finalColor);
+                Framemanager.RefreshFrameCommandArtwork(frameWindow);
+                NoteAlarmWindow.RefreshTheme(frameWindow.Tag?.ToString(), finalColor);
             }
         }
 
@@ -637,7 +640,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling, $"Binary check failed for {lnkPath}: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.BackgroundValidation, $"Could not probe shortcut '{lnkPath}' for a Store app target: {ex.Message}");
                 return false;
             }
         }

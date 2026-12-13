@@ -59,6 +59,14 @@ namespace Desktop_Frames.Layouts
             paused = true;
         }
 
+        internal static void InvalidateAfterBackupRestore()
+        {
+            // The next load seeds the intended layout from the restored frame data.
+            store = null;
+            intended = null;
+            paused = true;
+        }
+
         public static void Initialize()
         {
             try
@@ -83,6 +91,18 @@ namespace Desktop_Frames.Layouts
                 paused = !LayoutResolver.CanRestore(intended, displays);
                 if (!paused) ApplyData(intended, displays);
                 SetStatus(paused ? "LayoutWaiting" : "LayoutProtected");
+
+                // This runs before startup creates or repositions the frame windows.
+                if (paused && (displays.Count < intended.Monitors.Count ||
+                    intended.Monitors.Any(monitor => LayoutResolver.Match(monitor, intended.Monitors, displays) == null)))
+                {
+                    try
+                    {
+                        if (store.SaveMonitorRecovery(intended)) SnapshotsChanged?.Invoke(profile);
+                    }
+                    catch (Exception ex) { Report(ex); }
+                }
+
                 if (!subscribed)
                 {
                     SystemEvents.DisplaySettingsChanging += OnDisplayChange;
@@ -110,8 +130,15 @@ namespace Desktop_Frames.Layouts
         {
             loading = false;
             if (!Ready) return;
-            if (!paused) ApplyWindows();
-            StartDisplayCheck();
+            if (paused)
+            {
+                StartDisplayCheck();
+                return;
+            }
+
+            // Initialize already matched the displays. Only a display change
+            // should suspend edits and start a recovery check from this state.
+            ApplyWindows();
         }
 
         private static SavedLayout CaptureData(List<LayoutMonitor> monitors)
@@ -271,6 +298,116 @@ namespace Desktop_Frames.Layouts
             bool rolled = data["IsRolled"]?.ToString().Equals("true", StringComparison.OrdinalIgnoreCase) == true ||
                 Framemanager.IsFrameAutoRolled(frame.Id) || Framemanager.IsFrameInTransition(frame.Id);
             frame.Height = rolled ? Number(data, "UnrolledHeight", frame.Height) : (rect.Bottom - rect.Top) / monitor.Scale;
+        }
+
+        internal static void SaveScreenRecovery(IReadOnlyDictionary<NonActivatingWindow, Point> originalPositions)
+        {
+            bool PositionChanged(NonActivatingWindow window, Point original) =>
+                window.Left != original.X || window.Top != original.Y;
+
+            var moved = originalPositions.Where(entry => PositionChanged(entry.Key, entry.Value)).Select(entry => entry.Key).ToList();
+            if (moved.Count == 0) return;
+
+            List<LayoutMonitor>? current = null;
+            SavedLayout? updated = null;
+            if (Ready && !paused && !loading && !applying && profile == ProfileManager.CurrentProfileDir)
+            {
+                var monitors = ReadDisplays();
+                if (LayoutResolver.CanRestore(intended!, monitors) && !paused)
+                {
+                    current = monitors;
+                    updated = Intended;
+                }
+                else Pause();
+            }
+
+            if (updated != null && current != null)
+            {
+                foreach (var window in moved)
+                {
+                    var frame = updated.Frames.FirstOrDefault(entry => entry.Id == window.Tag?.ToString());
+                    if (frame == null) continue;
+
+                    // Use the expanded size so reload resolves the same position for a rolled frame.
+                    var monitor = FindRecoveryMonitor(window, current);
+                    var position = LayoutResolver.Resolve(new LayoutFrame
+                    {
+                        X = (window.Left * monitor.Scale - monitor.Left) / monitor.Width,
+                        Y = (window.Top * monitor.Scale - monitor.Top) / monitor.Height,
+                        Width = frame.Width,
+                        Height = frame.Height
+                    }, monitor);
+                    window.Left = position.X / monitor.Scale;
+                    window.Top = position.Y / monitor.Scale;
+                }
+            }
+
+            var affected = moved.Select(window => window.Tag!.ToString()!).ToHashSet();
+            RepositionDockedChildren(affected);
+
+            var rollback = new Stack<Action>();
+            bool hasRecoveredPositions = false;
+            bool layoutChanged = false;
+            bool layoutSaved = false;
+            try
+            {
+                foreach (var (window, original) in originalPositions)
+                {
+                    if (!PositionChanged(window, original)) continue;
+                    string id = (string)window.Tag;
+                    object? raw = FrameDataManager.FindFrameById(id);
+                    var json = raw as JObject;
+                    var fields = raw as IDictionary<string, object>;
+                    if (json == null && fields == null) continue;
+
+                    hasRecoveredPositions = true;
+                    FrameDataManager.SetFrameValue(json!, fields!, "X", window.Left, rollback);
+                    FrameDataManager.SetFrameValue(json!, fields!, "Y", window.Top, rollback);
+
+                    var frame = updated?.Frames.FirstOrDefault(entry => entry.Id == id);
+                    if (frame == null || current == null) continue;
+                    var monitor = FindRecoveryMonitor(window, current);
+                    string monitorId = updated!.Monitors.First(saved => LayoutResolver.Match(saved, updated.Monitors, current)?.Id == monitor.Id).Id;
+                    double x = (window.Left * monitor.Scale - monitor.Left) / monitor.Width;
+                    double y = (window.Top * monitor.Scale - monitor.Top) / monitor.Height;
+                    layoutChanged |= frame.MonitorId != monitorId || frame.X != x || frame.Y != y;
+                    frame.MonitorId = monitorId;
+                    frame.X = x;
+                    frame.Y = y;
+                }
+
+                // A fallback move on an incompatible display must preserve the layout used on reconnect.
+                if (layoutChanged && !paused)
+                {
+                    store!.SaveIntended(updated!);
+                    layoutSaved = true;
+                }
+                if (hasRecoveredPositions) FrameDataManager.SaveFrameData();
+            }
+            catch
+            {
+                while (rollback.TryPop(out var restore)) restore();
+                if (layoutSaved)
+                {
+                    try { store!.SaveIntended(intended!); }
+                    catch (Exception rollbackError) { Report(rollbackError); }
+                }
+                throw;
+            }
+
+            if (layoutSaved)
+            {
+                intended = updated;
+                try { QueueSnapshot(); }
+                catch (Exception ex) { Report(ex); }
+            }
+        }
+
+        private static LayoutMonitor FindRecoveryMonitor(Window window, List<LayoutMonitor> current)
+        {
+            if (!LayoutDisplays.GetWindowRect(new WindowInteropHelper(window).Handle, out var rect))
+                throw new InvalidOperationException(Strings.LayoutReadPositionFailed);
+            return LayoutDisplays.Nearest(current, rect.Left, rect.Top);
         }
 
         private static void RebindMonitors(List<LayoutMonitor> current)
@@ -464,7 +601,7 @@ namespace Desktop_Frames.Layouts
         /// auto-rolled, in which case its Y for the child is the rolled Y and
         /// would place the child inside the parent's body.
         /// </summary>
-        internal static void RepositionDockedChildren()
+        internal static void RepositionDockedChildren(HashSet<string>? affected = null)
         {
             if (FrameDataManager.DockingMap.Count == 0) return;
             var windows = Application.Current.Windows.OfType<NonActivatingWindow>().ToList();
@@ -480,6 +617,7 @@ namespace Desktop_Frames.Layouts
                     string childId = kvp.Key;
                     var parentIds = kvp.Value;
                     if (parentIds == null || parentIds.Count == 0) continue;
+                    if (affected != null && !affected.Contains(childId) && !parentIds.Any(affected.Contains)) continue;
 
                     var childWindow = windows.FirstOrDefault(w => w.Tag?.ToString() == childId);
                     if (childWindow == null) continue;
@@ -493,6 +631,7 @@ namespace Desktop_Frames.Layouts
                     if (Math.Abs(childWindow.Top - targetTop) > 0.5)
                     {
                         childWindow.Top = targetTop;
+                        affected?.Add(childId);
                         moved = true;
                     }
                 }
@@ -742,7 +881,7 @@ namespace Desktop_Frames.Layouts
         private static void Report(Exception ex)
         {
             SetStatus("LayoutProtectionError", ex.Message);
-            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Layout protection: {ex}");
+            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Layouts, $"Layout protection: {ex}");
         }
     }
 }
