@@ -1,8 +1,8 @@
 {
   "Meta": {
-    "LatestVersion": "2.7.8.381",
+    "LatestVersion": "2.9.10.573",
+    "DownloadUrl": "https://github.com/limbo666/DesktopFramesPlus/releases/tag/2.9.10.573",
     "CriticalUpdate": false,
-    "DownloadUrl": "https://github.com/limbo666/DesktopFramesPlus/releases/tag/2.7.8.377",
     "ForceKillSwitch": false
   }
 }
