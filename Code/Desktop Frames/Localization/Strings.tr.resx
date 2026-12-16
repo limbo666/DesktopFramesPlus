@@ -121,12 +121,10 @@
     <value> ve </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames +, masaüstünüzde sanal çerçeveler oluşturarak simgeleri düzenli ve pratik bir şekilde gruplandırmanızı sağlar.</value>
+    <value>Desktop Frames+, Windows masaüstünü hızlı ve düzenli bir çalışma alanına dönüştürür. Sekmeli kısayol çerçevelerini, canlı klasör portallarını, masaüstü notlarını, işlevsel eklentileri ve değiştirilebilir profilleri tek bir uyumlu araçta birleştirir. İleri düzey kullanıcılar ve yoğun iş akışları için tasarlanmıştır; dikkatinizi dağıtmadan daha iyi düzen ve otomasyon sağlar.</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames +, ilk olarak HakanKokcu tarafından BirdyFences adıyla geliştirilen açık kaynaklı bir Windows aracıdır.
-
-Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararlı ve daha kullanışlı olması için geliştirilip iyileştirilmiştir.</value>
+    <value>Nikos Georgousis tarafından geliştirilmekte ve sürekli genişletilmektedir. İlk kıvılcım: HakanKokcu'nun BirdyFences projesi.</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>999,00 € bağışla</value>
@@ -149,6 +147,9 @@ Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararl�
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>Emeği Geçenler</value>
   </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Alexandre Mutel'in Markdig kitaplığı kullanılmaktadır</value>
+  </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>Ücretsiz ses dosyalarının kaynağı: </value>
   </data>
@@ -168,7 +169,7 @@ Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararl�
     <value>Sürüm {0}</value>
   </data>
   <data name="AboutVisitGitHub" xml:space="preserve">
-    <value>⚡ GitHub deposunu ziyaret et</value>
+    <value>⚡ GitHub deposu</value>
   </data>
   <data name="AboutWhat" xml:space="preserve">
     <value>Ne!?</value>
@@ -370,6 +371,12 @@ Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararl�
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>Yüzde</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>Yazmak için üzerine gelin. Uzaklaştıktan sonra da yazmaya devam etmek için tıklayın.</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>Klavye etkin. Bırakmak için Esc tuşuna basın.</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>Hesap Makinesi Ayarları</value>
@@ -1004,6 +1011,9 @@ Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararl�
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>Yeni Not Çerçevesi</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>Portal Klasörünü Değiştir…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>Yeni Portal Çerçevesi</value>
   </data>
@@ -1056,10 +1066,10 @@ Bugün Nikos Georgousis tarafından sürdürülen Desktop Frames +, daha kararl�
     <value>Masaüstüne Gönder</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>Boş</value>
+    <value>Boş ayırıcı</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>Nokta</value>
+    <value>Noktalı ayırıcı</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>Ayrıntılar Olarak Göster</value>
@@ -1474,6 +1484,24 @@ Pencereler metinlerini oluşturulurken okuduğu için değişiklik, program yeni
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Hızlı Arama Kısayol Tuşunu Etkinleştir</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Windows başlangıcı başka bir kopyayı gösteriyor. Bu kopyaya geçmek için Windows ile Başlat'ı işaretleyip uygulayın.</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>Başka bir başlangıç kaydı da farklı bir kopyayı gösteriyor.</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>Windows başlangıç kaydı okunamadı.</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>Windows başlangıcı şu anda {0} konumunu gösteriyor. Bunun yerine Desktop Frames+'ın bu kopyası kullanılsın mı?</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>Başlangıçta bu kopyayı kullan</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>Windows başlangıç kaydı değişti veya meşgul. Geçerli ayarı gözden geçirip yeniden deneyin.</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Windows ile Başlat</value>
   </data>
@@ -1635,6 +1663,57 @@ Pencereler metinlerini oluşturulurken okuduğu için değişiklik, program yeni
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>Günlük Kategorileri</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>Çerçeve oluşturma</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>Çerçeve değişiklikleri</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>Arayüz</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>Kısayollar ve simgeler</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>Yedekleme, içe ve dışa aktarma</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>Ayarlar ve depolama</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>Kısayol doğrulama</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>Başlatma ve kapatma</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>Profiller</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>Yerleşimler ve monitörler</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>Portallar</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>Notlar ve alarmlar</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>Widget'lar</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>Masaüstü Düzenleyici</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Windows ve CLI entegrasyonu</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>Günlük kaydı etkin olduğu sürece hatalar her zaman kaydedilir. Kategori filtreleri diğer düzeyler için geçerlidir.</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>Günlük yapılandırması</value>
@@ -1972,7 +2051,7 @@ Bunu, çerçevelerinizi düzenledikten veya monitör kurulumunuzu bilerek deği�
     <value>Eskileri sil…</value>
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
-    <value>Elle kaydedilen ve sabitlenmiş anlık görüntüler saklanır. Temizlik, sabitlenmemiş en yeni otomatik/güvenlik anlık görüntüsünü her zaman korur.</value>
+    <value>Elle kaydedilen ve sabitlenmiş anlık görüntüler saklanır. Temizlik, sabitlenmemiş en yeni otomatik/güvenlik anlık görüntüsünü her zaman korur. Monitör kurtarma anlık görüntüleri de saklanır.</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>Önceki</value>
@@ -2016,6 +2095,12 @@ Kaydedilme: {1:G} · {2}</value>
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>Monitör kurtarmadan önce</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>Kurtarma</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>Otomatik</value>
@@ -2238,8 +2323,44 @@ Elle kaydedilen, sabitlenmiş ve en yeni otomatik/güvenlik anlık görüntüsü
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>CLI entegrasyon hatası: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>CLI geçmişini kurtar…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>Kurtarılan geçmişi aç</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>Önceki kurulum klasörü (artık mevcut olmayabilir)</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>Kurtarılan kayıt: {0}.</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>Atlanan okunamayan kayıt: {0}.</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>Önceki kurulum klasörünün tam yolunu girin.</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>Önceki bir kurulum klasörü seçin. Bu, geçerli klasör.</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>Bu Windows hesabında o klasöre ait CLI geçmişi bulunamadı.</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>Okunabilir CLI geçmişi kaydı bulunamadı.</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>Kurtarılan geçmiş dosyası okunamayan kayıtlar içeriyor. İçe aktarma iptal edildi.</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>Geçmiş, içe aktarılamayacak kadar büyük. Mevcut geçmiş olduğu gibi duruyor.</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>CLI geçmişi meşgul. Yeniden deneyin.</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>Geçerli ve önceki CLI geçmişi dosyaları silinsin mi?</value>
+    <value>Bu kurulumun geçerli, önceki ve kurtarılmış CLI geçmişi silinsin mi?</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>Boştaki metin rengi</value>
@@ -2283,4 +2404,1104 @@ Elle kaydedilen, sabitlenmiş ve en yeni otomatik/güvenlik anlık görüntüsü
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>Paylaşılan ayarlar açılamadı veya kaydedilemedi. Desktop Frames+ mevcut eski ayarları kullanıyor. Programın bulunduğu klasördeki AppOptions.json dosyasını ve yedeğini denetleyin.</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>Veri çerçevesi simge hizalaması</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>Sol</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>Sağ</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>Bir simge satırı yukarı kaydır</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>Bir simge satırı aşağı kaydır</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>CLI sürümü: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>Alarm…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>Alarm — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>Zamanlama</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>Bir kez</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>Tekrarla</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>Geri sayım</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>Tarih</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>Saat (SS:dd)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>Süre (dakika)</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>Her gün</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>Hafta içi</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>Ses</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>Sistem bip sesi</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>Sessiz</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>Sesi dinle</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>Geri sayımı başlat</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>Geri sayımı yeniden başlat</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>1 ile 525600 dakika arasında bir süre girin.</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>Saati 24 saat biçiminde girin (SS:dd).</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>En az bir gün seçin.</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>İleri bir tarih ve saat seçin.</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>Alarm bu profil için kaydedilemedi.</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Alarmlar, Desktop Frames bu profilde açıkken çalışır.</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>Bu uyarıyı kapat</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>{0} dk ertele</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>Yeniden zamanla…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>Alarmı kapat</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>Not alarmları</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>Bir not alarmının zamanı geldi. Bildirim alanı menüsünden Not alarmları'nı açın.</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>Alarm zamanı · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>Sonraki alarm · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>Alarm kapalı</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>{0} kaldı · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>Tekrarlama zamanlamasını değiştir</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>Yalnızca sonraki uyarıyı taşı…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>Yalnızca bu uyarıyı taşı…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>Tek bir uyarı için yeni tarih ve saat seçin. Diğer tekrarlar her zamanki zamanlamasıyla devam eder.</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>Burada kaydetmek tekrarlama zamanlamasını değiştirir. Tek bir tekrarı değiştirmek için Yalnızca sonraki uyarıyı taşı'yı kullanın.</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>Geçerli uyarıyı kapatın, tekrarlama zamanlaması korunsun.</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>Bu alarmı devre dışı bırakır ve ertelemeyi iptal eder. Kayıtlı zamanlama korunur.</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>Ertelendi · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>Zil</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>Telefon melodisi</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>Yankı</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>Bildirim</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>Piyano</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>Kaçırılan alarm · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>Alarm görüldü · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>Saat (24 sa)</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>Dakika</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>Şu andan itibaren dakika</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>Saati ayarla</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>Hesaplanan saat · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>Saat ve dakika girin.</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>Alarm türü</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>Hesapla</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>Hesaplanan saati zamanlama alanlarına kopyalar.</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>Alarmı kaydet</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>Saati doğrudan düzenleyin veya doldurmak için Hesapla'ya tıklayın.</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>Ertele</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>Alarm işlemleri</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>Uzun hatırlatma</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>Alarm görülmediği sürece, en fazla iki dakika boyunca her 30 saniyede bir çerçevenin kenarını yanıp söndürür.</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Markdown'u etkinleştir</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Markdown'u düzenle</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Markdown önizlemesi</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>Biçim</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>Kalın</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>İtalik</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>Satır içi kod</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>Başlık</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>Madde işaretli liste</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>Numaralı liste</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>Yapılacaklar listesi</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>Yazım önerileri</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>Çerçeve görünümü</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>Klasik</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>Buzlu Cam</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>Kristal Cam</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>Performans Denetimi</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>Aralık (saniye)</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>Otomatik kaydet</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>Anlık değerleri kaydet…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>Kaydı dışa aktar…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>Bu panel kapandığında kayıt devam eder.</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>Kayıt kapalı.</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>Kayıt, dosya sınırına ulaştığı için durdu.</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Kaydedildi: {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Denetim hatası · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>İşlem</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>Yanıt verme ve kaynaklar</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>Çerçeveler ve çizim</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>Fotoğraf Çerçevesi</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>Çalışma süresi</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>Özel ayrılmış bellek</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>Çalışma kümesi</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>Yönetilen yığın</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>İşlem kimliği</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>Sürüm</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>Arayüz gecikmesi</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>En yüksek arayüz gecikmesi</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>Tanıtıcılar</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>İş parçacıkları</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>GDI nesneleri</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>USER nesneleri</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>Görünen / toplam</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>Daraltılmış</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>Widget'lar</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>Çerçeve görünümü</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>Çizim motoru</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>Yerel / yedek</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>Son olay</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>Olay zamanı</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>Süre</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>Çözme süresi</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>Görüntü boyutu</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>Kayıt</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>Kayıt dosyası</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>Uyanıyor</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>Fotoğraf hazır</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>Duraklatıldı</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>Görüntü yüklendi</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>Yükleme başarısız</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>Camı ayarla…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>Cam ayarı</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>Değişiklikleri canlı önizleyin. Kayıtlı görünüme dönmek için bu paneli kapatın. Ayar yaparken çerçeveleri taşımak veya boyutlandırmak için önce Seçenekler'i kapatın.</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>Bulanıklık gücü</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>Duvar kağıdı katmanı</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>Arka plan karartma</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>Gövde tonu opaklığı</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>Çerçeve renginin etkisi</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>Kenar parlaklığı</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>Yansımalar</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>Başlık gölgelemesi</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>Not okunabilirliği gölgelemesi</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>Duvar kağıdı katmanı kullanılabilir</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>Duvar kağıdı yükleniyor…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>Duvar kağıdı kullanılamıyor. Ton ve yansıma katmanları kullanılıyor.</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>Değerleri kopyala</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>Değerler kopyalandı. Geri bildiriminize ekleyin.</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>Pano kullanılamıyor. Yeniden deneyin.</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>Hazır ayar</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>Özel</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>Önizleme tonu</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>Çerçeve rengini kullan</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>Yüzey dokusu</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>Geri bildirimi kaydet…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>Geri bildirim kaydedildi.</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>Geri bildirim kaydedilemedi.</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>Kristal Cam 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>Kristal Cam 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>Füme Cam</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>Buzlu Cam 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>Buzlu Cam 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>Parlak kenarlı şeffaf</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>Açık duvar kağıtları için şeffaf</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>Gümüş Kristal</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>Mavi Kristal</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>Koyu Kristal</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>Hafif Buzlu</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>Yoğun Buzlu</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>İnce akrilik görünüm</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>Yoğun akrilik görünüm</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>Sıcak Cam</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>Motor · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>Comp. duvar kağıdı</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>Comp. canlı</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>Comp. karma</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>Çizim motoru</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · Önbellekteki duvar kağıdı</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>Composition · Bulanık duvar kağıdı</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>Composition · Canlı arka plan</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>Görünür çerçeveler bekleniyor…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>Composition bağlı: {0} · WPF yedeği: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>Yerel bulanıklığı Windows yönetir. Bulanıklık kaydırıcısı WPF için geçerlidir.</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>Parlak kenarlı şeffaf (%95 duvar kağıdı)</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>Karma · Canlı ve önbellekteki duvar kağıdı</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>Duvar kağıdı katmanı, canlı arka planı önbellekteki duvar kağıdıyla dengeler. Bulanıklık, önbellekteki katmanı ayarlar.</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>Hazır ayarlarım</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>Hazır ayarlarımı yönet</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>Hazır ayar adı</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>Hazır ayarı kaydet</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>Hazır ayarı içe aktar…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>Hazır ayarı dışa aktar…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>Hazır ayar kaydedildi: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>Hazır ayar dışa aktarıldı.</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>Hazır ayar işlenemedi: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>Önce Buzlu veya Kristal'i seçin.</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>Dışa aktarmak için kayıtlı hazır ayarlarınızdan birini seçin.</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>Çerçeve tonu düzeyi</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>Köşe yarıçapı (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>Çerçeve kenarlığını gizle</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>Gölge gücü</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>Kenar parıltısı</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>Bu portalda zaten bir kopyalama sürüyor.</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>Kopyalanıyor…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>Kopyalama iptal edilsin mi?</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>Bu kopyalama iptal edilsin mi? Tamamlanan öğeler hedefte kalır.</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>İptal ediliyor…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>Kopyalama iptal edildi · kopyalanan öğe: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>Kopyalanan öğe: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>Hedef: {0}
+Kopyalanan: {1} · Başarısız: {2}
+
+İlk hata: {3}
+{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>Bir sürücünün veya paylaşımın kökü klasör olarak kopyalanamaz.</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>Bir klasör kendi içine veya alt klasörlerinden birine kopyalanamaz.</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>Bu kopyalama, izlenemeyen bir bağlantı veya yönlendirilmiş klasör içeriyor: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>Klasör konumu doğrulanamadı: {0}
+{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows kısayolun hedefini zamanında okuyamadı. Yeniden deneyin.</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Windows panosu meşgul veya kullanılamıyor. Yeniden deneyin.</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>Bu hedefin dosya sisteminde bir klasör yolu yok.</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>Kısayolun okunabilir bir hedefi yok.</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>Özel Komut Ekle…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>Özel Komutu Düzenle</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>Eylem</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>Tek çerçeve</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>Seçili çerçeveler</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>Tüm veri çerçeveleri</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>Tüm not çerçeveleri</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>Tüm portal çerçeveleri</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>Simge üzerine gelme efekti</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>Yükselt</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>Eğ</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>Zıplat</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>Salla</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>Nabız</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>Tüm widget'lar</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>Hedef</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>Masaüstü simgelerini aç/kapat</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>Profil değiştir</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>Çerçeve görünümünü ayarla</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>Bu komut veya hedefi kullanılamıyor.</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>Yerleşim anlık görüntüsü kaydedildi.</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>Çerçeveyi göster</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>Çerçeveyi göster/gizle</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>Web bağlantısını aç</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>HTTP GET gönder</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>HTTP POST gönder</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>Web adresi</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>JSON gövdesi (isteğe bağlı)</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>Geçerli bir HTTP veya HTTPS adresi girin.</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>Geçerli bir JSON girin veya gövdeyi boş bırakın.</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>Sonuç iletilerini göster</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>Göndermeden önce onay iste</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>{0} adresine HTTP GET isteği gönderilsin mi?</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>{0} adresine HTTP POST isteği gönderilsin mi?</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>Sunucu HTTP {0} döndürdü.</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>İstek zaman aşımına uğradı.</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>Web isteği bağlanamadı.</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>Yedekleri Temizle</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>Kullanılmayan Kısayolları Temizle</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>Tara</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>Yedekleri sil</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>Karantinaya taşı</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>Bu profilin tarihli yedeklerini gözden geçirin. Sınırlardan herhangi birini aşan yedekler listelenir. Kullanılabilir en yeni yedek ve kurtarma kopyaları korunur.</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>Yönetilen kısayolları ve geçici kopyalarını gözden geçirir. Yeni dosyalar ile diğer profillerden, kayıtlı sekmelerden ve kurtarma verilerinden gelen başvurular korunur. Kullanılmayan dosyalar karantinaya taşınabilir.</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>En fazla yaş (gün)</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>En fazla yedek sayısı</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>Dosyalar denetleniyor…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>1 ile 3650 gün arasında bir yaş ve 1 ile 9999 arasında bir yedek sayısı girin.</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>Profil veya temizlenecek öğeler değişti. Yeniden tarayın.</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>Denetlenen {0} · Korunan {1} · Listelenen {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>Listelenen {0} yedek kalıcı olarak silinsin mi?</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>Listelenen {0} kısayol dosyası karantinaya taşınsın mı?</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Temizlik iptal edildi.</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>Temizlemeden önce devam eden sürükleme veya içe aktarma işlemini bitirin ve bu kurulumun diğer açık kopyalarını kapatın.</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>{0} yedek silindi.</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>{0} kısayol dosyası şuraya taşındı: {1}.</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>{1} öğeden {0} tanesi tamamlandı. Ayrıntılar için bkz. {2}.</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>Bir çerçeve veya kurtarma dosyası doğrulanamadı. Temizlik başlatılmadı.</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>Temizlik, bağlantılı bir klasörü veya seçili profilin dışındaki bir yolu kullanamaz.</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>Karantinayı Boşalt</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>Desktop Frames'in karantinaya taşıdığı kısayolları yeniden denetler. Hâlâ kullanılmayan ve temizlik günlüğüyle eşleşen dosyalar kalıcı olarak silinebilir.</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>Karantinadaki listelenen {0} kısayol kalıcı olarak silinsin mi?</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>Karantinadaki {0} kısayol silindi ({1}).</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>Temizlik Günlüğünü Aç</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>Yerleşik Simgeler…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0} (açık)</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0} (kapalı)</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>Yardımcı araçlar</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>Aygıtlar</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>Aç/kapat ({0})</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>Açık/kapalı çiftleri</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>İçe aktar</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>“{0}”, “{1}” profiline yeni bir çerçeve olarak içe aktarılsın mı?</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>Çerçeve paketi geçersiz, desteklenmeyen dosyalar içeriyor veya içe aktarma sınırlarını aşıyor.</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>Bu widget bir çerçeve paketinden içe aktarılamaz.</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>Etkin profil değişti. Dosyayı istediğiniz profilde yeniden içe aktarın.</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>Çerçeve kaydedildi ancak penceresi açılamadı. Görüntülemeyi denemek için çerçeveleri yeniden yükleyin.</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>Cam Efekti Düzenleyici</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>Çerçevelerinizdeki camı canlı olarak ayarlayın. Bir görünümü saklamak için yeni bir hazır ayar olarak kaydedin, sonra Seçenekler'de seçin.</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>Yeni olarak kaydet</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>“{0}” hazır ayarı görünüm listesinden silinsin mi?</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>Hazır ayarın yeni adı: “{0}”.</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>“{0}” hazır ayarı silindi.</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>Bu adı zaten bir hazır ayar kullanıyor.</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>Bu hazır ayar diskte değişti. Düzenleyiciyi yeniden açıp tekrar deneyin.</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>Ton gücü</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>Ton kapsamı</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>Ayarlar uygulandı.</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>Ayarlar kaydedildi. Bazı değişiklikler yeniden başlattıktan sonra geçerli olur.</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>Ayarlar kaydedildi ancak bazı değişiklikler uygulanamadı. Yeniden denemek için Uygula'yı seçin.</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>Etkin profil değişti. Etkin profili düzenlemek için Seçenekler'i kapatıp yeniden açın.</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>Hemen geçerli olur</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>Masaüstünde çerçeve çiz</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>Yeni çerçeve için ad girin</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>Veri çerçevesi</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>Not çerçevesi</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>Masaüstünde çizim tuşu</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>Tuş yok</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>Tuş seçilmezse, masaüstünde seçim alanı sürüklemek de çerçeve penceresini açabilir.</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>Bildirim alanından gizleme/gösterme efekti</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>Boştayken gizleme/gösterme efekti</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>Anında</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>Solma</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>Ölçekleme + Solma</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>Kayma + Solma</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>Katlanma + Solma</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>Toplanma + Solma</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>Eğilme + Solma</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>Başlangıçta çerçeveleri canlandır (bildirim alanı efektini kullanır)</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>3B Takla</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>3B Salınım</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>3B Devrilme</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>3B Akordeon</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>3B Cin</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>Animasyon ilhamı: samoray22'nin AppDock projesi</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>Başlangıç efekti · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>Başlangıç efekti · Solma / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Composition camı, hareket efektleri için Solma'yı kullanır. Seçilen efektler WPF için korunur.</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Composition çerçeveleri Solma'yı kullanır. WPF çerçeveleri seçilen efektleri kullanır.</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Composition camı WPF yedek modunda çalışıyor. Seçilen efektler kullanılabilir.</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>3B hareket sırasında canlı Composition camının yerine sabit bir görüntü gösterilir.</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>Başlangıç animasyonu kapalı.</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>3B efektler, özellikle çok sayıda çerçeve varken CPU ve GPU yükünü artırabilir.</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>Kullanım istatistikleri</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>Kullanım istatistiklerini topla</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>CLI'nin kullanım istatistiklerini okumasına izin ver</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>Paylaşılabilir özeti önizle…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>Geçmişi temizle</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>Kullanım istatistikleri kullanılamıyor. Kayıt deposu başka bir kopyada açık veya okunamıyor olabilir.</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>Son 30 gün bu bilgisayarda saklanır. Bu seçenekler hemen geçerli olur.</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>Toplama kapalı. Kayıtlı geçmişi yine de önizleyebilir veya temizleyebilirsiniz.</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>Bu kurulumun kayıtlı tüm kullanım istatistikleri temizlensin mi?</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>Son 30 günün paylaşılabilir özeti. Adlar, yollar ve etkinlik zamanları dahil edilmez.</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>Raporda bir grup gösterecek kadar etkinlik yok.</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} öğe · {2} kullanım</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>Kısayollar</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>Profiller</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>Veri çerçeveleri</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>Not çerçeveleri</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>Portal çerçeveleri</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>Widget çerçeveleri</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>Masaüstü ve Yerleşim</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>Efektler</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>Çerçeve Davranışı</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>Profiller ve Kurallar</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>Entegrasyon ve Gizlilik</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>Yedekler ve Araçlar</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>Sesler</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>Çerçeve oluşturma</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>Yapıştırma</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>Yerleşim kurtarma</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>Portallar</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>Çerçeve içeriği</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>Çerçeve geçişleri</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>Çerçeve etkileşimi</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>Boştayken görünürlük</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>Desktop Frames+'ın bu kopyası taşınmadan önceki komut geçmişini içe aktarır.</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>Ayarlarda ara</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>Ayarlarda ara (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>Ayar arama sonuçları</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>Eşleşen ayar yok.</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>Dosya işlemleri</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>Sistem göstergeleri</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>Bellek</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>Disk alanı</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>Sürücü</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>Disk {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · Ölçüm bekleniyor</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB kullanılıyor</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB boş</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>GPU belleği</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>Disk etkinliği</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>Disk okuma</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>Disk yazma</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>İndirme</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>Yükleme</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>Pil</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>Ağ bağdaştırıcısı</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>Kullanılamayan bağdaştırıcı</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>Görünüm biçimi</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>Otomatik</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>Sayı</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>Dolum çubuğu</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>Mini grafik</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>Halka</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>İndir ve yeniden başlat</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Güncelleştirme indiriliyor ve doğrulanıyor…</value></data>
 </root>
