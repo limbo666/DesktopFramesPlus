@@ -46,6 +46,8 @@ namespace Desktop_Frames
         public static bool UseRecycleBin { get; set; } = true;
         public static bool ShowInTray { get; set; } = true;
         public static bool EnableSounds { get; set; } = true;
+        public static bool EnableDesktopFrameDrawing { get; set; } = true;
+        public static DesktopDrawModifier DesktopFrameDrawModifier { get; set; } = DesktopDrawModifier.ControlShift;
         public static NotificationSound NotificationSound { get; set; } = NotificationSound.DefaultSound;
         public static int TintValue { get; set; } = 85;
         public static int MenuTintValue { get; set; } = 30;
@@ -53,14 +55,24 @@ namespace Desktop_Frames
         public static int MenuIcon { get; set; } = 0;
         public static int LockIcon { get; set; } = 0;
         public static string SelectedColor { get; set; } = "Gray";
+        public static FrameSurfaceStyle FrameSurface { get; set; } = FrameSurfaceStyle.Classic;
+        public static string? FrameSurfacePreset { get; set; }
         public static bool IsLogEnabled { get; set; } = false;
         public static int MaxDisplayNameLength { get; set; } = 20;
         public static int PortalBackgroundOpacity { get; set; } = 30;
         public static bool EnableIconGlowEffect { get; set; } = true;
         public static bool DisableSingleInstance { get; set; } = false;
         public static bool DeletePreviousLogOnStart { get; set; } = false;
-        public static bool EnableBackgroundValidationLogging { get; set; } = false;
+        public static bool EnableBackgroundValidationLogging
+        {
+            get => EnabledLogCategories.Contains(LogManager.LogCategory.BackgroundValidation);
+            set => EnabledLogCategories = value
+                ? EnabledLogCategories.Append(LogManager.LogCategory.BackgroundValidation).Distinct().ToList()
+                : EnabledLogCategories.Where(category => category != LogManager.LogCategory.BackgroundValidation).ToList();
+        }
         public static bool SuppressLaunchWarnings { get; set; } = false;
+        public static System.Windows.HorizontalAlignment DataFrameIconAlignment { get; set; } = System.Windows.HorizontalAlignment.Center;
+        public static IconHoverEffect IconHoverEffect { get; set; } = IconHoverEffect.Off;
         public static bool DisableFrameScrollbars { get; set; } = false;
 
         public static bool EnableChameleonMode { get; set; } = false;
@@ -97,6 +109,9 @@ namespace Desktop_Frames
 
         // --- NEW: Auto-Hide Frames Options ---
         public static bool AutoHideFrames { get; set; } = false;
+        public static FrameVisibilityEffect TrayFrameVisibilityEffect { get; set; } = FrameVisibilityEffect.Fade;
+        public static bool AnimateFramesOnStartup { get; set; }
+        public static FrameVisibilityEffect IdleFrameVisibilityEffect { get; set; } = FrameVisibilityEffect.Fade;
         public static int AutoHideTime { get; set; } = 60;
         public static bool AutoResetHideTimer { get; set; } = true;
         public static bool HideFlashEffect { get; set; } = true;
@@ -131,13 +146,8 @@ namespace Desktop_Frames
 
         public static LaunchEffectsManager.LaunchEffect LaunchEffect { get; set; } = LaunchEffectsManager.LaunchEffect.Zoom;
         public static LogManager.LogLevel MinLogLevel { get; set; } = LogManager.LogLevel.Info;
-        public static List<LogManager.LogCategory> EnabledLogCategories { get; set; } = new List<LogManager.LogCategory>
-        {
-            LogManager.LogCategory.General,
-            LogManager.LogCategory.Error,
-            LogManager.LogCategory.ImportExport,
-            LogManager.LogCategory.Settings
-        };
+        public static List<LogManager.LogCategory> EnabledLogCategories { get; set; } =
+            LogManager.ReadSelection(null, legacy: false, legacyValidation: false);
 
         private static string _activeOptionsPath;
 
@@ -173,8 +183,16 @@ namespace Desktop_Frames
                 foreach (string key in AppOptionsStore.SharedKeys)
                     effective[key] = app.Application[key]?.DeepClone();
             ApplyJsonToProperties(effective);
+            GlassTuning.ReloadConfiguredPreset();
             DisableSingleInstance = app.AllowsMultipleInstances;
             _profileBaseline = JObject.FromObject(GetCurrentPropertiesAsObject());
+            if (!int.TryParse(effective["LogCategoryVersion"]?.ToString(), out int logVersion) || logVersion < LogManager.CategoryVersion)
+            {
+                // Compare the migrated selection against what was actually stored, so the first save
+                // writes the new version and can distinguish an explicit empty category selection.
+                foreach (string key in new[] { "LogCategoryVersion", "EnabledLogCategories", "EnableBackgroundValidationLogging" })
+                    _profileBaseline[key] = effective[key]?.DeepClone();
+            }
             _sharedBaseline = _usingMasterOptions ? null : _profileBaseline;
 
             if (hydrate && app.CanWrite && (profileOptions == null || profileOptions.Count == 0))
@@ -218,32 +236,22 @@ namespace Desktop_Frames
                 if (hydrate || _profileBaseline == null || !JToken.DeepEquals(_profileBaseline[property.Name], property.Value))
                     profileChanges[property.Name] = property.Value.DeepClone();
             }
+            if (_usingMasterOptions)
+            {
+                if (!profileChanges.HasValues) return;
+                AppOptionsStore.Current.UpdateMasterOptions(profileChanges);
+                _profileBaseline = current;
+                return;
+            }
+
+            if (!sharedChanges.HasValues && !profileChanges.HasValues) return;
+            AppOptionsStore.Current.UpdateSettings(_activeOptionsPath, profileChanges, sharedChanges, hydrate);
             if (sharedChanges.HasValues)
             {
-                AppOptionsStore.Current.UpdateApplication(sharedChanges);
                 _sharedBaseline = current;
                 SharedOptionsPath = AppOptionsStore.Current.FilePath;
             }
-            if (profileChanges.HasValues)
-            {
-                if (_usingMasterOptions)
-                {
-                    AppOptionsStore.Current.UpdateMasterOptions(profileChanges);
-                    _profileBaseline = current;
-                    return;
-                }
-                var profile = AppOptionsStore.ReadOptional(_activeOptionsPath);
-                bool writeProfile = profile == null;
-                profile ??= new JObject();
-                foreach (var property in profileChanges.Properties())
-                {
-                    if ((hydrate && profile.ContainsKey(property.Name)) || JToken.DeepEquals(profile[property.Name], property.Value)) continue;
-                    profile[property.Name] = property.Value.DeepClone();
-                    writeProfile = true;
-                }
-                if (writeProfile) AppOptionsStore.WriteAtomic(_activeOptionsPath, profile);
-                _profileBaseline = current;
-            }
+            if (profileChanges.HasValues) _profileBaseline = current;
         }
 
         // --- Helpers ---
@@ -259,6 +267,8 @@ namespace Desktop_Frames
                 ShowBackgroundImageOnPortalFrames,
                 ShowInTray,
                 EnableSounds,
+                EnableDesktopFrameDrawing,
+                DesktopFrameDrawModifier = DesktopFrameDrawModifier.ToString(),
                 NotificationSound = NotificationSound.ToString(),
                 UseRecycleBin,
                 TintValue,
@@ -267,6 +277,8 @@ namespace Desktop_Frames
                 MenuIcon,
                 LockIcon,
                 SelectedColor,
+                FrameSurface = FrameSurface.ToString(),
+                FrameSurfacePreset,
                 IsLogEnabled,
                 SingleClickToLaunch,
                 EnableDimensionSnap,
@@ -276,12 +288,15 @@ namespace Desktop_Frames
                 IconVisibilityEffect = IconVisibilityEffect.ToString(),
                 LaunchEffect = LaunchEffect.ToString(),
                 MinLogLevel = MinLogLevel.ToString(),
+                LogCategoryVersion = LogManager.CategoryVersion,
                 EnabledLogCategories = EnabledLogCategories.Select(c => c.ToString()).ToList(),
                 DeletePreviousLogOnStart,
                 SuppressLaunchWarnings,
                 EnableBackgroundValidationLogging,
                 DisableSingleInstance,
                 DisableFrameScrollbars,
+                DataFrameIconAlignment = DataFrameIconAlignment.ToString(),
+                IconHoverEffect = IconHoverEffect.ToString(),
                 ExportShortcutsOnFrameDeletion,
                 DeleteOriginalShortcutsOnDrop,
                 EnableSpotSearchHotkey,
@@ -310,6 +325,9 @@ namespace Desktop_Frames
 
                 // Auto-Hide
                 AutoHideFrames,
+                TrayFrameVisibilityEffect = TrayFrameVisibilityEffect.ToString(),
+                AnimateFramesOnStartup,
+                IdleFrameVisibilityEffect = IdleFrameVisibilityEffect.ToString(),
                 AutoHideTime,
                 AutoResetHideTimer,
                 HideFlashEffect,
@@ -349,6 +367,11 @@ namespace Desktop_Frames
             try { ShowBackgroundImageOnPortalFrames = data.ShowBackgroundImageOnPortalFrames ?? true; } catch { ShowBackgroundImageOnPortalFrames = true; }
             try { ShowInTray = data.ShowInTray ?? true; } catch { ShowInTray = true; }
             try { EnableSounds = data.EnableSounds ?? true; } catch { EnableSounds = true; }
+            try { EnableDesktopFrameDrawing = data.EnableDesktopFrameDrawing ?? true; } catch { EnableDesktopFrameDrawing = true; }
+            DesktopFrameDrawModifier = ((JObject)data)["DesktopFrameDrawModifier"] is JValue { Type: JTokenType.String } drawModifier &&
+                Enum.TryParse<DesktopDrawModifier>((string?)drawModifier, true, out var modifier) &&
+                string.Equals((string?)drawModifier, modifier.ToString(), StringComparison.OrdinalIgnoreCase)
+                    ? modifier : DesktopDrawModifier.ControlShift;
 
             // --- Notification Sound with Failsafe Logic ---
             try
@@ -388,11 +411,38 @@ namespace Desktop_Frames
             try { MenuIcon = data.MenuIcon ?? 0; } catch { MenuIcon = 0; }
             try { LockIcon = data.LockIcon ?? 0; } catch { LockIcon = 0; }
             try { SelectedColor = data.SelectedColor ?? "Gray"; } catch { SelectedColor = "Gray"; }
+            JToken? surface = ((JObject)data)["FrameSurface"];
+            JToken? preset = ((JObject)data)["FrameSurfacePreset"];
+            FrameSurfacePreset = preset?.Type == JTokenType.String ? (string?)preset : null;
+            FrameSurface = (surface?.Type == JTokenType.String ? (string?)surface : null) switch
+            {
+                nameof(FrameSurfaceStyle.Frosted) => FrameSurfacePreset == null ? FrameSurfaceStyle.Crystal : FrameSurfaceStyle.Frosted,
+                nameof(FrameSurfaceStyle.Crystal) => FrameSurfaceStyle.Crystal,
+                _ => FrameSurfaceStyle.Classic
+            };
             try { IsLogEnabled = data.IsLogEnabled ?? false; } catch { IsLogEnabled = false; }
             try { SingleClickToLaunch = data.SingleClickToLaunch ?? true; } catch { SingleClickToLaunch = true; }
             try { EnableDimensionSnap = data.EnableDimensionSnap ?? false; } catch { EnableDimensionSnap = false; }
             try { PortalBackgroundOpacity = data.PortalBackgroundOpacity ?? 30; } catch { PortalBackgroundOpacity = 30; }
             try { EnableIconGlowEffect = data.EnableIconGlowEffect ?? true; } catch { EnableIconGlowEffect = true; }
+            JToken? iconAlignment = ((JObject)data)["DataFrameIconAlignment"];
+            JToken? iconHover = ((JObject)data)["IconHoverEffect"];
+            IconHoverEffect = (iconHover?.Type == JTokenType.String ? (string?)iconHover : null) switch
+            {
+                nameof(IconHoverEffect.Lift) => IconHoverEffect.Lift,
+                nameof(IconHoverEffect.Zoom) => IconHoverEffect.Zoom,
+                nameof(IconHoverEffect.Tilt) => IconHoverEffect.Tilt,
+                nameof(IconHoverEffect.Bounce) => IconHoverEffect.Bounce,
+                nameof(IconHoverEffect.Sway) => IconHoverEffect.Sway,
+                nameof(IconHoverEffect.Pulse) => IconHoverEffect.Pulse,
+                _ => IconHoverEffect.Off
+            };
+            DataFrameIconAlignment = (iconAlignment?.Type == JTokenType.String ? (string?)iconAlignment : null) switch
+            {
+                "Left" => System.Windows.HorizontalAlignment.Left,
+                "Right" => System.Windows.HorizontalAlignment.Right,
+                _ => System.Windows.HorizontalAlignment.Center
+            };
             try { DisableFrameScrollbars = data.DisableFrameScrollbars ?? false; } catch { DisableFrameScrollbars = false; }
             try { ExportShortcutsOnFrameDeletion = data.ExportShortcutsOnFrameDeletion ?? false; } catch { ExportShortcutsOnFrameDeletion = false; }
             try { DeleteOriginalShortcutsOnDrop = data.DeleteOriginalShortcutsOnDrop ?? false; } catch { DeleteOriginalShortcutsOnDrop = false; }
@@ -420,6 +470,9 @@ namespace Desktop_Frames
 
             // Auto-Hide
             try { AutoHideFrames = data.AutoHideFrames ?? false; } catch { AutoHideFrames = false; }
+            TrayFrameVisibilityEffect = ReadVisibilityEffect(((JObject)data)["TrayFrameVisibilityEffect"]);
+            try { AnimateFramesOnStartup = data.AnimateFramesOnStartup ?? false; } catch { AnimateFramesOnStartup = false; }
+            IdleFrameVisibilityEffect = ReadVisibilityEffect(((JObject)data)["IdleFrameVisibilityEffect"]);
             try { AutoHideTime = data.AutoHideTime ?? 60; } catch { AutoHideTime = 60; }
             try { AutoResetHideTimer = data.AutoResetHideTimer ?? true; } catch { AutoResetHideTimer = true; }
             try { HideFlashEffect = data.HideFlashEffect ?? true; } catch { HideFlashEffect = true; }
@@ -467,29 +520,13 @@ namespace Desktop_Frames
 
             try { DeletePreviousLogOnStart = data.DeletePreviousLogOnStart ?? false; } catch { DeletePreviousLogOnStart = false; }
             try { SuppressLaunchWarnings = data.SuppressLaunchWarnings ?? false; } catch { SuppressLaunchWarnings = false; }
-            try { EnableBackgroundValidationLogging = data.EnableBackgroundValidationLogging ?? false; } catch { EnableBackgroundValidationLogging = false; }
-
-            try
-            {
-                MinLogLevel = data.MinLogLevel != null
-                    ? Enum.Parse(typeof(LogManager.LogLevel), data.MinLogLevel.ToString())
-                    : LogManager.LogLevel.Info;
-            }
-            catch { MinLogLevel = LogManager.LogLevel.Info; }
-
-            try
-            {
-                EnabledLogCategories = data.EnabledLogCategories != null
-                    ? ((JArray)data.EnabledLogCategories)
-                        .Select(c => Enum.Parse(typeof(LogManager.LogCategory), c.ToString()))
-                        .Cast<LogManager.LogCategory>()
-                        .ToList()
-                    : new List<LogManager.LogCategory> { LogManager.LogCategory.General, LogManager.LogCategory.Error, LogManager.LogCategory.ImportExport, LogManager.LogCategory.Settings };
-            }
-            catch
-            {
-                EnabledLogCategories = new List<LogManager.LogCategory> { LogManager.LogCategory.General, LogManager.LogCategory.Error, LogManager.LogCategory.ImportExport, LogManager.LogCategory.Settings };
-            }
+            MinLogLevel = Enum.TryParse((string?)data.MinLogLevel?.ToString(), ignoreCase: true, out LogManager.LogLevel level)
+                && Enum.IsDefined(level) ? level : LogManager.LogLevel.Info;
+            bool legacy = !int.TryParse((string?)data.LogCategoryVersion?.ToString(), out int version) || version < LogManager.CategoryVersion;
+            bool legacyValidation = legacy && bool.TryParse((string?)data.EnableBackgroundValidationLogging?.ToString(), out bool validation) && validation;
+            var selection = data.EnabledLogCategories as JArray;
+            EnabledLogCategories = LogManager.ReadSelection(selection?.Where(entry => entry.Type == JTokenType.String)
+                .Select(entry => entry.ToString()).ToArray(), legacy, legacyValidation);
 
 
             // Global Hotkeys
@@ -507,6 +544,15 @@ namespace Desktop_Frames
             try { if (data.FocusFrameKey != null) FocusFrameKey = (int)data.FocusFrameKey; } catch { }
 
             SanitizeHotkeys(); // Ensure nulls or invalid manual edits are safely overwritten
+        }
+
+        private static FrameVisibilityEffect ReadVisibilityEffect(JToken? value)
+        {
+            string? name = value?.Type == JTokenType.String ? (string?)value : null;
+            return Enum.TryParse<FrameVisibilityEffect>(name, true, out var effect) &&
+                effect != FrameVisibilityEffect.Origami3D &&
+                string.Equals(name, effect.ToString(), StringComparison.OrdinalIgnoreCase)
+                    ? effect : FrameVisibilityEffect.Fade;
         }
 
         private static int ParseKey(dynamic value)

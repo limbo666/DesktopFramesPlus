@@ -459,7 +459,7 @@ namespace Desktop_Frames
                     if (fType == "Portal")
                     {
                         string fTitle = f is Newtonsoft.Json.Linq.JObject jn ? jn["Title"]?.ToString() : f.GetType().GetProperty("Title")?.GetValue(f)?.ToString();
-                        string fPath = f is Newtonsoft.Json.Linq.JObject jp ? jp["Path"]?.ToString() : f.GetType().GetProperty("Path")?.GetValue(f)?.ToString();
+                        string? fPath = PortalPaths.Home((object)f);
 
                         if (!string.IsNullOrEmpty(fPath))
                         {

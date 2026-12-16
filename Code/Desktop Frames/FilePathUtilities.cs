@@ -1,9 +1,10 @@
-﻿using IWshRuntimeLibrary;
-using Newtonsoft.Json.Linq;
+using IWshRuntimeLibrary;
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using File = System.IO.File;
 
 namespace Desktop_Frames
 {
@@ -23,6 +24,31 @@ namespace Desktop_Frames
             shortcut.Save();
         }
 
+        internal static void SetShortcutArguments(string shortcutPath, string arguments)
+        {
+            if (arguments.IndexOf('\0') >= 0)
+                throw new ArgumentException("Shortcut arguments cannot contain NUL characters.");
+            if (ShellShortcutDrop.IsNativeShortcut(shortcutPath))
+                throw new ArgumentException("Windows Shell shortcuts manage their own launch arguments.");
+
+            try
+            {
+                var shell = new WshShell();
+                var shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
+                if (!Path.IsPathFullyQualified(shortcut.TargetPath) ||
+                    string.Equals(Path.GetFileName(shortcut.TargetPath), "explorer.exe", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Arguments can be edited on ordinary file-target shortcuts.");
+                shortcut.Arguments = arguments;
+                shortcut.Save();
+                var saved = (IWshShortcut)shell.CreateShortcut(shortcutPath);
+                if (!string.Equals(saved.Arguments ?? "", arguments, StringComparison.Ordinal))
+                    throw new ArgumentException("Windows could not store these shortcut arguments exactly.");
+            }
+            catch (COMException ex)
+            {
+                throw new IOException("Windows could not update the shortcut arguments.", ex);
+            }
+        }
 
         #region Unicode Shortcut Resolution - Used by: Framemanager (UpdateIcon, ClickEventAdder, LaunchItem)
         /// <summary>
@@ -34,175 +60,52 @@ namespace Desktop_Frames
         /// </summary>
         public static string GetShortcutTargetUnicodeSafe(string shortcutPath)
         {
+            if (!File.Exists(shortcutPath)) return string.Empty;
             try
             {
-                if (SettingsManager.EnableBackgroundValidationLogging)
+                var shell = new WshShell();
+                var shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
+                string target = shortcut.TargetPath?.Trim();
+                if (target?.EndsWith("explorer.exe", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
-                    $"Attempting Unicode-safe shortcut resolution for: {shortcutPath}");
+                    string folder = shortcut.Arguments?.Trim('"', ' ', '\t');
+                    if (Directory.Exists(folder)) return folder;
                 }
-                // Verify the shortcut file exists
-                if (!System.IO.File.Exists(shortcutPath))
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
-                        $"Shortcut file not found: {shortcutPath}");
-                    return string.Empty;
-                }
-
-                // Method 1: Try WshShell with enhanced Unicode folder detection
-                try
-                {
-                    WshShell shell = new WshShell();
-                    IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
-                    string targetPath = shortcut.TargetPath?.Trim();
-                    string arguments = shortcut.Arguments?.Trim();
-
-                    // Check if this is our Unicode folder shortcut (explorer.exe + folder argument)
-                    if (!string.IsNullOrEmpty(targetPath) &&
-                        targetPath.ToLower().EndsWith("explorer.exe") &&
-                        !string.IsNullOrEmpty(arguments))
-                    {
-                        // Extract folder path from arguments (remove quotes)
-                        string folderPath = arguments.Trim('"', ' ', '\t');
-                        if (!string.IsNullOrEmpty(folderPath) && Directory.Exists(folderPath))
-                        {
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
-                                $"WshShell resolved Unicode folder shortcut: {shortcutPath} -> {folderPath}");
-                            return folderPath;
-                        }
-                    }
-
-                    // Regular shortcut - return target if valid
-                    if (!string.IsNullOrEmpty(targetPath) && (System.IO.File.Exists(targetPath) || Directory.Exists(targetPath)))
-                    {
-                        if (SettingsManager.EnableBackgroundValidationLogging)
-                        {
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.BackgroundValidation,
-                                $"WshShell successfully resolved regular shortcut: {shortcutPath} -> {targetPath}");
-                        }
-                        return targetPath;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
-                        $"WshShell method failed for {shortcutPath}: {ex.Message}");
-                }
-
-                // Method 2: Binary parsing for Unicode shortcuts (advanced fallback)
-                try
-                {
-                    string targetPath = ParseShortcutBinary(shortcutPath);
-                    if (!string.IsNullOrEmpty(targetPath))
-                    {
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
-                            $"Binary parsing resolved Unicode shortcut: {shortcutPath} -> {targetPath}");
-                        return targetPath;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
-                        $"Binary parsing failed for Unicode shortcut {shortcutPath}: {ex.Message}");
-                }
-
-                // Method 3: Final fallback - try original Utility method
-                try
-                {
-                    string fallbackPath = Utility.GetShortcutTarget(shortcutPath);
-                    if (!string.IsNullOrEmpty(fallbackPath))
-                    {
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
-                            $"Original method worked for Unicode shortcut: {shortcutPath} -> {fallbackPath}");
-                        return fallbackPath;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                        $"All methods failed for Unicode shortcut {shortcutPath}: {ex.Message}");
-                }
-
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                    $"Unicode shortcut resolution failed completely for: {shortcutPath}");
-                return string.Empty;
+                if (File.Exists(target) || Directory.Exists(target)) return target;
             }
-            catch (Exception ex)
+            catch { }
+
+            try
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                    $"Critical error in Unicode shortcut resolution for {shortcutPath}: {ex.Message}");
-                return string.Empty;
+                string target = ParseShortcutBinary(shortcutPath);
+                if (!string.IsNullOrEmpty(target)) return target;
             }
+            catch { }
+
+            try { return Utility.GetShortcutTarget(shortcutPath) ?? string.Empty; }
+            catch { return string.Empty; }
         }
         #endregion
 
-        /// <summary>
-        /// Checks if the actual folder exists for folder shortcuts (including Unicode)
-        /// Used by: Icon extraction logic to determine if folder-WhiteX.png should be used
-        /// Category: Folder Validation
-        /// </summary>
         public static bool DoesFolderExist(string shortcutPath, bool isFolder)
         {
+            if (!isFolder) return false;
             try
             {
-                if (!isFolder)
-                {
-                    // Not a folder, return false
-                    return false;
-                }
-
-                // Check if it's a shortcut first
-                if (Path.GetExtension(shortcutPath).ToLower() != ".lnk")
-                {
-                    // Direct folder path
+                if (!Path.GetExtension(shortcutPath).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
                     return Directory.Exists(shortcutPath);
-                }
-
-                // It's a shortcut - get the real folder path
-                WshShell shell = new WshShell();
-                IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
-                string targetPath = shortcut.TargetPath?.Trim();
+                var shell = new WshShell();
+                var shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
+                string target = shortcut.TargetPath?.Trim();
                 string arguments = shortcut.Arguments?.Trim();
-
-                // Check if this is a Unicode folder shortcut (explorer.exe + folder argument)
-                if (!string.IsNullOrEmpty(targetPath) &&
-                    targetPath.ToLower().EndsWith("explorer.exe") &&
+                if (target?.EndsWith("explorer.exe", StringComparison.OrdinalIgnoreCase) == true &&
                     !string.IsNullOrEmpty(arguments))
-                {
-                    // Extract the actual folder path from arguments
-                    string folderPath = arguments.Trim('"', ' ', '\t');
-                    if (!string.IsNullOrEmpty(folderPath))
-                    {
-                        bool exists = Directory.Exists(folderPath);
-                        if (SettingsManager.EnableBackgroundValidationLogging)
-                        {
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.BackgroundValidation,
-                                $"Unicode folder existence check: {folderPath} -> {exists}");
-                        }
-                        return exists;
-                    }
-                }
-                else if (!string.IsNullOrEmpty(targetPath))
-                {
-                    // Regular folder shortcut
-                    bool exists = Directory.Exists(targetPath);
-                    if (SettingsManager.EnableBackgroundValidationLogging)
-                    {
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.BackgroundValidation,
-                            $"Regular folder existence check: {targetPath} -> {exists}");
-                    }
-                    return exists;
-                }
-
-                return false;
+                    return Directory.Exists(arguments.Trim('"', ' ', '\t'));
+                return Directory.Exists(target);
             }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
-                    $"Error checking folder existence for {shortcutPath}: {ex.Message}");
-                return false;
-            }
+            catch { return false; }
         }
+
 
         #region Unicode Folder Validation - Used by: Framemanager, Portal Frame operations
         /// <summary>
@@ -218,7 +121,7 @@ namespace Desktop_Frames
 
             try
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Validating Unicode folder path: {folderPath}");
 
                 // Method 1: Direct validation
@@ -226,7 +129,7 @@ namespace Desktop_Frames
                 {
                     // Get the full path to normalize it
                     sanitizedPath = Path.GetFullPath(folderPath);
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         $"Unicode folder validation successful: {folderPath} -> {sanitizedPath}");
                     return true;
                 }
@@ -238,24 +141,24 @@ namespace Desktop_Frames
                     if (dirInfo.Exists)
                     {
                         sanitizedPath = dirInfo.FullName;
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                             $"Unicode folder validation via DirectoryInfo: {folderPath} -> {sanitizedPath}");
                         return true;
                     }
                 }
                 catch (Exception dirEx)
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameCreation,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                         $"DirectoryInfo validation failed for {folderPath}: {dirEx.Message}");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                     $"Unicode folder validation failed: {folderPath}");
                 return false;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Critical error validating Unicode folder {folderPath}: {ex.Message}");
                 sanitizedPath = folderPath; // Keep original on error
                 return false;
@@ -267,218 +170,8 @@ namespace Desktop_Frames
 
         #endregion
 
-        #region Dead Shortcut Management - Used by: Framemanager context menu
-
-        /// <summary>
-        /// Clears all dead shortcuts from a data frame (excludes Portal frames and web links)
-        /// Used by: Framemanager context menu "Clear Dead Shortcuts"
-        /// Category: Dead Shortcut Management
-        /// </summary>
-        public static int ClearDeadShortcutsFromFrame(dynamic frame)
-        {
-            try
-            {
-                // Exclude Portal frames - they work differently
-                if (frame.ItemsType?.ToString() != "Data")
-                {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        $"Skipping dead shortcut cleanup for non-Data frame '{frame.Title}' (Type: {frame.ItemsType})");
-                    return 0;
-                }
-
-                int removedCount = 0;
-                bool frameModified = false;
-
-                // Handle tabbed frames
-                bool tabsEnabled = frame.TabsEnabled?.ToString().ToLower() == "true";
-
-                if (tabsEnabled)
-                {
-                    var tabs = frame.Tabs as JArray ?? new JArray();
-
-                    foreach (var tab in tabs.Cast<JObject>())
-                    {
-                        var items = tab["Items"] as JArray ?? new JArray();
-                        removedCount += RemoveDeadItemsFromArray(items);
-                        if (removedCount > 0) frameModified = true;
-                    }
-                }
-                else
-                {
-                    // Handle regular frame (non-tabbed)
-                    var items = frame.Items as JArray ?? new JArray();
-                    removedCount = RemoveDeadItemsFromArray(items);
-                    if (removedCount > 0) frameModified = true;
-                }
-
-                // Save changes if any items were removed
-                if (frameModified)
-                {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
-                        $"Removed {removedCount} dead shortcuts from frame '{frame.Title}'");
-                }
-                else
-                {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        $"No dead shortcuts found in frame '{frame.Title}'");
-                }
-
-                return removedCount;
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
-                    $"Error clearing dead shortcuts from frame '{frame.Title}': {ex.Message}");
-                return 0;
-            }
-        }
-
-        /// <summary>
-        /// Helper function to remove dead items from a JArray of items
-        /// Used by: ClearDeadShortcutsFromFrame
-        /// Category: Dead Shortcut Management
-        /// </summary>
-        private static int RemoveDeadItemsFromArray(JArray items)
-        {
-            int removedCount = 0;
-
-            // Work backwards to safely remove items during iteration
-            for (int i = items.Count - 1; i >= 0; i--)
-            {
-                var item = items[i] as JObject;
-                if (item == null) continue;
-
-                // Get item properties
-                string filename = item["Filename"]?.ToString();
-                bool isLink = item["IsLink"]?.ToString().ToLower() == "true";
-                bool isFolder = item["IsFolder"]?.ToString().ToLower() == "true";
-
-                // Skip web links - they don't have local file targets
-                if (isLink)
-                {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        $"Skipping web link item: {filename}");
-                    continue;
-                }
-
-                // Skip if filename is invalid
-                if (string.IsNullOrEmpty(filename))
-                {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameUpdate,
-                        "Found item with empty filename, removing");
-                    items.RemoveAt(i);
-                    removedCount++;
-                    continue;
-                }
-
-                // Check if the target exists
-                bool targetExists = false;
-
-                try
-                {
-                    bool isShortcut = Path.GetExtension(filename).ToLower() == ".lnk";
-
-                    if (isShortcut)
-                    {
-                        // For shortcuts, check the target
-                        if (isFolder)
-                        {
-                            // Use existing folder checking logic
-                            targetExists = DoesFolderExist(filename, true);
-                        }
-                        else
-                        {
-                            // For file shortcuts, resolve target and check existence
-                            string targetPath = GetShortcutTargetUnicodeSafe(filename);
-                            targetExists = !string.IsNullOrEmpty(targetPath) &&
-                                         (System.IO.File.Exists(targetPath) || Directory.Exists(targetPath));
-                        }
-                    }
-                    else
-                    {
-                        // Direct file/folder reference
-                        targetExists = isFolder ? Directory.Exists(filename) : System.IO.File.Exists(filename);
-                    }
-
-                    // Remove if target doesn't exist
-                    if (!targetExists)
-                    {
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
-                            $"Removing dead {(isFolder ? "folder" : "file")} shortcut: {filename}");
-
-                        // Delete the actual shortcut file from Shortcuts folder (same as manual Remove)
-                        DeleteShortcutFile(filename);
-
-                        items.RemoveAt(i);
-                        removedCount++;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
-                        $"Error checking item '{filename}': {ex.Message}. Removing item.");
-                    items.RemoveAt(i);
-                    removedCount++;
-                }
-            }
-
-            return removedCount;
-        }
-
-        /// <summary>
-        /// Deletes the actual shortcut file from Shortcuts folder and backup location
-        /// Used by: ClearDeadShortcutsFromFrame
-        /// Category: File Management
-        /// </summary>
-        private static void DeleteShortcutFile(string filename)
-        {
-            try
-            {
-                // Delete main shortcut file (same logic as manual Remove)
-                string exeDir = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);
-                string shortcutPath = System.IO.Path.Combine(exeDir, "Shortcuts", System.IO.Path.GetFileName(filename));
-
-                if (System.IO.File.Exists(shortcutPath))
-                {
-                    try
-                    {
-                        System.IO.File.Delete(shortcutPath);
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                            $"Deleted shortcut file: {shortcutPath}");
-                    }
-                    catch (Exception ex)
-                    {
-                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
-                            $"Failed to delete shortcut {shortcutPath}: {ex.Message}");
-                    }
-                }
-
-                // Delete backup shortcut if it exists (same logic as manual Remove)
-                string tempShortcutsDir = System.IO.Path.Combine(exeDir, "Temp Shortcuts");
-                string backupPath = System.IO.Path.Combine(tempShortcutsDir, System.IO.Path.GetFileName(filename));
-
-                if (System.IO.File.Exists(backupPath))
-                {
-                    try
-                    {
-                        System.IO.File.Delete(backupPath);
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                            $"Deleted backup shortcut: {backupPath}");
-                    }
-                    catch (Exception ex)
-                    {
-                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
-                            $"Failed to delete backup shortcut {backupPath}: {ex.Message}");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
-                    $"Error deleting shortcut files for {filename}: {ex.Message}");
-            }
-        }
-        #endregion
+        public static int ClearDeadShortcutsFromFrame(dynamic frame) =>
+            ShortcutCleanup.Clear((object)frame, ProfileManager.CurrentProfileDir);
 
         #region Binary Shortcut Parsing - Internal Helper
         /// <summary>
@@ -512,7 +205,7 @@ namespace Desktop_Frames
                         string candidatePath = match.Groups[1].Value.Trim('\0', ' ', '\t', '\r', '\n');
                         if (!string.IsNullOrEmpty(candidatePath) && Directory.Exists(candidatePath))
                         {
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
+                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                                 $"Found Unicode folder path via explorer.exe method: {candidatePath}");
                             return candidatePath;
                         }
@@ -531,7 +224,7 @@ namespace Desktop_Frames
                         string candidatePath = match.Groups[1].Value.Trim('\0', ' ', '\t', '\r', '\n');
                         if (!string.IsNullOrEmpty(candidatePath) && Directory.Exists(candidatePath))
                         {
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
+                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                                 $"Found folder path via explorer.exe method (ANSI): {candidatePath}");
                             return candidatePath;
                         }
@@ -586,7 +279,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                     $"Error parsing shortcut binary {shortcutPath}: {ex.Message}");
                 return string.Empty;
             }
@@ -605,7 +298,7 @@ namespace Desktop_Frames
             {
                 if (!CoreUtilities.SafeFileExists(urlFilePath))
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                         $"URL file does not exist: {urlFilePath}");
                     return null;
                 }
@@ -621,26 +314,26 @@ namespace Desktop_Frames
                         if (Uri.TryCreate(url, UriKind.Absolute, out Uri validUri) &&
                             (validUri.Scheme == Uri.UriSchemeHttp || validUri.Scheme == Uri.UriSchemeHttps))
                         {
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                                 $"Extracted and validated URL from {urlFilePath}: {url}");
                             return url;
                         }
                         else
                         {
-                            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                                 $"Invalid URL format extracted from {urlFilePath}: {url}");
                             return url; // Return anyway, let caller decide
                         }
                     }
                 }
 
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                     $"No URL= line found in .url file: {urlFilePath}");
                 return null;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error reading .url file {urlFilePath}: {ex.Message}");
                 return null;
             }

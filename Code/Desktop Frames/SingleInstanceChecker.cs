@@ -34,12 +34,12 @@ namespace Desktop_Frames
                 _currentProcessName = Path.GetFileNameWithoutExtension(currentProcess.ProcessName);
                 _currentExecutablePath = Assembly.GetEntryAssembly()?.Location ?? currentProcess.MainModule?.FileName;
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Initialized - Process: {_currentProcessName}, Path: {_currentExecutablePath}");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Error during initialization: {ex.Message}");
                 throw;
             }
@@ -56,7 +56,7 @@ namespace Desktop_Frames
             {
                 if (string.IsNullOrEmpty(_currentProcessName))
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Startup,
                         "SingleInstanceChecker: Not initialized, calling Initialize() automatically");
                     Initialize();
                 }
@@ -67,7 +67,7 @@ namespace Desktop_Frames
                 // Get all processes with the same name
                 Process[] processes = Process.GetProcessesByName(_currentProcessName);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Found {processes.Length} processes with name '{_currentProcessName}'");
 
                 foreach (Process process in processes)
@@ -102,7 +102,7 @@ namespace Desktop_Frames
 
                             if (isSameExecutable)
                             {
-                                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                                     $"SingleInstanceChecker: Found another instance running - PID: {process.Id}, Path: {processPath}");
                                 return true;
                             }
@@ -110,26 +110,26 @@ namespace Desktop_Frames
                         else
                         {
                             // Can't compare paths, but same process name - likely another instance
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                                 $"SingleInstanceChecker: Found potential duplicate process - PID: {process.Id} (path comparison unavailable)");
                             return true;
                         }
                     }
                     catch (Exception ex)
                     {
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                             $"SingleInstanceChecker: Error checking process {process.Id}: {ex.Message}");
                         // Continue checking other processes
                     }
                 }
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                     "SingleInstanceChecker: No other instances found - this is the first instance");
                 return false;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Error checking for other instances: {ex.Message}");
                 // On error, assume no other instances (safer to continue than exit)
                 return false;
@@ -145,7 +145,7 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                     "SingleInstanceChecker: Handling duplicate instance - writing registry trigger");
 
                 // Write trigger to activate effect in existing instance
@@ -153,12 +153,12 @@ namespace Desktop_Frames
 
                 if (triggerWritten)
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                         "SingleInstanceChecker: Registry trigger written successfully - exiting duplicate instance");
                 }
                 else
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Startup,
                         "SingleInstanceChecker: Failed to write registry trigger - still exiting duplicate instance");
                 }
 
@@ -169,7 +169,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Error handling duplicate instance: {ex.Message}");
                 return false; // Still exit on error
             }
@@ -184,7 +184,7 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Startup,
                     "SingleInstanceChecker: Starting single instance check");
 
                 // Initialize if not already done
@@ -198,20 +198,20 @@ namespace Desktop_Frames
 
                 if (anotherInstanceRunning)
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                         "SingleInstanceChecker: Another instance detected - handling as duplicate");
                     return HandleDuplicateInstance();
                 }
                 else
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                         "SingleInstanceChecker: This is the first instance - continuing startup");
                     return true;
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Startup,
                     $"SingleInstanceChecker: Critical error in CheckAndHandle: {ex.Message}");
                 // On critical error, allow application to continue (safer than unexpected exit)
                 return true;
@@ -244,7 +244,7 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Startup,
                     "SingleInstanceChecker: Running test simulation");
 
                 string results = $"Current Process Info: {GetProcessInfo()}\n";

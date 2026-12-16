@@ -9,9 +9,10 @@ Desktop Frames + creates its configuration on first launch. For normal per-profi
 | `AppOptions.json` beside the executable | Shared preferences such as language, hotkeys, logging, and the instance policy. Its `Profiles` section holds the profile list, active profile, and profile-switch rules. |
 | `Profiles/<name>/options.json` | Individual preferences for that profile, including appearance, snap gaps, and Smart Desktop options. |
 | `MasterOptions.json` beside the executable | Optional unified preferences for every profile, including shared startup preferences. |
+| `GlassPresets.json` beside the executable | Custom glass presets shared by the installation. Use Glass FX Creator to edit them. |
 | `AppOptions.json.bak` | The previous valid shared settings after an update to `AppOptions.json`. |
 
-Settings that belong to Windows, such as startup and desktop context-menu registrations, still use the registry.
+Settings that belong to Windows, such as startup and desktop context-menu registrations, still use the registry. After moving a portable installation, use **Start with Windows** in **Options → General** to register the intended copy. The app asks before replacing another copy's startup entry.
 
 ## Use one set of options for all profiles
 
@@ -28,6 +29,8 @@ The first launch after updating copies the old `ProfileOptions.json` metadata an
 - A missing or damaged `AppOptions.json` can be restored from `AppOptions.json.bak` when available. If a missing file has no backup, the app can create it from legacy settings. When recovery is unavailable, the app keeps the damaged file and uses the available legacy settings.
 - A missing profile `options.json` is recreated with defaults. A damaged one is kept while the profile uses defaults plus the shared preferences.
 - If `MasterOptions.json` is unreadable, the app keeps it and uses the available application and profile settings.
+
+Profile backup restores use the saved frame positions. **Snapshots** in **Options → Desktop & Layout** are for saving and restoring arrangements, including a recovery snapshot when a monitor is missing at startup.
 
 ## Advanced values
 

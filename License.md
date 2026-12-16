@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2025-2026 LIMBO666
+Copyright (c) 2025-2026 Nikos Georgousis (LIMBO666)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,4 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 This project includes code originally developed by HakanKokcu as part of the BirdyFences project, which was licensed under the MIT License at the time of this project's creation.
+
+The [original BirdyFences MIT notice](Code/Licenses/BirdyFences-MIT.txt) and [Markdig license](Code/Licenses/Markdig-LICENSE.txt) are included with the source.
 

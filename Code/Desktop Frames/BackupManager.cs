@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,20 +31,14 @@ namespace Desktop_Frames
         private static readonly Dictionary<string, Thickness> _originalBorderThicknesses = new Dictionary<string, Thickness>();
         private static readonly Dictionary<string, Effect> _originalEffects = new Dictionary<string, Effect>();
 
-        // Manage last deleted frame restoration
-        private static string _lastDeletedFolderPath;
-        private static dynamic _lastDeletedFrame;
-        private static bool _isRestoreAvailable;
         private static System.Windows.Threading.DispatcherTimer _autoBackupTimer;
-		#endregion
-
-		#region Public Properties
-		// Gets whether a restore operation is available for the last deleted frame
-		public static bool IsRestoreAvailable => _isRestoreAvailable;
-
-		// Gets the path to the last deleted frame backup folder
-		public static string LastDeletedFolderPath => _lastDeletedFolderPath;
         #endregion
+
+        public static bool IsRestoreAvailable =>
+            File.Exists(DeletedFrameRecovery.ManifestPath(ProfileManager.CurrentProfileDir));
+
+        internal static JToken? SnapshotPendingDeletedFrame(string profile) =>
+            DeletedFrameRecovery.ReadFrame(profile);
 
         #region Public UI Helpers (NEW)
 
@@ -56,7 +51,7 @@ namespace Desktop_Frames
             {
                 string path = ProfileManager.GetProfileFilePath("Backups");
                 if (!Directory.Exists(path)) Directory.CreateDirectory(path);
-                Process.Start("explorer.exe", path);
+                using var explorer = Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
             }
             catch (Exception ex)
             {
@@ -91,65 +86,25 @@ namespace Desktop_Frames
         #endregion
 
         #region Restore Operations
-
         public static void RestoreLastDeletedFrame()
         {
             try
             {
-                if (!_isRestoreAvailable || string.IsNullOrEmpty(_lastDeletedFolderPath) || _lastDeletedFrame == null)
+                var restored = DeletedFrameRecovery.Restore(ProfileManager.CurrentProfileDir);
+                if (restored == null)
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, "No frame available to restore");
                     MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgNoFrameToRestore, Strings.DlgRestore);
                     return;
                 }
-
-				LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Restoring last deleted frame: {_lastDeletedFrame.Title}");
-
-				// Restore shortcuts if they exist
-				if (Directory.Exists(_lastDeletedFolderPath))
-                {
-                    var shortcutFiles = Directory.GetFiles(_lastDeletedFolderPath, "*.lnk");
-
-                    // FIX: Use Profile Path for Shortcuts
-                    string shortcutsDir = ProfileManager.GetProfileFilePath("Shortcuts");
-
-                    // Ensure shortcuts directory exists
-                    if (!Directory.Exists(shortcutsDir))
-                    {
-                        Directory.CreateDirectory(shortcutsDir);
-                    }
-
-                    foreach (var shortcutFile in shortcutFiles)
-                    {
-                        string destinationPath = Path.Combine(shortcutsDir, Path.GetFileName(shortcutFile));
-                        File.Copy(shortcutFile, destinationPath, true);
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.ImportExport, $"Restored shortcut: {Path.GetFileName(shortcutFile)}");
-                    }
-                }
-
-				// Restore frame data to the main frame collection
-				var FrameData = Framemanager.GetFrameData();
-                FrameData.Add(_lastDeletedFrame);
-                FrameDataManager.SaveFrameData();
-
-				// Create the frame UI
-				Framemanager.CreateFrame(_lastDeletedFrame, new TargetChecker(1000));
-
-                // Clear backup state
-                _lastDeletedFrame = null;
-                _isRestoreAvailable = false;
-
-                // Update heart context menus to reflect restored state
+                Framemanager.OpenWorkspaceFrame(restored);
                 Framemanager.UpdateAllHeartContextMenus();
-
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, "Last deleted frame restored successfully");
             }
-			catch (Exception ex)
-			{
-				LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Error restoring last deleted frame: {ex.Message}");
-				MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgRestoreFrameFailed", ex.Message), Strings.DlgRestoreError);
-			}
-		}
+            catch (Exception ex)
+            {
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Error restoring last deleted frame: {ex.Message}");
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgRestoreFrameFailed", ex.Message), Strings.DlgRestoreError);
+            }
+        }
         #endregion
 
         #region Frame Export/Import Operations
@@ -195,7 +150,10 @@ namespace Desktop_Frames
                 Directory.CreateDirectory(exportFolder);
 
                 // 1. Save Metadata
-                string frameJson = JsonConvert.SerializeObject(frame, Formatting.Indented);
+                var exportRecord = JObject.FromObject((object)frame);
+                if (exportRecord.Value<string>("ItemsType") == "Portal" && PortalPaths.Home(exportRecord) is { } home)
+                    PortalPaths.Assign(exportRecord, home);
+                string frameJson = exportRecord.ToString(Formatting.Indented, Array.Empty<Newtonsoft.Json.JsonConverter>());
                 File.WriteAllText(Path.Combine(exportFolder, "frame.json"), frameJson);
 
                 // 2. Copy Shortcuts (TAB-AWARE FIX)
@@ -212,7 +170,7 @@ namespace Desktop_Frames
                         foreach (var item in items)
                         {
                             string filename = item["Filename"]?.ToString();
-                            if (!string.IsNullOrEmpty(filename))
+                            if (!string.IsNullOrEmpty(filename) && !FrameCommandItem.IsInternal(filename))
                             {
                                 // FIX: Resolve source path from Profile
                                 string sourcePath = Path.Combine(ProfileManager.CurrentProfileDir, filename);
@@ -237,19 +195,12 @@ namespace Desktop_Frames
                     var mainItems = frame.Items as JArray;
                     if (mainItems != null) CopyItems(mainItems);
 
-                    // B. Copy Tab Items (The Fix)
-                    bool tabsEnabled = frame.TabsEnabled?.ToString().ToLower() == "true";
-                    if (tabsEnabled)
+                    // Include saved tab items even if tabs are currently off.
+                    object? savedTabs = frame is JObject json ? json["Tabs"] :
+                        frame is IDictionary<string, object> fields && fields.TryGetValue("Tabs", out var value) ? value : null;
+                    if (savedTabs is JArray tabs)
                     {
-                        var tabs = frame.Tabs as JArray;
-                        if (tabs != null)
-                        {
-                            foreach (var tab in tabs)
-                            {
-                                var tabItems = tab["Items"] as JArray;
-                                if (tabItems != null) CopyItems(tabItems);
-                            }
-                        }
+                        foreach (var tab in tabs) CopyItems(tab["Items"] as JArray);
                     }
 
                     LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.ImportExport, $"Copied {copiedShortcuts} total shortcuts to export");
@@ -273,255 +224,98 @@ namespace Desktop_Frames
             }
         }
 
-        public static void ImportFrame()
+        internal static bool IsImportingFrame { get; private set; }
+
+        public static async void ImportFrame()
         {
-            Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = Cursors.Wait);
+            if (IsImportingFrame) return;
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, "Starting frame import process");
-
-                string exeDir = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
-				string exportsDir = Path.Combine(exeDir, "Exports");
-
-                var openDialog = new Microsoft.Win32.OpenFileDialog
+                string exportsDir = Path.Combine(AppContext.BaseDirectory, "Exports");
+                var dialog = new Microsoft.Win32.OpenFileDialog
                 {
-                    Filter = "Frame Files|*.frame;*.fence", // SUPPORT BOTH EXTENSIONS
-                    DefaultExt = ".frame", // DEFAULT TO NEW
-                    InitialDirectory = Directory.Exists(exportsDir) ? exportsDir : exeDir,
+                    Filter = "Frame Files|*.frame;*.fence",
+                    DefaultExt = ".frame",
+                    InitialDirectory = Directory.Exists(exportsDir) ? exportsDir : AppContext.BaseDirectory,
                     Title = Strings.BackupSelectExportFile
                 };
-
-                if (openDialog.ShowDialog() != true) return;
-
-                string selectedFile = openDialog.FileName;
-                string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-                Directory.CreateDirectory(tempDir);
-
-                try
-                {
-                    ZipFile.ExtractToDirectory(selectedFile, tempDir);
-
-                    // Check for new (frame.json) and legacy (fence.json) internal files
-                    string frameJsonPath = Path.Combine(tempDir, "frame.json");
-                    if (!File.Exists(frameJsonPath))
-                    {
-                        frameJsonPath = Path.Combine(tempDir, "fence.json");
-                    }
-                    if (!File.Exists(frameJsonPath)) throw new FileNotFoundException("Invalid export: missing frame data file");
-
-                    string jsonContent = File.ReadAllText(frameJsonPath);
-
-                    // KISS SCRUBBER: Neutralize legacy ghost keys before the app touches it
-                    jsonContent = jsonContent.Replace("\"FenceBorderColor\"", "\"FrameBorderColor\"");
-                    jsonContent = jsonContent.Replace("\"frameBorderColor\"", "\"FrameBorderColor\"");
-                    jsonContent = jsonContent.Replace("\"FenceBorderThickness\"", "\"FrameBorderThickness\"");
-                    jsonContent = jsonContent.Replace("\"frameBorderThickness\"", "\"FrameBorderThickness\"");
-
-                    dynamic importedFrame = JsonConvert.DeserializeObject<JObject>(jsonContent);
-                    if (importedFrame == null) throw new InvalidDataException("Invalid JSON data");
-
-                    // New ID to avoid conflicts
-                    string newId = Guid.NewGuid().ToString();
-                    importedFrame["Id"] = newId;
-
-                    // Handle Shortcuts (TAB-AWARE FIX)
-                    if (importedFrame.ItemsType?.ToString() == "Data")
-                    {
-                        string sourceShortcuts = Path.Combine(tempDir, "Shortcuts");
-
-                        // FIX: Target current Profile Shortcuts folder
-                        string destShortcuts = ProfileManager.GetProfileFilePath("Shortcuts");
-
-                        if (Directory.Exists(sourceShortcuts))
-                        {
-                            if (!Directory.Exists(destShortcuts)) Directory.CreateDirectory(destShortcuts);
-
-                            foreach (string srcPath in Directory.GetFiles(sourceShortcuts))
-                            {
-                                string fileName = Path.GetFileName(srcPath);
-                                string destPath = Path.Combine(destShortcuts, fileName);
-
-                                // Handle collisions
-                                int counter = 1;
-                                while (File.Exists(destPath))
-                                {
-                                    string tempName = $"{Path.GetFileNameWithoutExtension(fileName)} ({counter++}){Path.GetExtension(fileName)}";
-                                    destPath = Path.Combine(destShortcuts, tempName);
-                                }
-
-                                File.Copy(srcPath, destPath);
-                                string finalFileName = Path.GetFileName(destPath);
-
-                                // Update References Helper
-                                void UpdateReferences(JArray items)
-                                {
-                                    if (items == null) return;
-                                    // Find items that matched the ORIGINAL filename (fileName)
-                                    // Update them to the NEW filename (finalFileName)
-                                    foreach (var item in items)
-                                    {
-                                        string itemFile = Path.GetFileName(item["Filename"]?.ToString() ?? "");
-                                        if (itemFile.Equals(fileName, StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            item["Filename"] = Path.Combine("Shortcuts", finalFileName);
-                                        }
-                                    }
-                                }
-
-                                // 1. Update Main Items
-                                UpdateReferences(importedFrame.Items as JArray);
-
-                                // 2. Update Tab Items (The Fix)
-                                var tabs = importedFrame.Tabs as JArray;
-                                if (tabs != null)
-                                {
-                                    foreach (var tab in tabs)
-                                    {
-                                        UpdateReferences(tab["Items"] as JArray);
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Add and Create
-                    var FrameData = Framemanager.GetFrameData();
-                    FrameData.Add(importedFrame);
-                    Framemanager.CreateFrame(importedFrame, new TargetChecker(1000));
-                    FrameDataManager.SaveFrameData();
-
-                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgFrameImported, Strings.DlgImportComplete);
-                }
-                finally
-                {
-                    if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
-                }
+                if (dialog.ShowDialog() == true) await ImportFrameFileAsync(dialog.FileName, null);
             }
+            catch (Exception ex) { ReportFrameImportError(ex); }
+        }
+
+        internal static async Task ImportFrameFileAsync(string path, NonActivatingWindow? dropTarget)
+        {
+            if (IsImportingFrame) return;
+            IsImportingFrame = true;
+            var dispatcher = Application.Current.Dispatcher;
+            try
+            {
+                var destinationFrames = FrameDataManager.FrameData;
+                string profile = ProfileManager.CurrentProfileDir;
+                string profileName = ProfileManager.CurrentProfileName;
+                var package = await Task.Run(() => FramePackageImport.Read(path)).ConfigureAwait(false);
+                await dispatcher.InvokeAsync(() =>
+                {
+                    void CheckProfile()
+                    {
+                        if (!ReferenceEquals(destinationFrames, FrameDataManager.FrameData) ||
+                            !ProfileBackupStorage.SameDirectory(profile, ProfileManager.CurrentProfileDir))
+                            throw new InvalidOperationException(Strings.Get("FrameImportProfileChanged"));
+                    }
+
+                    CheckProfile();
+                    if (dropTarget != null)
+                    {
+                        string message = Strings.Get("FrameImportConfirm", package.Title, profileName);
+                        if (package.PortalTarget is { } folder) message += Environment.NewLine + Environment.NewLine + folder;
+                        if (!MessageBoxesManager.ShowActionConfirmation(message, Strings.DlgConfirmImport,
+                            Strings.Get("FrameImportAction"))) return;
+                        CheckProfile();
+                    }
+                    if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
+
+                    double scale = Framemanager.GetDesktopDpiScale();
+                    static Rect ToFrameUnits(System.Drawing.Rectangle area, double scale) =>
+                        new(area.Left / scale, area.Top / scale, area.Width / scale, area.Height / scale);
+
+                    var screens = System.Windows.Forms.Screen.AllScreens;
+                    var workAreas = screens.Select(screen => ToFrameUnits(screen.WorkingArea, scale)).ToArray();
+                    var fallback = screens.FirstOrDefault(screen => screen.Primary);
+                    if (dropTarget is { IsVisible: true })
+                    {
+                        var handle = new System.Windows.Interop.WindowInteropHelper(dropTarget).Handle;
+                        if (handle != IntPtr.Zero) fallback = System.Windows.Forms.Screen.FromHandle(handle);
+                    }
+                    Rect fallbackArea = fallback == null ? SystemParameters.WorkArea : ToFrameUnits(fallback.WorkingArea, scale);
+                    var frame = package.Save(profile, workAreas, fallbackArea);
+                    try { Framemanager.OpenWorkspaceFrame(frame); }
+                    catch (Exception ex)
+                    {
+                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Imported frame was saved but could not display: {ex}");
+                        MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("FrameImportSavedButClosed"), Strings.DlgImportError);
+                        return;
+                    }
+                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgFrameImported, Strings.DlgImportComplete);
+                }).Task.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (dispatcher.HasShutdownStarted) { }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Import failed: {ex.Message}");
-                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgImportFrameFailed", ex.Message), Strings.DlgImportError);
+                if (!dispatcher.HasShutdownStarted)
+                    await dispatcher.InvokeAsync(() => ReportFrameImportError(ex)).Task.ConfigureAwait(false);
             }
             finally
             {
-                Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = null);
+                if (!dispatcher.HasShutdownStarted)
+                    await dispatcher.InvokeAsync(() => IsImportingFrame = false).Task.ConfigureAwait(false);
             }
         }
 
-        #endregion
-
-        #region Deletion Backup Management
-
-        public static void BackupDeletedFrame(dynamic frame)
-		{
-			try
-			{
-				LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Creating deletion backup for frame: {frame.Title}");
-
-				// FIX: Use Profile Path
-				_lastDeletedFolderPath = ProfileManager.GetProfileFilePath("Last Frame Deleted");
-
-                if (!Directory.Exists(_lastDeletedFolderPath))
-                {
-                    Directory.CreateDirectory(_lastDeletedFolderPath);
-                }
-
-                // Clear previous backup files
-                foreach (var file in Directory.GetFiles(_lastDeletedFolderPath))
-                {
-                    File.Delete(file);
-                }
-
-                _lastDeletedFrame = frame;
-                _isRestoreAvailable = true;
-
-                // Backup shortcuts for Data frames
-                if (frame.ItemsType?.ToString() == "Data")
-                {
-                    int backedUpShortcuts = 0;
-
-                    void BackupItems(JArray items)
-                    {
-                        if (items == null) return;
-                        foreach (var item in items)
-                        {
-                            string itemFilePath = item["Filename"]?.ToString();
-                            if (!string.IsNullOrEmpty(itemFilePath))
-                            {
-                                string fullSourcePath = Path.IsPathRooted(itemFilePath)
-                                    ? itemFilePath
-                                    : Path.Combine(ProfileManager.CurrentProfileDir, itemFilePath);
-
-                                if (File.Exists(fullSourcePath))
-                                {
-                                    string destPath = Path.Combine(_lastDeletedFolderPath, Path.GetFileName(itemFilePath));
-                                    if (!File.Exists(destPath))
-                                    {
-                                        File.Copy(fullSourcePath, destPath, true);
-                                        backedUpShortcuts++;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // 1. Backup Main Items
-                    var mainItems = frame.Items as JArray;
-                    if (mainItems != null) BackupItems(mainItems);
-
-                    // 2. Backup Tab Items
-                    bool tabsEnabled = frame.TabsEnabled?.ToString().ToLower() == "true";
-                    if (tabsEnabled)
-                    {
-                        var tabs = frame.Tabs as JArray;
-                        if (tabs != null)
-                        {
-                            foreach (var tab in tabs)
-                            {
-                                var tabItems = tab["Items"] as JArray;
-                                if (tabItems != null) BackupItems(tabItems);
-                            }
-                        }
-                    }
-                }
-
-                string frameJsonPath = Path.Combine(_lastDeletedFolderPath, "frame.json");
-                File.WriteAllText(frameJsonPath, JsonConvert.SerializeObject(frame, Formatting.Indented));
-
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Deletion backup completed for frame '{frame.Title}'");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Error creating deletion backup: {ex.Message}");
-            }
-        }
-
-        public static void CleanLastDeletedFolder()
+        private static void ReportFrameImportError(Exception ex)
         {
-            try
-            {
-                _lastDeletedFolderPath = ProfileManager.GetProfileFilePath("Last Frame Deleted");
-
-                if (Directory.Exists(_lastDeletedFolderPath))
-                {
-                    foreach (var file in Directory.GetFiles(_lastDeletedFolderPath))
-                    {
-                        File.Delete(file);
-                    }
-                }
-                else
-                {
-                    Directory.CreateDirectory(_lastDeletedFolderPath);
-                }
-
-                _isRestoreAvailable = false;
-                _lastDeletedFrame = null;
-                Framemanager.UpdateAllHeartContextMenus();
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Error cleaning last deleted folder: {ex.Message}");
-            }
+            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Import failed: {ex.Message}");
+            MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgImportFrameFailed", ex.Message), Strings.DlgImportError);
         }
 
         #endregion
@@ -596,7 +390,7 @@ namespace Desktop_Frames
                 string backupFolderName = $"{timestamp}_backup_auto";
 
                 // This calls CreateBackup which resolves Profile Path dynamically
-                CreateBackup(backupFolderName, silent: true);
+                if (!TryCreateBackup(backupFolderName, silent: true)) return;
 
                 // Update last run date (saves to Active Profile or Master)
                 SettingsManager.LastAutoBackupDate = DateTime.Now;
@@ -610,156 +404,78 @@ namespace Desktop_Frames
             }
         }
 
-        // Refactored Helper: Centralizes the actual backup work
-        public static void CreateBackup(string folderName, bool silent = false)
+        public static void CreateBackup(string folderName, bool silent = false) =>
+            TryCreateBackup(folderName, silent);
+
+        internal static bool TryCreateBackup(string folderName, bool silent, bool showSuccess = true)
         {
-            // KISS: Instantly trigger the Windows "Wait/Processing" cursor
             Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = Cursors.Wait);
             try
             {
-                // SOURCE: Profile Directory (Dynamic)
-                string jsonFilePath = ProfileManager.GetProfileFilePath("frames.json");
-                string optionsFilePath = ProfileManager.GetProfileFilePath("options.json");
-                string shortcutsFolderPath = ProfileManager.GetProfileFilePath("Shortcuts");
-
-                // DEST: Profile Directory -> Backups
-                string backupsFolderPath = ProfileManager.GetProfileFilePath("Backups");
-                string backupFolderPath = Path.Combine(backupsFolderPath, folderName);
-
-                if (!Directory.Exists(backupsFolderPath))
-                {
-                    Directory.CreateDirectory(backupsFolderPath);
-                }
-                Directory.CreateDirectory(backupFolderPath);
-
-                // 1. Copy frames.json
-                string backupJsonFilePath = Path.Combine(backupFolderPath, "frames.json");
-                if (File.Exists(jsonFilePath))
-                {
-                    File.Copy(jsonFilePath, backupJsonFilePath, true);
-                }
-
-                // 2. Copy options.json
-                string backupOptionsFilePath = Path.Combine(backupFolderPath, "options.json");
-                if (File.Exists(optionsFilePath))
-                {
-                    File.Copy(optionsFilePath, backupOptionsFilePath, true);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.ImportExport, "Backed up options.json");
-                }
-
-                // 3. Copy Shortcuts Folder
-                string backupShortcutsFolderPath = Path.Combine(backupFolderPath, "Shortcuts");
-                if (Directory.Exists(shortcutsFolderPath))
-                {
-                    Directory.CreateDirectory(backupShortcutsFolderPath);
-                    CopyDirectory(shortcutsFolderPath, backupShortcutsFolderPath);
-                }
-
-                if (!silent)
-                {
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: !silent)) return false;
+                Layouts.LayoutManager.FlushWindowEdits();
+                string path = ProfileBackupStorage.Create(ProfileManager.CurrentProfileDir, folderName, LogBackupCleanupIssue);
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Backup completed: {path}");
+                if (!silent && showSuccess)
                     MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgBackupDone, Strings.DlgBackup);
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Manual backup finished: {backupFolderPath}");
-                }
+                return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"CreateBackup error: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"CreateBackup error: {ex}");
                 if (!silent)
-                {
                     MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgBackupFailed", ex.Message), Strings.DlgError);
-                }
+                return false;
             }
             finally
             {
-                // KISS: Guarantee the cursor returns to normal, even on failure
                 Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = null);
             }
         }
-        public static void RestoreFromBackup(string backupFolder)
+
+        public static void RestoreFromBackup(string backupFolder) => TryRestoreFromBackup(backupFolder);
+
+        internal static bool TryRestoreFromBackup(string backupFolder)
         {
+            string profile = ProfileManager.CurrentProfileDir;
+            bool restartRequired;
             Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = Cursors.Wait);
             try
             {
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Starting restore from backup: {backupFolder}");
+                ProfileBackupStorage.ReadFrames(backupFolder, profile);
+                restartRequired = File.Exists(Path.Combine(backupFolder, "options.json")) &&
+                    MessageBoxesManager.ShowCustomYesNoMessageBox(Strings.MsgConfirmRestoreSettings, Strings.DlgRestoreSettings);
 
-                // Check for new frames.json, fallback to legacy fences.json if it's an old backup
-                string backupFramesPath = Path.Combine(backupFolder, "frames.json");
-                if (!File.Exists(backupFramesPath))
-                {
-                    backupFramesPath = Path.Combine(backupFolder, "fences.json");
-                }
-                string backupShortcutsPath = Path.Combine(backupFolder, "Shortcuts");
+                if (!ProfileBackupStorage.SameDirectory(profile, ProfileManager.CurrentProfileDir))
+                    throw new InvalidOperationException("The active profile changed while Restore was open. Try again in the intended profile.");
+                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return false;
+                Layouts.LayoutManager.FlushWindowEdits();
 
-                if (!File.Exists(backupFramesPath) || !Directory.Exists(backupShortcutsPath))
-                {
-                    string errorMsg = "Invalid backup folder - missing required files.";
-                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(errorMsg, "Restore Error");
-                    return;
-                }
-
-                if (!NoteFramemanager.TryFlushPendingNotes(showError: true)) return;
-
-                bool restartRequired = false;
-
-                // 2. Handle options.json
-                string backupOptionsPath = Path.Combine(backupFolder, "options.json");
-                if (File.Exists(backupOptionsPath))
-                {
-                    bool restoreSettings = MessageBoxesManager.ShowCustomYesNoMessageBox(
-                        Strings.MsgConfirmRestoreSettings,
-                        Strings.DlgRestoreSettings);
-
-                    if (restoreSettings)
-                    {
-                        try
-                        {
-                            string currentOptionsPath = ProfileManager.GetProfileFilePath("options.json");
-                            File.Copy(backupOptionsPath, currentOptionsPath, true);
-                            LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, "Restored options.json");
-                            restartRequired = true;
-                        }
-                        catch (Exception ex)
-                        {
-                            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.ImportExport, $"Failed to restore options.json: {ex.Message}");
-                        }
-                    }
-                }
-
-                // 3. Clear & Copy Data
-                string currentFramesPath = ProfileManager.GetProfileFilePath("frames.json");
-                string currentShortcutsPath = ProfileManager.GetProfileFilePath("Shortcuts");
-
-                var FrameData = Framemanager.GetFrameData();
-                FrameData?.Clear();
-
-                // KISS SCRUBBER: Read backup, sanitize legacy keys, and write to new format
-                string backupContent = File.ReadAllText(backupFramesPath);
-                backupContent = backupContent.Replace("\"FenceBorderColor\"", "\"FrameBorderColor\"");
-                backupContent = backupContent.Replace("\"frameBorderColor\"", "\"FrameBorderColor\"");
-                backupContent = backupContent.Replace("\"FenceBorderThickness\"", "\"FrameBorderThickness\"");
-                backupContent = backupContent.Replace("\"frameBorderThickness\"", "\"FrameBorderThickness\"");
-
-                File.WriteAllText(currentFramesPath, backupContent);
-
-                if (Directory.Exists(currentShortcutsPath))
-                {
-                    Directory.Delete(currentShortcutsPath, true);
-                }
-                Directory.CreateDirectory(currentShortcutsPath);
-                BackupManager.CopyDirectory(backupShortcutsPath, currentShortcutsPath);
-
+                string? recovery = ProfileBackupStorage.Restore(profile, backupFolder, restartRequired, LogBackupCleanupIssue);
+                Layouts.LayoutManager.InvalidateAfterBackupRestore();
+                Framemanager.GetFrameData()?.Clear();
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, "Files restored successfully.");
+                if (recovery != null)
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.ImportExport, $"Previous profile data retained in: {recovery}");
+            }
+            catch (Exception ex)
+            {
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Restore failed: {ex}");
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgRestoreFailed", ex.Message), Strings.DlgRestoreError);
+                return false;
+            }
+            finally
+            {
+                Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = null);
+            }
 
-                if (restartRequired)
+            if (restartRequired)
+            {
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgGlobalSettingsRestored, Strings.DlgRestartRequired);
+                try
                 {
-                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(
-                        Strings.MsgGlobalSettingsRestored,
-                        Strings.DlgRestartRequired);
-
                     string appPath = Process.GetCurrentProcess().MainModule.FileName;
-
-                    // Spawns a hidden command prompt that waits ~2 seconds before launching the app.
-                    // UseShellExecute = false explicitly prevents the child cmd.exe from inheriting the Single-Instance Mutex.
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = "cmd.exe",
@@ -768,26 +484,24 @@ namespace Desktop_Frames
                         CreateNoWindow = true,
                         UseShellExecute = false
                     });
-
-                    // OS-LEVEL TERMINATION: Bypasses .NET finalizers and WPF dispatchers entirely. 
-                    // Guarantees the old instance is instantly destroyed and cannot deadlock.
                     Process.GetCurrentProcess().Kill();
                 }
-                else
+                catch (Exception ex)
                 {
-                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgRestoreDone, Strings.DlgRestore);
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Restart after restore failed: {ex}");
+                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgRestoreFailed", ex.Message), Strings.DlgRestartRequired);
                 }
             }
-            catch (Exception ex)
+            else
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.ImportExport, $"Restore failed: {ex.Message}");
-                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgRestoreFailed", ex.Message), Strings.DlgError);
+                MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgRestoreDone, Strings.DlgRestore);
             }
-            finally
-            {
-                Application.Current?.Dispatcher.Invoke(() => Mouse.OverrideCursor = null);
-            }
+
+            return true;
         }
+
+        private static void LogBackupCleanupIssue(string message) =>
+            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.ImportExport, message);
         #endregion
     }
 }

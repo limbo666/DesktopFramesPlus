@@ -40,6 +40,7 @@ namespace Desktop_Frames
         private static bool _isCurrentlyHidden = false;
         private static bool _isShuttingDown = false; // --- NEW: Shutdown Lock ---
         private static Window _dotWindow;
+        internal static event Action? VisibilityChanged;
 
         public static void Initialize()
         {
@@ -53,7 +54,7 @@ namespace Desktop_Frames
             }
 
             // Safety net: Ensure we restore icons if the program crashes
-            AppDomain.CurrentDomain.ProcessExit += (s, e) => RestoreOriginalState();
+            AppDomain.CurrentDomain.ProcessExit += (s, e) => RestoreOriginalState(hideDot: false);
 
             // --- BUG FIX: Graceful Shutdown Trap ---
             // Catch normal WPF application shutdown (like quitting from the tray icon)
@@ -88,6 +89,12 @@ namespace Desktop_Frames
             return IntPtr.Zero;
         }
 
+        internal static bool? ReadDesktopIconVisibility()
+        {
+            IntPtr listView = GetDesktopListView();
+            return listView == IntPtr.Zero ? null : IsWindowVisible(listView);
+        }
+
         public static void SetDesktopIconsVisible(bool visible)
         {
             // --- BUG FIX: Prevent late-firing hide commands from executing during app teardown ---
@@ -101,6 +108,7 @@ namespace Desktop_Frames
                 ShowWindow(listView, visible ? SW_SHOW : SW_HIDE);
                 _isCurrentlyHidden = !visible;
                 UpdateDotVisibility();
+                VisibilityChanged?.Invoke();
             }
         }
 
@@ -109,7 +117,9 @@ namespace Desktop_Frames
             SetDesktopIconsVisible(_isCurrentlyHidden); // Flip the state
         }
 
-        public static void RestoreOriginalState()
+        public static void RestoreOriginalState() => RestoreOriginalState(hideDot: true);
+
+        private static void RestoreOriginalState(bool hideDot)
         {
             if (_isInitialized)
             {
@@ -129,7 +139,7 @@ namespace Desktop_Frames
 
                     ShowWindow(listView, finalState ? SW_SHOW : SW_HIDE);
                 }
-                HideDot();
+                if (hideDot) HideDot();
             }
         }
 
@@ -212,9 +222,10 @@ namespace Desktop_Frames
         private static void HideDot()
         {
             // --- BUG FIX: Safety check for early startup or late shutdown ---
-            if (Application.Current == null || Application.Current.Dispatcher == null) return;
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted) return;
 
-            Application.Current.Dispatcher.Invoke(() =>
+            dispatcher.Invoke(() =>
             {
                 if (_dotWindow != null && _dotWindow.IsVisible)
                 {

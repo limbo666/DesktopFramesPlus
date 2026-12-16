@@ -22,7 +22,7 @@ internal sealed class AppOptionsStore
         "ProfilePrevKey", "ProfileNextModifier", "ProfileNextKey", "EnableFocusFrameHotkey",
         "FocusFrameModifier", "FocusFrameKey", "EnableSpotSearchHotkey", "SpotSearchModifier",
         "SpotSearchKey", "AltGrWarningShown", "IsLogEnabled", "MinLogLevel", "EnabledLogCategories",
-        "DeletePreviousLogOnStart", "EnableBackgroundValidationLogging"
+        "DeletePreviousLogOnStart", "EnableBackgroundValidationLogging", "LogCategoryVersion"
     });
 
     internal sealed record Snapshot(JObject Application, JObject Profiles, bool CanWrite, string? RecoveryNotice, JObject? MasterOptions)
@@ -91,14 +91,71 @@ internal sealed class AppOptionsStore
         WithLock(() =>
         {
             var master = ReadOptional(MasterFilePath) ?? throw new FileNotFoundException(null, MasterFilePath);
-            bool changed = false;
-            foreach (var change in changes.Properties())
+            if (MergeChanges(master, changes)) WriteAtomic(MasterFilePath, master);
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Writes profile and application patches under the same settings mutex.
+    /// If the application write fails, the store attempts to undo the profile write.
+    /// </summary>
+    /// <param name="profileFile">The active profile's options file.</param>
+    /// <param name="profileChanges">The settings to merge into the profile.</param>
+    /// <param name="appChanges">The settings to merge into AppOptions.</param>
+    /// <param name="hydrate">Whether to fill only missing profile keys.</param>
+    internal void UpdateSettings(string profileFile, JObject profileChanges, JObject appChanges, bool hydrate)
+    {
+        WithLock(() =>
+        {
+            var previousProfile = profileChanges.HasValues ? ReadOptional(profileFile) : null;
+            var profile = previousProfile ?? new JObject();
+            bool writeProfile = profileChanges.HasValues && (MergeChanges(profile, profileChanges, hydrate) || previousProfile == null);
+            // Resolve shared recovery data without writing it before the profile save.
+            string? recoveredFrom = null;
+            var root = appChanges.HasValues ? LoadWritable(out recoveredFrom, persistRecovery: false) : null;
+            bool writeShared = root?["Application"] is JObject application && MergeChanges(application, appChanges);
+            string? recovery = writeShared && writeProfile && previousProfile != null
+                ? $"{profileFile}.{Guid.NewGuid():N}.rollback" : null;
+
+            bool profileWritten = false;
+            try
             {
-                if (JToken.DeepEquals(master[change.Name], change.Value)) continue;
-                master[change.Name] = change.Value.DeepClone();
-                changed = true;
+                if (writeProfile)
+                {
+                    WriteAtomic(profileFile, profile, recovery);
+                    profileWritten = true;
+                }
+                if (writeShared) WriteAtomic(path, root!, recoveredFrom == null ? backupPath : null);
             }
-            if (changed) WriteAtomic(MasterFilePath, master);
+            catch (Exception saveError)
+            {
+                if (profileWritten)
+                {
+                    try
+                    {
+                        // Keep any intervening edit from outside Desktop Frames.
+                        if (!JToken.DeepEquals(ReadOptional(profileFile), profile))
+                            throw new IOException(recovery ?? profileFile);
+                        if (recovery == null) File.Delete(profileFile);
+                        else File.Replace(recovery, profileFile, null);
+                    }
+                    catch (Exception rollbackError) when (IsStorageError(rollbackError))
+                    {
+                        throw new AggregateException(saveError, rollbackError);
+                    }
+                }
+                throw;
+            }
+
+            if (recovery != null)
+            {
+                try { File.Delete(recovery); }
+                catch (Exception ex) when (IsStorageError(ex))
+                {
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Settings, $"Could not remove settings recovery file {recovery}: {ex.Message}");
+                }
+            }
             return true;
         });
     }
@@ -110,18 +167,26 @@ internal sealed class AppOptionsStore
             var root = LoadWritable(out _);
             var target = (JObject)root[section]!;
             bool changed = removeKey != null && target.Remove(removeKey);
-            foreach (var change in changes.Properties())
-            {
-                if (JToken.DeepEquals(target[change.Name], change.Value)) continue;
-                target[change.Name] = change.Value.DeepClone();
-                changed = true;
-            }
+            changed |= MergeChanges(target, changes);
             if (changed) WriteAtomic(path, root, backupPath);
             return true;
         });
     }
 
-    private JObject LoadWritable(out string? notice)
+    private static bool MergeChanges(JObject target, JObject changes, bool onlyMissing = false)
+    {
+        bool changed = false;
+        foreach (var change in changes.Properties())
+        {
+            if ((onlyMissing && target.ContainsKey(change.Name)) ||
+                JToken.DeepEquals(target[change.Name], change.Value)) continue;
+            target[change.Name] = change.Value.DeepClone();
+            changed = true;
+        }
+        return changed;
+    }
+
+    private JObject LoadWritable(out string? notice, bool persistRecovery = true)
     {
         notice = null;
         JObject? primary = null;
@@ -136,7 +201,7 @@ internal sealed class AppOptionsStore
         JObject? backup = ReadOptional(backupPath);
         if (IsSupported(backup) && backup != null)
         {
-            WriteAtomic(path, backup);
+            if (persistRecovery) WriteAtomic(path, backup);
             notice = backupPath;
             return backup;
         }
@@ -144,7 +209,7 @@ internal sealed class AppOptionsStore
             throw new InvalidDataException(path, unreadable);
 
         JObject migrated = ReadLegacy(tolerant: false);
-        WriteAtomic(path, migrated);
+        if (persistRecovery) WriteAtomic(path, migrated);
         return migrated;
     }
 
@@ -217,7 +282,7 @@ internal sealed class AppOptionsStore
         return token?.Type == JTokenType.Integer && BigInteger.TryParse(token.ToString(), out version);
     }
 
-    private T WithLock<T>(Func<T> operation)
+    internal T WithLock<T>(Func<T> operation)
     {
         using var mutex = new Mutex(false, mutexName);
         bool locked;
@@ -234,7 +299,7 @@ internal sealed class AppOptionsStore
         {
             using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var reader = new StreamReader(stream);
-            return JObject.Parse(reader.ReadToEnd());
+            return JsonData.ReadObject(reader);
         }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
@@ -253,7 +318,7 @@ internal sealed class AppOptionsStore
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
             {
-                byte[] bytes = Encoding.UTF8.GetBytes(data.ToString(Formatting.Indented));
+                byte[] bytes = Encoding.UTF8.GetBytes(data.ToString(Formatting.Indented, Array.Empty<Newtonsoft.Json.JsonConverter>()));
                 stream.Write(bytes);
                 stream.Flush(flushToDisk: true);
             }

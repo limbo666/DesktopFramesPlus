@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -67,7 +67,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Settings, $"Failed to increment msg count: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration, $"Failed to increment msg count: {ex.Message}");
             }
         }
 
@@ -101,52 +101,6 @@ namespace Desktop_Frames
 
         #endregion
 
-        #region Migration Methods
-
-        // Registry path for internal app settings/flags
-        private static readonly string SETTINGS_REGISTRY_KEY_PATH = @"SOFTWARE\Desktop_Frames_Plus\Settings";
-
-        public static bool IsStartupMigrated()
-        {
-            try
-            {
-                using (var key = Registry.CurrentUser.OpenSubKey(SETTINGS_REGISTRY_KEY_PATH))
-                {
-                    if (key != null)
-                    {
-                        var val = key.GetValue("StartupMigrated");
-                        return val != null && val.ToString() == "1";
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"RegistryHelper: Error checking migration flag: {ex.Message}");
-            }
-            return false;
-        }
-
-        public static void SetStartupMigrated()
-        {
-            try
-            {
-                using (var key = Registry.CurrentUser.CreateSubKey(SETTINGS_REGISTRY_KEY_PATH))
-                {
-                    if (key != null)
-                    {
-                        key.SetValue("StartupMigrated", "1", RegistryValueKind.String);
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "RegistryHelper: Startup migration flag set.");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"RegistryHelper: Error setting migration flag: {ex.Message}");
-            }
-        }
-
-        #endregion
-
         #region Public Methods
 
         /// <summary>
@@ -167,7 +121,7 @@ namespace Desktop_Frames
 
                         key.SetValue(TRIGGER_VALUE_NAME, triggerValue, RegistryValueKind.String);
 
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                             $"RegistryHelper: Wrote trigger value: {triggerValue}");
                         return true;
                     }
@@ -175,7 +129,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error writing trigger: {ex.Message}");
             }
 
@@ -194,7 +148,7 @@ namespace Desktop_Frames
                         if (value != null)
                         {
                             string triggerValue = value.ToString();
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                                 $"RegistryHelper: Found trigger value: {triggerValue}");
                             return triggerValue;
                         }
@@ -203,7 +157,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error checking trigger: {ex.Message}");
             }
 
@@ -222,7 +176,7 @@ namespace Desktop_Frames
                         if (value != null)
                         {
                             key.DeleteValue(TRIGGER_VALUE_NAME, throwOnMissingValue: false);
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                                 $"RegistryHelper: Deleted trigger value: {value}");
                         }
                     }
@@ -231,7 +185,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error deleting trigger: {ex.Message}");
                 return false;
             }
@@ -251,13 +205,13 @@ namespace Desktop_Frames
                 // ====================================================================
                 Registry.CurrentUser.DeleteSubKeyTree(@"SOFTWARE\Desktop_Fences_Plus\InstanceTrigger", throwOnMissingSubKey: false);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                     "RegistryHelper: Cleaned up registry key");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error cleaning registry: {ex.Message}");
                 return false;
             }
@@ -267,13 +221,13 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration,
                     "RegistryHelper: Starting registry operations test");
 
                 // Test write
                 if (!WriteTrigger())
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                         "RegistryHelper: Test failed - WriteTrigger returned false");
                     return false;
                 }
@@ -282,7 +236,7 @@ namespace Desktop_Frames
                 string triggerValue = CheckForTrigger();
                 if (string.IsNullOrEmpty(triggerValue))
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                         "RegistryHelper: Test failed - CheckForTrigger returned null/empty");
                     return false;
                 }
@@ -290,7 +244,7 @@ namespace Desktop_Frames
                 // Test delete
                 if (!DeleteTrigger())
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                         "RegistryHelper: Test failed - DeleteTrigger returned false");
                     return false;
                 }
@@ -299,18 +253,18 @@ namespace Desktop_Frames
                 string afterDelete = CheckForTrigger();
                 if (!string.IsNullOrEmpty(afterDelete))
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                         "RegistryHelper: Test failed - Trigger still exists after deletion");
                     return false;
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration,
                     "RegistryHelper: All registry operations test passed successfully");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Test failed with exception: {ex.Message}");
                 return false;
             }
@@ -329,7 +283,7 @@ namespace Desktop_Frames
                     if (key != null)
                     {
                         // Get current executable path
-                        string currentProgramPath = Assembly.GetEntryAssembly()?.Location ?? "";
+                        string currentProgramPath = Environment.ProcessPath ?? "";
 
                         // ProgramPath: Updates on each run
                         key.SetValue("ProgramPath", currentProgramPath, RegistryValueKind.String);
@@ -371,7 +325,7 @@ namespace Desktop_Frames
                             key.SetValue("EnPU", 0, RegistryValueKind.DWord);
                         }
 
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                             "RegistryHelper: Program management values set successfully");
                         return true;
                     }
@@ -379,7 +333,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error setting program management values: {ex.Message}");
             }
 
@@ -404,14 +358,14 @@ namespace Desktop_Frames
                         values["UnitID"] = key.GetValue("UnitID") ?? "";
                         values["EnPU"] = key.GetValue("EnPU") ?? 0;
 
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Integration,
                             "RegistryHelper: Program management values retrieved successfully");
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error retrieving program management values: {ex.Message}");
             }
 
@@ -444,13 +398,13 @@ namespace Desktop_Frames
                     writer.WriteLine("End of Registry Values");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Registry values exported to: {exportFilePath}");
                 return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration,
                     $"RegistryHelper: Error exporting registry values: {ex.Message}");
                 return false;
             }
@@ -485,19 +439,18 @@ namespace Desktop_Frames
         {
             try
             {
-                if (enable)
-                {
-                    UpdateRegistryPaths();
-                }
-                else
-                {
-                    Registry.CurrentUser.DeleteSubKeyTree(MENU_PATH, false);
-                }
+                ToggleContextMenuStrict(enable);
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Registry Error: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration, $"Registry Error: {ex.Message}");
             }
+        }
+
+        internal static void ToggleContextMenuStrict(bool enable)
+        {
+            if (enable) UpdateRegistryPaths();
+            else Registry.CurrentUser.DeleteSubKeyTree(MENU_PATH, false);
         }
 
         public static void RefreshContextMenuPath()
@@ -510,7 +463,7 @@ namespace Desktop_Frames
                     if (key != null)
                     {
                         UpdateRegistryPaths();
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "Context Menu path auto-healed to current location.");
+                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration, "Context Menu path auto-healed to current location.");
                     }
                 }
             }
@@ -544,8 +497,6 @@ namespace Desktop_Frames
 
         public static void PerformRenameMigration()
         {
-            string currentExePath = Process.GetCurrentProcess().MainModule.FileName;
-
             try
             {
                 // ====================================================================
@@ -569,28 +520,7 @@ namespace Desktop_Frames
                     }
                 }
 
-                // 2. Migrate Windows Startup Registry (Run Key)
-                using (Microsoft.Win32.RegistryKey runKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true))
-                {
-                    if (runKey != null)
-                    {
-                        bool hadOldStartup = false;
-                        string[] oldStartupNames = { "Desktop Fences +", "DesktopFences", "Desktop Fences" };
-
-                        foreach (string oldName in oldStartupNames)
-                        {
-                            if (runKey.GetValue(oldName) != null)
-                            {
-                                runKey.DeleteValue(oldName, false);
-                                hadOldStartup = true;
-                            }
-                        }
-
-                        if (hadOldStartup) runKey.SetValue("Desktop Frames +", $"\"{currentExePath}\"");
-                    }
-                }
-
-                // 3. Scrub Old Context Menus & Rebuild
+                // 2. Scrub Old Context Menus & Rebuild
                 string[] oldContextMenuKeys = {
                     @"Software\Classes\DesktopBackground\Shell\DesktopFences", // --- CRITICAL FIX: This accintenatly set 'DesktopFrames', which was deleting the NEW keys! ---
                     @"Directory\Background\shell\Desktop Fences +",
@@ -625,7 +555,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Rename Migration Failed: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Integration, $"Rename Migration Failed: {ex.Message}");
             }
         }
 

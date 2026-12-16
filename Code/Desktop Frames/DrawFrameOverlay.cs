@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Runtime.InteropServices; // Required for GetCursorPos
@@ -25,7 +26,9 @@ namespace Desktop_Frames
         internal struct Win32Point { public Int32 X; public Int32 Y; }
         // ------------------------------------------------
 
-        public DrawFrameOverlay()
+        public DrawFrameOverlay() : this(null) { }
+
+        internal DrawFrameOverlay(Rect? previewArea)
         {
             // 1. VIRTUAL SCREEN SETUP (Multi-Monitor Support)
             WindowStyle = WindowStyle.None;
@@ -45,13 +48,6 @@ namespace Desktop_Frames
             _canvas = new Canvas();
             Content = _canvas;
 
-        
-            _hintBox = MessageBoxesManager.CreateUnifiedMessage("Draw a box to create a Frame (Esc to cancel)");
-
-            _canvas.Children.Add(_hintBox);
-
- 
-
             _selectionRect = new Rectangle
             {
                 Stroke = Brushes.DeepSkyBlue,
@@ -60,6 +56,27 @@ namespace Desktop_Frames
                 Visibility = Visibility.Collapsed
             };
             _canvas.Children.Add(_selectionRect);
+
+            if (previewArea is Rect area)
+            {
+                Left = area.Left;
+                Top = area.Top;
+                Width = area.Width;
+                Height = area.Height;
+                ShowActivated = false;
+                Background = Brushes.Transparent;
+                SourceInitialized += (_, _) =>
+                {
+                    var handle = new WindowInteropHelper(this).Handle;
+                    const int extendedStyle = -20;
+                    const int noActivateAndClickThrough = 0x08000020;
+                    SetWindowLong(handle, extendedStyle, GetWindowLong(handle, extendedStyle) | noActivateAndClickThrough);
+                };
+                return;
+            }
+
+            _hintBox = MessageBoxesManager.CreateUnifiedMessage("Draw a box to create a Frame (Esc to cancel)");
+            _canvas.Children.Add(_hintBox);
 
             // 3. ROBUST POSITIONING (Using Windows API)
             this.Loaded += (s, e) =>
@@ -92,6 +109,25 @@ namespace Desktop_Frames
             this.MouseUp += OnMouseUp;
             this.KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
         }
+
+        internal void ShowPreview(Rect bounds)
+        {
+            if (bounds.IsEmpty || bounds.Width == 0 || bounds.Height == 0)
+            {
+                _selectionRect.Visibility = Visibility.Collapsed;
+                return;
+            }
+            Canvas.SetLeft(_selectionRect, bounds.X - Left);
+            Canvas.SetTop(_selectionRect, bounds.Y - Top);
+            _selectionRect.Width = bounds.Width;
+            _selectionRect.Height = bounds.Height;
+            _selectionRect.Visibility = Visibility.Visible;
+        }
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        private static extern int GetWindowLong(IntPtr hwnd, int index);
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+        private static extern int SetWindowLong(IntPtr hwnd, int index, int style);
 
         private void OnMouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -140,10 +176,10 @@ namespace Desktop_Frames
                     double globalY = Canvas.GetTop(_selectionRect) + this.Top;
 
                     Rect finalRect = new Rect(globalX, globalY, _selectionRect.Width, _selectionRect.Height);
+                    Point release = PointToScreen(e.GetPosition(this));
 
                     this.Close();
-
-                    Framemanager.CreateFrameFromDraw(finalRect);
+                    Framemanager.PromptForDrawnFrame(finalRect, release);
                 }
                 else
                 {

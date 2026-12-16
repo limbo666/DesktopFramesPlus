@@ -31,6 +31,7 @@ namespace Desktop_Frames.Localization
         public static CultureInfo? OverrideCulture { get; set; }
 
         private static CultureInfo Culture => OverrideCulture ?? CultureInfo.CurrentUICulture;
+        internal static CultureInfo DisplayCulture => OverrideCulture ?? CultureInfo.CurrentCulture;
 
         // ── Language packs dropped in by hand ───────────────────────────────
         //
@@ -801,6 +802,8 @@ namespace Desktop_Frames.Localization
         public static string LayoutListItem => Get("LayoutListItem");
         public static string LayoutPinnedTitle => Get("LayoutPinnedTitle");
         public static string LayoutKindAutomatic => Get("LayoutKindAutomatic");
+        public static string LayoutKindRecovery => Get("LayoutKindRecovery");
+        public static string LayoutBeforeMonitorRecovery => Get("LayoutBeforeMonitorRecovery");
         public static string LayoutKindManual => Get("LayoutKindManual");
         public static string LayoutKindSafety => Get("LayoutKindSafety");
         public static string LayoutNoSnapshots => Get("LayoutNoSnapshots");

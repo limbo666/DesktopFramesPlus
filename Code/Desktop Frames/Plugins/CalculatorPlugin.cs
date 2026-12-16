@@ -1,11 +1,9 @@
 ﻿using Desktop_Frames.Localization;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -16,7 +14,7 @@ using System.Windows.Threading;
 
 namespace Desktop_Frames.Plugins
 {
-    public class CalculatorPlugin : IFramePlugin
+    public partial class CalculatorPlugin : IFramePlugin
     {
         public string PluginId => "MinimalCalculator";
         public string DisplayName => "Minimal Calculator";
@@ -24,7 +22,7 @@ namespace Desktop_Frames.Plugins
 
         // UI Elements
         private Grid _rootGrid;
-        private SolidColorBrush _rootBgBrush;
+        private ScrollViewer _scrollViewer;
 
         private Border _displayCard;
         private TextBox _mainDisplay;
@@ -67,40 +65,10 @@ namespace Desktop_Frames.Plugins
         private DispatcherTimer _fadeTimer;
 
         // ==========================================
-        // WINDOWS API: LOW-LEVEL KEYBOARD HOOK
-        // ==========================================
-        private const int WH_KEYBOARD_LL = 13;
-        private const int WM_KEYDOWN = 0x0100;
-        private const int WM_SYSKEYDOWN = 0x0104;
-        private const int VK_SHIFT = 0x10;
-
-        private LowLevelKeyboardProc _proc;
-        private IntPtr _hookID = IntPtr.Zero;
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool UnhookWindowsHookEx(IntPtr hhk);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern IntPtr GetModuleHandle(string lpModuleName);
-
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
-
-        private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
-
-        // ==========================================
         // CORE INITIALIZATION & UI BUILDER
         // ==========================================
         public FrameworkElement CreateVisualElement()
         {
-            _proc = HookCallback;
             _fadeTimer = new DispatcherTimer();
 
             // Assign the tick handler EXACTLY ONCE to prevent memory leaks
@@ -114,42 +82,13 @@ namespace Desktop_Frames.Plugins
             };
 
             // Secure Brush Instantiation (Fixes the Null Reference Crashes)
-            _rootBgBrush = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255));
             _displayBorderBrush = new SolidColorBrush(Color.FromArgb(0, 66, 133, 244));
             _displayForegroundBrush = new SolidColorBrush(Colors.White);
 
             _rootGrid = new Grid
             {
-                Background = _rootBgBrush,
+                Background = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255)),
                 MinWidth = 220
-            };
-
-            // HOVER ENGINE & BLINK + FOCUS RING EFFECT
-            _rootGrid.MouseEnter += (s, e) =>
-            {
-                InstallHook();
-
-                ColorAnimation blinkAnim = new ColorAnimation { From = Color.FromArgb(70, 255, 255, 255), To = Color.FromArgb(15, 255, 255, 255), Duration = TimeSpan.FromMilliseconds(400), EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
-                _rootBgBrush.BeginAnimation(SolidColorBrush.ColorProperty, blinkAnim);
-
-                // Dynamically grab the selected display color and apply 200/255 opacity for the glow
-                Color activeBorderColor = ParseColorSafe(_displayColor, Colors.White);
-                activeBorderColor.A = 200;
-
-                ColorAnimation focusAnim = new ColorAnimation { To = activeBorderColor, Duration = TimeSpan.FromMilliseconds(200) };
-                _displayBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, focusAnim);
-            };
-
-            _rootGrid.MouseLeave += (s, e) =>
-            {
-                UninstallHook();
-
-                // Fade out using the selected display color with 0 opacity
-                Color inactiveBorderColor = ParseColorSafe(_displayColor, Colors.White);
-                inactiveBorderColor.A = 0;
-
-                ColorAnimation unfocusAnim = new ColorAnimation { To = inactiveBorderColor, Duration = TimeSpan.FromMilliseconds(300) };
-                _displayBorderBrush.BeginAnimation(SolidColorBrush.ColorProperty, unfocusAnim);
             };
 
             _rootGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -231,21 +170,10 @@ namespace Desktop_Frames.Plugins
             // Context Menu: Display Card
             ContextMenu displayMenu = new ContextMenu();
             MenuItem copyItem = new MenuItem { Header = Strings.CalcCopy };
-            copyItem.Click += (s, e) => { Clipboard.SetText(_mainDisplay.Text); TriggerTextFlash(Color.FromRgb(0, 255, 200)); };
+            copyItem.Click += (s, e) => CopyDisplayValue();
 
             MenuItem pasteItem = new MenuItem { Header = Strings.CalcPaste };
-            pasteItem.Click += (s, e) =>
-            {
-                if (Clipboard.ContainsText())
-                {
-                    string pasteText = Clipboard.GetText().Replace(",", ".");
-                    string cleanText = new string(pasteText.Where(c => char.IsDigit(c) || c == '.' || c == '-').ToArray());
-                    if (double.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out double result))
-                    {
-                        _currentValue = result; _isNewInput = true; UpdateDisplay(); TriggerTextFlash(Color.FromRgb(0, 255, 200));
-                    }
-                }
-            };
+            pasteItem.Click += (s, e) => PasteDisplayValue();
 
             MenuItem clearItem = new MenuItem { Header = Strings.CalcClear };
             clearItem.Click += (s, e) => { ProcessInput("C"); }; // Routes through standard math engine for full reset + flash
@@ -259,6 +187,7 @@ namespace Desktop_Frames.Plugins
 
             Grid.SetColumn(_mainDisplay, 1);
             displayLayout.Children.Add(_mainDisplay);
+            ConnectKeyboardInput(displayLayout);
 
             _displayCard.Child = displayLayout;
             Grid.SetRow(_displayCard, 0);
@@ -286,7 +215,7 @@ namespace Desktop_Frames.Plugins
                 Focusable = false,
                 Cursor = Cursors.ScrollAll
             };
-            ScrollViewer.SetVerticalScrollBarVisibility(_historyListBox, ScrollBarVisibility.Hidden);
+            WidgetScrollbars.Apply(_historyListBox);
 
             // Context Menu: History Tape
             ContextMenu historyMenu = new ContextMenu();
@@ -321,7 +250,19 @@ namespace Desktop_Frames.Plugins
             Grid.SetRow(_keypadCard, 2);
             _rootGrid.Children.Add(_keypadCard);
 
-            return _rootGrid;
+            return _scrollViewer = new ScrollViewer
+            {
+                Content = _rootGrid,
+                HorizontalScrollBarVisibility = WidgetScrollbars.Visibility,
+                VerticalScrollBarVisibility = WidgetScrollbars.Visibility,
+                Focusable = false
+            };
+        }
+
+        public void RefreshScrollbarSettings()
+        {
+            WidgetScrollbars.Apply(_scrollViewer, horizontal: true);
+            WidgetScrollbars.Apply(_historyListBox);
         }
 
         public void Initialize(FrameworkElement visual, Dictionary<string, object> settings)
@@ -394,91 +335,6 @@ namespace Desktop_Frames.Plugins
                 _fadeTimer.Interval = TimeSpan.FromMilliseconds(_symbolFadeMs);
                 _fadeTimer.Start();
             }
-        }
-
-        // ==========================================
-        // THE HOOK ENGINE (Bypassing WPF Focus)
-        // ==========================================
-        private void InstallHook()
-        {
-            if (_hookID == IntPtr.Zero)
-            {
-                using (Process curProcess = Process.GetCurrentProcess())
-                using (ProcessModule curModule = curProcess.MainModule)
-                {
-                    _hookID = SetWindowsHookEx(WH_KEYBOARD_LL, _proc, GetModuleHandle(curModule.ModuleName), 0);
-                }
-            }
-        }
-
-        private void UninstallHook()
-        {
-            if (_hookID != IntPtr.Zero)
-            {
-                UnhookWindowsHookEx(_hookID);
-                _hookID = IntPtr.Zero;
-            }
-        }
-
-        private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
-        {
-            if (nCode >= 0 && (wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN))
-            {
-                int vkCode = Marshal.ReadInt32(lParam);
-                Key key = KeyInterop.KeyFromVirtualKey(vkCode);
-                bool isShiftPressed = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-                bool isCtrlPressed = (GetAsyncKeyState(0x11) & 0x8000) != 0;
-
-                bool handled = false;
-
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    if (isCtrlPressed && key == Key.C) { Clipboard.SetText(_mainDisplay.Text); TriggerTextFlash(Color.FromRgb(0, 255, 200)); handled = true; return; }
-                    if (isCtrlPressed && key == Key.V)
-                    {
-                        if (Clipboard.ContainsText())
-                        {
-                            string pasteText = Clipboard.GetText().Replace(",", ".");
-                            string cleanText = new string(pasteText.Where(c => char.IsDigit(c) || c == '.' || c == '-').ToArray());
-                            if (double.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out double result))
-                            {
-                                _currentValue = result; _isNewInput = true; UpdateDisplay();
-                                TriggerTextFlash(Color.FromRgb(0, 255, 200));
-                            }
-                        }
-                        handled = true; return;
-                    }
-
-                    handled = true;
-                    switch (key)
-                    {
-                        case Key.NumPad0: case Key.D0: ProcessInput("0"); break;
-                        case Key.NumPad1: case Key.D1: ProcessInput("1"); break;
-                        case Key.NumPad2: case Key.D2: ProcessInput("2"); break;
-                        case Key.NumPad3: case Key.D3: ProcessInput("3"); break;
-                        case Key.NumPad4: case Key.D4: ProcessInput("4"); break;
-                        case Key.NumPad5: case Key.D5: if (isShiftPressed) ProcessInput("%"); else ProcessInput("5"); break;
-                        case Key.NumPad6: case Key.D6: ProcessInput("6"); break;
-                        case Key.NumPad7: case Key.D7: ProcessInput("7"); break;
-                        case Key.NumPad8: case Key.D8: if (isShiftPressed) ProcessInput("×"); else ProcessInput("8"); break;
-                        case Key.NumPad9: case Key.D9: ProcessInput("9"); break;
-                        case Key.Decimal: case Key.OemPeriod: case Key.OemComma: ProcessInput("."); break;
-                        case Key.Add: ProcessInput("+"); break;
-                        case Key.OemPlus: if (isShiftPressed) ProcessInput("+"); else ProcessInput("="); break;
-                        case Key.Subtract: case Key.OemMinus: ProcessInput("-"); break;
-                        case Key.Multiply: ProcessInput("×"); break;
-                        case Key.Divide: case Key.OemQuestion: ProcessInput("÷"); break;
-                        case Key.Enter: ProcessInput("="); break;
-                        case Key.Back: ProcessInput("⌫"); break;
-                        case Key.Delete: ProcessInput("C"); break; // UX Fix: Delete now acts as a full clear
-                        case Key.Escape: ProcessInput("C"); break;
-                        default: handled = false; break;
-                    }
-                });
-
-                if (handled) return (IntPtr)1;
-            }
-            return CallNextHookEx(_hookID, nCode, wParam, lParam);
         }
 
         // ==========================================
@@ -824,9 +680,19 @@ namespace Desktop_Frames.Plugins
             catch { }
         }
 
-        public void Pause() => UninstallHook();
+        public void Pause()
+        {
+            EndHoverKeyboard();
+            EndKeyboardEntry();
+            _fadeTimer?.Stop();
+        }
         public void Resume() { }
-        public void Cleanup() { UninstallHook(); SaveState(); }
+        public void Cleanup()
+        {
+            DisconnectFrameInput();
+            _fadeTimer?.Stop();
+            SaveState();
+        }
 
         // ==========================================
         // UI: SETTINGS & BUTTON STYLES
@@ -879,6 +745,7 @@ namespace Desktop_Frames.Plugins
             {
                 _historyListBox.Foreground = new SolidColorBrush(ParseColorSafe(_historyColor, Colors.Gray));
             }
+            UpdateKeyboardIndicator();
         }
 
         private Button CreateButton(string text)
@@ -913,7 +780,8 @@ namespace Desktop_Frames.Plugins
 
         public void ShowSettingsWindow(Window ownerWindow, dynamic frameData)
         {
-            UninstallHook();
+            EndHoverKeyboard();
+            EndKeyboardEntry();
 
             SolidColorBrush accentBrush;
             try { accentBrush = new SolidColorBrush(Utility.GetColorFromName(SettingsManager.SelectedColor)); }

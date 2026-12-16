@@ -130,7 +130,7 @@ namespace Desktop_Frames
         {
             try
             {
-                ProfileManager.SwitchToProfile(profileName);
+                ProfileManager.SwitchToProfile(profileName, runEnterHook: true);
 
                 // Update UI safely
                 if (System.Windows.Application.Current != null)

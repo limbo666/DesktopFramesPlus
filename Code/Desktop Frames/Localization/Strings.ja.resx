@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -121,12 +121,10 @@
     <value>と</value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames + は、デスクトップ上に仮想的な Frame を作成し、アイコンをすっきりと使いやすい方法でグループ化・整理できるようにします。</value>
+    <value>Desktop Frames+ は、Windows のデスクトップをすばやく使える整理された作業環境に変えます。タブ付きのショートカットフレーム、フォルダーの内容を随時表示するポータル、デスクトップメモ、実用的なプラグイン、切り替え可能なプロファイルを一つのアプリにまとめました。上級ユーザーや高度な作業向けに、作業の邪魔をせず整理と自動化を支援します。</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames + は Windows 向けのオープンソースユーティリティで、元々は HakanKokcu によって BirdyFences という名前で作成されました。
-
-現在は Nikos Georgousis によってメンテナンスされており、安定性とユーザー体験の向上のために改良・最適化が行われています。</value>
+    <value>開発および継続的な機能拡張：Nikos Georgousis。最初の着想：HakanKokcu の BirdyFences。</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>999,00 € を寄付する</value>
@@ -148,6 +146,9 @@
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>クレジット</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Alexandre Mutel の Markdig ライブラリを使用</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>使用している無料サウンドの提供元: </value>
@@ -370,6 +371,12 @@
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>パーセント</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>電卓にポインターを合わせると入力できます。移動後も入力するにはクリックします。</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>キーボード入力中です。Esc キーで終了します。</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>電卓の設定</value>
@@ -1004,6 +1011,9 @@
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>新しい Note Frame</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>ポータルのフォルダーを変更…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>新しい Portal Frame</value>
   </data>
@@ -1056,10 +1066,10 @@
     <value>デスクトップに送る</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>空白</value>
+    <value>空白スペーサー</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>ドット</value>
+    <value>ドット付きスペーサー</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>詳細表示</value>
@@ -1474,6 +1484,24 @@
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Spot Search のホットキーを有効にする</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Windows の起動時に別のコピーが登録されています。このコピーに切り替えるには、Windows と同時に起動する設定をオンにして適用してください。</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>別の起動エントリも他のコピーを参照しています。</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>Windows の起動登録を読み取れませんでした。</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>Windows の起動登録は現在 {0} を参照しています。この Desktop Frames+ を使用しますか？</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>起動時にこのコピーを使用</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>Windows の起動登録が変更されたか使用中です。設定を確認してやり直してください。</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Windows 起動時に開始する</value>
   </data>
@@ -1635,6 +1663,57 @@
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>ログカテゴリ</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>全般</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>フレームの作成</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>フレームの変更</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>インターフェイス</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>ショートカットとアイコン</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>バックアップ、インポート、エクスポート</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>設定とストレージ</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>ショートカットの検証</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>起動と終了</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>プロファイル</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>レイアウトとモニター</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>ポータル</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>メモとアラーム</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>ウィジェット</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>デスクトップの整理</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Windows と CLI の連携</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>ログが有効な場合、エラーは常に記録されます。カテゴリフィルターはそれ以外のレベルに適用されます。</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>ログの構成</value>
@@ -1980,7 +2059,7 @@
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
     <value>手動および固定済みのスナップショットは保持されます。クリーンアップでは常に、固定されていない最新の自動/安全スナップショットが保持されます。
-</value>
+ モニター復元用のスナップショットも保持されます。</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>前へ
@@ -2030,6 +2109,12 @@
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>モニターの復元前</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>復元</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>自動</value>
@@ -2266,8 +2351,44 @@
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>CLI 連携エラー: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>CLI の履歴を復元…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>復元した履歴を開く</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>以前のインストールフォルダー（現在は存在しなくても可）</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>復元した項目：{0} 件。</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>読み取れないためスキップした項目：{0} 件。</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>以前のインストールフォルダーの完全なパスを入力してください。</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>以前のインストールフォルダーを指定してください。これは現在のフォルダーです。</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>この Windows アカウントには、そのフォルダーに対応する CLI の履歴がありません。</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>読み取り可能な CLI の履歴が見つかりませんでした。</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>復元済みの履歴に読み取れない項目があるため、インポートを中止しました。</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>履歴が大きすぎてインポートできません。既存の履歴は保持されています。</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>CLI の履歴は使用中です。やり直してください。</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>現在および前回の CLI 履歴ファイルを削除しますか？</value>
+    <value>このインストールの現在、前回、および復元済みの CLI の履歴を削除しますか？</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>待機時の文字色</value>
@@ -2311,4 +2432,1099 @@
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>共有設定を開くか保存することができませんでした。Desktop Frames+ は利用可能な従来の設定を使用します。アプリのフォルダーにある AppOptions.json とバックアップを確認してください。</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>データフレームのアイコン配置</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>左揃え</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>中央揃え</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>右揃え</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>アイコンを1行上にスクロール</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>アイコンを1行下にスクロール</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>CLI バージョン: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>アラーム…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>アラーム — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>スケジュール</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>1 回</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>繰り返し</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>カウントダウン</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>日付</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>時刻 (HH:mm)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>時間（分）</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>毎日</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>平日</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>サウンド</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>システム音</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>無音</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>試聴</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>保存</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>カウントダウンを開始</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>カウントダウンを再開</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>1～525600 分の範囲で入力してください。</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>時刻を 24 時間形式 (HH:mm) で入力してください。</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>曜日を 1 つ以上選んでください。</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>未来の日付と時刻を選んでください。</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>このプロファイルにアラームを保存できませんでした。</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Desktop Frames がこのプロファイルで開いている間、アラームが動作します。</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>この通知を閉じる</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>{0} 分後に再通知</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>予定を変更…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>アラームをオフにする</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>ノートのアラーム</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>ノートのアラームが鳴りました。通知領域のメニューからノートのアラームを開いてください。</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>アラーム時刻 · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>次回のアラーム · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>アラームはオフ</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>残り {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>繰り返し予定を変更</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>次回の通知だけ変更…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>この通知だけ変更…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>1 回分の日時を選びます。ほかの繰り返し予定は維持されます。</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>保存すると繰り返し予定が変わります。1 回だけ変更するには、次回の通知だけ変更を選びます。</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>現在の通知を閉じ、繰り返し予定は維持します。</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>アラームをオフにし、スヌーズを解除します。予定は保存されます。</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>スヌーズ中 · {0} まで</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>ベル</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>電話のチャイム</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>エコー</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>通知音</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>ピアノ</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>未確認のアラーム · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>アラームを確認済み · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>時（24 時間制）</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>分</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>今からの分数</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>時刻を設定</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>計算した時刻 · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>時と分を入力してください。</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>アラームの種類</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>計算</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>計算した時刻をスケジュール欄に入力します。</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>アラームを保存</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>時刻を直接入力するか、［計算］をクリックして入力します。</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>スヌーズ</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} 分</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>アラーム操作</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>リマインダーを延長</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>アラームを確認するまで、最大 2 分間、30 秒ごとに枠が点滅します。</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Markdown を有効にする</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Markdown を編集</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Markdown をプレビュー</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>書式</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>太字</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>斜体</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>インラインコード</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>見出し</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>箇条書き</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>番号付きリスト</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>チェックリスト</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>スペルの候補</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>フレームの外観</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>クラシック</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>すりガラス</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>クリスタルガラス</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>パフォーマンス監査</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>間隔（秒）</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>自動記録</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>スナップショットを保存…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>記録をエクスポート…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>パネルを閉じても記録は続きます。</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>記録はオフです。</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>ファイル上限に達したため記録を停止しました。</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>保存先 {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>監査エラー · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>プロセス</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>応答性とリソース</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>フレームと描画</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>写真フレーム</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>稼働時間</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>プライベートコミット</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>ワーキングセット</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>マネージドヒープ</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>プロセス ID</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>UI の遅延</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>最大 UI 遅延</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>ハンドル</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>スレッド</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>GDI オブジェクト</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>USER オブジェクト</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>表示中 / 合計</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>折りたたみ</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>ウィジェット</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>フレームの外観</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>描画エンジン</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>ネイティブ / 代替</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>最後のイベント</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>イベント時刻</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>所要時間</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>デコード時間</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>画像サイズ</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>記録</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>記録ファイル</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>復帰中</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>写真の準備完了</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>画像を読み込み済み</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>読み込みに失敗</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>ガラスを調整…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>ガラスの調整</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>変更をその場で確認できます。このパネルを閉じると保存した外観に戻ります。枠を移動・拡大縮小するには先にオプションを閉じてください。</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>ぼかしの強さ</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>壁紙レイヤー</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>背景の暗さ</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>色調の不透明度</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>枠の色の影響</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>縁の明るさ</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>反射</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>見出しの陰影</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>メモの陰影</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>壁紙を使用できます</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>壁紙を読み込み中…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>壁紙を使用できません。色調と反射を表示します。</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>値をコピー</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>値をコピーしました。フィードバックに添付してください。</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>クリップボードを使用できません。再試行してください。</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>プレビューの色調</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>枠の色を使用</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>表面の粒子</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>フィードバックを保存…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>フィードバックを保存しました。</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>フィードバックを保存できませんでした。</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>クリスタルガラス 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>クリスタルガラス 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>スモークガラス</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>すりガラス 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>すりガラス 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>縁が明るい透明ガラス</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>明るい壁紙向けの透明ガラス</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>銀色のクリスタル</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>青いクリスタル</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>暗色のクリスタル</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>柔らかなすりガラス</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>濃いすりガラス</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>薄いアクリル調</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>濃いアクリル調</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>暖色ガラス</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>描画エンジン · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>合成（壁紙）</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>合成（ライブ）</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>合成（ハイブリッド）</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>描画エンジン</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · キャッシュした壁紙</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>コンポジション · ぼかした壁紙</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>コンポジション · ライブ背景</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>表示中の枠を待っています…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>コンポジション接続: {0} · WPF 代替: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>ネイティブのぼかしは Windows が制御します。スライダーは WPF に適用されます。</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>縁が明るい透明ガラス（壁紙 95%）</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>ハイブリッド · ライブ背景と壁紙</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>壁紙レイヤーでライブ背景とキャッシュした壁紙を混ぜます。ぼかしは壁紙に適用されます。</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>マイプリセット</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>プリセットの管理</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>プリセット名</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>インポート…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>エクスポート…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>保存しました: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>プリセットをエクスポートしました。</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>プリセットを処理できませんでした: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>先にすりガラスかクリスタルガラスを選んでください。</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>保存済みのプリセットを選択してください。</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>枠の色調レベル</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>角の半径 (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>枠線を非表示</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>影の強さ</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>縁の輝き</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>このポータルではコピーが実行中です。</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>コピー中…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>コピーをキャンセルしますか？</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>このコピーをキャンセルしますか？コピー済みの項目はコピー先に残ります。</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>キャンセル中…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>コピーをキャンセルしました · コピー済み: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>コピー済みの項目: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>コピー先: {0}&#10;成功: {1} · 失敗: {2}&#10;&#10;最初の失敗: {3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>ドライブまたは共有のルートはフォルダーとしてコピーできません。</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>フォルダーを自分自身またはそのサブフォルダーにコピーすることはできません。</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>コピーにリンクまたはリダイレクトされたフォルダーが含まれています: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>フォルダーの場所を確認できませんでした: {0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows がショートカットのリンク先を時間内に読み取れませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Windows のクリップボードが使用中か利用できません。もう一度お試しください。</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>このリンク先にはファイルシステム上のフォルダーパスがありません。</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>このショートカットには読み取り可能なリンク先がありません。</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>カスタムコマンドを追加…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>カスタムコマンドを編集</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>1 つのフレーム</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>選択したフレーム</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>すべてのデータフレーム</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>すべてのノートフレーム</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>すべてのポータルフレーム</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>アイコンのホバー効果</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>浮き上がり</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>傾き</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>バウンス</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>揺れ</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>パルス</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>すべてのウィジェット</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>対象</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>デスクトップアイコンの表示を切り替える</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>プロファイルを切り替える</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>フレームの外観を設定する</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>このコマンドまたは対象は利用できません。</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>レイアウトのスナップショットを保存しました。</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>フレームを表示</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>フレームの表示を切り替える</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>ウェブ</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>ウェブリンクを開く</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>HTTP GET を送信</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>HTTP POST を送信</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>ウェブアドレス</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>JSON 本文（任意）</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>有効な HTTP または HTTPS アドレスを入力してください。</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>有効な JSON を入力するか、本文を空欄にしてください。</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>結果メッセージを表示</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>送信前に確認</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>{0} に HTTP GET リクエストを送信しますか？</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>{0} に HTTP POST リクエストを送信しますか？</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>サーバーから HTTP {0} が返されました。</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>リクエストがタイムアウトしました。</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>ウェブリクエストを送信するための接続に失敗しました。</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>バックアップを整理</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>未使用のショートカットを整理</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>スキャン</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>バックアップを削除</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>隔離フォルダーへ移動</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>このプロファイルの日付付きバックアップを確認し、上限を超えた項目を表示します。最新の有効なバックアップと復元用のコピーは保持します。</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>管理対象のショートカットと一時コピーを確認します。最近のファイルと、プロファイル、タブ、復元データから参照されているファイルは保護されます。</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>保存日数の上限</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>バックアップ数の上限</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>ファイルを確認中…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>日数は 1～3650、件数は 1～9999 の範囲で入力してください。</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>プロファイルまたは対象が変更されました。もう一度スキャンしてください。</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>確認済み {0} · 保持 {1} · 対象 {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>表示された {0} 件のバックアップを完全に削除しますか？</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>表示された {0} 件のショートカットを隔離しますか？</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>整理をキャンセルしました。</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>ドラッグまたはインポートを完了し、このインストールの他のインスタンスを閉じてください。</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>{0} 件のバックアップを削除しました。</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>{0} 件のショートカットを {1} に移動しました。</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>{1} 件中 {0} 件を処理しました。詳細は {2} を参照してください。</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>フレームまたは復元ファイルを確認できなかったため、整理を開始しませんでした。</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>リンク先のフォルダーや選択したプロファイル外のパスは使用できません。</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>隔離ファイルを削除</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>隔離されたショートカットを再確認します。未使用で、整理ログと一致するファイルは完全に削除できます。</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>表示された {0} 件の隔離ショートカットを完全に削除しますか？</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>隔離されたショートカットを {0} 件削除しました（{1}）。</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>整理ログを開く</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>組み込みアイコン…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0}（オン）</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0}（オフ）</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>ユーティリティ</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>切り替えスイッチ（{0}）</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>オン／オフのペア</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>「{0}」をプロファイル「{1}」に新しいフレームとしてインポートしますか？</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>フレームパッケージが無効か、未対応のファイルを含んでいるか、インポートの上限を超えています。</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>このウィジェットはフレームパッケージからインポートできません。</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>アクティブなプロファイルが変更されました。目的のプロファイルで再度インポートしてください。</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>フレームは保存されましたが、ウィンドウを開けませんでした。フレームを再読み込みしてください。</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>ガラス効果の作成</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>フレームのガラス効果をリアルタイムで調整します。外観を残すには、新しいプリセットとして保存し、オプションで選択します。</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>新規保存</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>外観の一覧からプリセット「{0}」を削除しますか？</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>プリセット名を「{0}」に変更しました。</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>プリセット「{0}」を削除しました。</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>同じ名前のプリセットがすでにあります。</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>プリセットはディスク上で変更されています。作成画面を開き直して再試行してください。</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>色合いの強さ</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>色合いの不透明度</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>設定を適用しました。</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>設定を保存しました。一部の変更は再起動後に反映されます。</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>設定を保存しましたが、一部の変更を適用できませんでした。「適用」を選択して再試行してください。</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>使用中のプロファイルが変わりました。編集するにはオプションを開き直してください。</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>すぐに反映</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>デスクトップにフレームを描画</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>新しいフレームの名前を入力</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>データフレーム</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>ノートフレーム</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>描画時の修飾キー</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>修飾キーなし</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>修飾キーなしの場合、デスクトップの範囲選択でも作成画面が表示されることがあります。</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>トレイからの表示・非表示効果</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>アイドル時の表示・非表示効果</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>即時</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>フェード</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>拡大縮小 + フェード</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>スライド + フェード</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>折りたたみ + フェード</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>収縮 + フェード</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>傾き + フェード</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>起動時にフレームをアニメーション表示（トレイの効果を使用）</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>3D フリップ</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>3D スイング</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>3D チルト</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>3D アコーディオン</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>3D ジーニー</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>アニメーションの着想：samoray22 の AppDock</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>起動時の効果 · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>起動時の効果 · フェード / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Composition ガラスでは、動きのある効果にフェードを使用します。選択した効果は WPF 用に保持されます。</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Composition フレームにはフェード、WPF フレームには選択した効果が使われます。</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Composition ガラスは WPF の代替モードで動作しています。選択した効果を使用できます。</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>3D アニメーション中は、ライブ Composition ガラスの代わりに静止画像を使用します。</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>起動時のアニメーションはオフです。</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>3D 効果は、特にフレームが多い場合に CPU と GPU の負荷を増やすことがあります。</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>使用状況の統計</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>使用状況の統計を収集する</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>CLI からの使用状況の統計の読み取りを許可する</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>共有用のまとめをプレビュー…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>履歴を消去</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>使用状況の統計を利用できません。別のインスタンスが使用中か、データを読み取れません。</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>過去30日分のデータはこの PC に保存されます。設定はすぐに適用されます。</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>収集はオフです。保存済みの履歴のプレビューや消去は引き続き行えます。</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>このインストールの使用状況の統計をすべて消去しますか？</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>過去30日分の共有用のまとめです。名前、パス、利用時刻は含まれません。</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>レポートに表示できるグループがありません。</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} 件 · {2} 回</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>プロファイル</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>データフレーム</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>ノートフレーム</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>ポータルフレーム</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>ウィジェットフレーム</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>デスクトップと配置</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>効果</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>フレームの動作</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>プロファイルとルール</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>連携とプライバシー</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>バックアップとツール</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>診断</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>サウンド</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>フレームの作成</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>スナップ</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>配置の復元</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>ポータル</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>フレームの内容</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>フレームの切り替え効果</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>フレームの操作</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>待機時の表示</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>この Desktop Frames+ を移動する前のコマンド履歴をインポートします。</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>設定を検索</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>設定を検索 (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>設定の検索結果</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>一致する設定がありません。</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>ファイル操作</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>システムメーター</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>メモリ</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>ディスク容量</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>ドライブ</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>ディスク {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · 測定待ち</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB 使用中</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB 空き</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>GPU メモリ</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>ディスク稼働率</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>ディスク読み取り</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>ディスク書き込み</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>アップロード</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>バッテリー</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>ネットワーク アダプター</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>利用できないアダプター</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>表示スタイル</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>数値</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>バー</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>ミニグラフ</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>リング</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>ダウンロードして再起動</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>更新をダウンロードして検証しています…</value></data>
 </root>

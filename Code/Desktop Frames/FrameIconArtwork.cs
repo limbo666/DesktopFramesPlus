@@ -14,13 +14,70 @@ namespace Desktop_Frames
 {
     public sealed class FrameIconImage : Image
     {
+        private Transform? hoverArtworkTransform;
         internal Action<int, int, bool> LoadArtwork { get; set; }
+        internal Action? RefreshBuiltInArtwork { get; set; }
         internal (DateTime Write, bool Broken)? LastCheck { get; set; }
         private int generation;
         private int lastPixels;
         private bool network;
         private volatile bool grayscale;
         internal bool Grayscale => grayscale;
+
+        internal void SetHoverArtworkTransform(Transform? transform)
+        {
+            hoverArtworkTransform = transform;
+            InvalidateVisual();
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            if (hoverArtworkTransform == null)
+            {
+                base.OnRender(drawingContext);
+                return;
+            }
+            // Keep a fixed hit rectangle even when the artwork has moved away from an edge.
+            drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
+            drawingContext.PushTransform(hoverArtworkTransform);
+            base.OnRender(drawingContext);
+            drawingContext.Pop();
+        }
+
+        protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters) =>
+            hoverArtworkTransform == null ? base.HitTestCore(hitTestParameters) :
+            new Rect(RenderSize).Contains(hitTestParameters.HitPoint)
+                ? new PointHitTestResult(this, hitTestParameters.HitPoint) : null;
+
+        protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
+        {
+            base.OnMouseEnter(e);
+            TryHover();
+        }
+
+        protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            TryHover();
+        }
+
+        private void TryHover()
+        {
+            if (Source != null && (LoadArtwork != null || RefreshBuiltInArtwork != null))
+                IconHoverAnimation.Enter(this);
+        }
+
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+        {
+            base.OnMouseLeave(e);
+            IconHoverAnimation.Leave(this);
+        }
+
+        protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e)
+        {
+            IconHoverAnimation.Reset();
+            base.OnPreviewMouseDown(e);
+        }
 
         internal void SetGrayscale(bool value)
         {
@@ -70,6 +127,7 @@ namespace Desktop_Frames
         protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
         {
             base.OnDpiChanged(oldDpi, newDpi);
+            RefreshBuiltInArtwork?.Invoke();
             Request(false);
         }
 
@@ -119,19 +177,26 @@ namespace Desktop_Frames
 
         internal static BitmapSource Shell(string path, int pixels, bool refresh) => Get(path, null, pixels, refresh);
 
-        internal static BitmapSource ShortcutResource(string shortcut, string location, int pixels, bool refresh)
+        internal static (string Path, int Index) SplitIconLocation(string location)
         {
             int index = 0;
             int comma = location.LastIndexOf(',');
             if (comma >= 0 && int.TryParse(location.Substring(comma + 1), out index))
                 location = location.Substring(0, comma);
-            return Resource(shortcut, location, index, pixels, refresh);
+            return (location.Trim().Trim('"'), index);
+        }
+
+        internal static BitmapSource ShortcutResource(string shortcut, string location, int pixels, bool refresh)
+        {
+            var (path, index) = SplitIconLocation(location);
+            return Resource(shortcut, path, index, pixels, refresh);
         }
 
         internal static BitmapSource Resource(string shortcut, string path, int index, int pixels, bool refresh)
         {
             path = Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
             if (path.Length == 0) return null;
+            if (index == 0 && ShortcutBuiltInIcon.FromLocation(path) is { } icon) return icon.Image(pixels);
             try { return Get(Path.GetFullPath(path, Path.GetDirectoryName(Path.GetFullPath(shortcut))), index, pixels, refresh); }
             catch (ArgumentException) { return null; }
             catch (NotSupportedException) { return null; }

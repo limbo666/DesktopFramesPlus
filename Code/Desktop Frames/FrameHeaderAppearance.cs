@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 
 namespace Desktop_Frames;
@@ -15,6 +16,8 @@ internal sealed class FrameHeaderAppearance
     private readonly NonActivatingWindow window;
     private readonly Grid header;
     private readonly Border strip;
+    private readonly Brush classicBackground;
+    private readonly CornerRadius classicCorners;
     private readonly Label title;
     private readonly TextBox rename;
     private readonly TextBlock heart;
@@ -32,6 +35,8 @@ internal sealed class FrameHeaderAppearance
         this.window = window;
         this.header = header;
         this.strip = strip;
+        classicBackground = strip.Background;
+        classicCorners = strip.CornerRadius;
         this.title = title;
         this.rename = rename;
         this.heart = heart;
@@ -95,6 +100,12 @@ internal sealed class FrameHeaderAppearance
     {
         moving = value;
         Refresh();
+    }
+
+    internal void SetGlassBackground(Brush? brush, double? radius = null)
+    {
+        strip.Background = brush ?? classicBackground;
+        strip.CornerRadius = radius is double value ? new CornerRadius(value, value, 0, 0) : classicCorners;
     }
 
     internal void ApplySettings()

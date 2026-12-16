@@ -121,12 +121,10 @@
     <value> e </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames + crea frame virtuali sul desktop, dove raccogliere e ordinare le icone in modo pulito e comodo.</value>
+    <value>Desktop Frames+ trasforma il desktop di Windows in uno spazio di lavoro rapido e ordinato. Riunisce in un’unica applicazione riquadri con schede per i collegamenti, portali con vista aggiornata delle cartelle, note sul desktop, plugin utili e profili selezionabili. Pensato per utenti avanzati e flussi di lavoro impegnativi, facilita l’organizzazione e l’automazione senza distrazioni.</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames + è un programma open source per Windows, nato dal lavoro di HakanKokcu con il nome BirdyFences.
-
-Oggi lo cura Nikos Georgousis, che lo ha ampliato e reso più stabile e piacevole da usare.</value>
+    <value>Sviluppato e ampliato di continuo da Nikos Georgousis. Ispirazione originale: BirdyFences di HakanKokcu.</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>Dona 999,00 €</value>
@@ -148,6 +146,9 @@ Oggi lo cura Nikos Georgousis, che lo ha ampliato e reso più stabile e piacevol
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>Riconoscimenti</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Usa la libreria Markdig di Alexandre Mutel</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>Suoni gratuiti da </value>
@@ -370,6 +371,12 @@ Oggi lo cura Nikos Georgousis, che lo ha ampliato e reso più stabile e piacevol
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>Percentuale</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>Passa il puntatore sulla calcolatrice per digitare. Fai clic per continuare anche quando lo sposti.</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>Tastiera attiva. Premi Esc per uscire.</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>Impostazioni della calcolatrice</value>
@@ -1004,6 +1011,9 @@ Oggi lo cura Nikos Georgousis, che lo ha ampliato e reso più stabile e piacevol
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>Nuova frame Nota</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>Cambia cartella del portale…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>Nuova frame Portal</value>
   </data>
@@ -1056,10 +1066,10 @@ Oggi lo cura Nikos Georgousis, che lo ha ampliato e reso più stabile e piacevol
     <value>Invia al desktop</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>Vuoto</value>
+    <value>Spaziatore vuoto</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>Punto</value>
+    <value>Spaziatore con punto</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>Visualizza come elenco</value>
@@ -1474,6 +1484,24 @@ Vuoi riavviare adesso?</value>
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Scorciatoia per la ricerca rapida</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>L’avvio di Windows punta a un’altra copia. Per usare questa copia, seleziona Avvia con Windows e applica la modifica.</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>Un’altra voce di avvio punta a una copia diversa.</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>Impossibile leggere la voce di avvio di Windows.</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>L’avvio di Windows punta attualmente a {0}. Usare questa copia di Desktop Frames+?</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>Usa questa copia all’avvio</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>La voce di avvio di Windows è cambiata o è occupata. Controlla l’impostazione e riprova.</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Avvia con Windows</value>
   </data>
@@ -1635,6 +1663,57 @@ Vuoi riavviare adesso?</value>
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>Categorie di log</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>Generale</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>Creazione dei riquadri</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>Modifiche ai riquadri</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>Interfaccia</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>Collegamenti e icone</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>Backup, importazione ed esportazione</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>Impostazioni e archiviazione</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>Verifica dei collegamenti</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>Avvio e chiusura</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>Profili</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>Disposizioni e schermi</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>Portali</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>Note e allarmi</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>Organizzazione del desktop</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Integrazione con Windows e CLI</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>Gli errori sono sempre registrati quando il registro è attivo. I filtri per categoria si applicano agli altri livelli.</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>Configurazione dei log</value>
@@ -1972,7 +2051,7 @@ Usa questa opzione dopo aver disposto i riquadri o modificato intenzionalmente l
     <value>Elimina le più vecchie…</value>
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
-    <value>Le istantanee manuali e fissate vengono conservate. La pulizia mantiene sempre la più recente tra le istantanee automatiche o di sicurezza non fissate.</value>
+    <value>Le istantanee manuali e fissate vengono conservate. La pulizia mantiene sempre la più recente tra le istantanee automatiche o di sicurezza non fissate. Vengono conservate anche le istantanee di ripristino dei monitor.</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>Precedente</value>
@@ -2016,6 +2095,12 @@ Salvata il {1:G} · {2}</value>
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>Prima del ripristino dei monitor</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>Ripristino</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>Automatica</value>
@@ -2238,8 +2323,44 @@ Verranno conservate le istantanee manuali e fissate e la più recente tra quelle
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>Errore di integrazione della CLI: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>Recupera cronologia CLI…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>Apri cronologia recuperata</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>Cartella di installazione precedente (può non esistere)</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>Voci recuperate: {0}.</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>Voci illeggibili ignorate: {0}.</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>Inserisci il percorso completo della cartella di installazione precedente.</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>Scegli la cartella di installazione precedente. Questa è la cartella attuale.</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>Non è stata trovata una cronologia CLI per questa cartella nell’account Windows.</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>Non sono state trovate voci leggibili nella cronologia CLI.</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>La cronologia recuperata contiene voci illeggibili. L’importazione è stata annullata.</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>La cronologia è troppo grande per essere importata. La cronologia esistente è stata conservata.</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>La cronologia CLI è occupata. Riprova.</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>Eliminare il file corrente e quello precedente della cronologia della CLI?</value>
+    <value>Eliminare la cronologia CLI attuale, precedente e recuperata di questa installazione?</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>Colore del testo a riposo</value>
@@ -2283,4 +2404,1099 @@ Verranno conservate le istantanee manuali e fissate e la più recente tra quelle
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>Impossibile aprire o salvare le impostazioni condivise. Desktop Frames+ usa le impostazioni precedenti disponibili. Controlla AppOptions.json e la relativa copia di sicurezza nella cartella dell’applicazione.</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>Allineamento icone nei riquadri dati</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>Sinistra</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>Centro</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>Destra</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>Scorri una riga di icone verso l’alto</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>Scorri una riga di icone verso il basso</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>Versione della CLI: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>Sveglia…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>Sveglia — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>Pianificazione</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>Una volta</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>Ripeti</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>Conto alla rovescia</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>Data</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>Ora (HH:mm)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>Durata (minuti)</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>Ogni giorno</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>Da lunedì a venerdì</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>Suono</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>Segnale di sistema</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>Silenzioso</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>Prova suono</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>Salva</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>Avvia conto alla rovescia</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>Riavvia conto alla rovescia</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>Inserisci una durata da 1 a 525600 minuti.</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>Inserisci un orario nel formato 24 ore (HH:mm).</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>Seleziona almeno un giorno.</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>Scegli una data e un’ora future.</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>Impossibile salvare la sveglia per questo profilo.</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Le sveglie funzionano quando Desktop Frames è aperto con questo profilo.</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>Ignora questo avviso</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>Rimanda di {0} min</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>Riprogramma…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>Disattiva sveglia</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>Sveglie delle note</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>Una sveglia è scattata. Apri Sveglie delle note nell’area di notifica.</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>Sveglia scattata · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>Prossima sveglia · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>Sveglia disattivata</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>Restano {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>Modifica la ripetizione</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>Sposta solo il prossimo avviso…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>Sposta solo questo avviso…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>Scegli una nuova data e ora per un avviso. Le altre ripetizioni mantengono il proprio orario.</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>Il salvataggio modifica la ripetizione. Per spostare un solo avviso, usa Sposta solo il prossimo avviso.</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>Ignora l’avviso corrente e mantiene la ripetizione.</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>Disattiva la sveglia e annulla eventuali rinvii. La pianificazione rimane salvata.</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>Rimandata fino al · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>Campana</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>Suoneria telefonica</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>Eco</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>Notifica</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>Pianoforte</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>Sveglia persa · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>Sveglia confermata · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>Ora (24 h)</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>Minuto</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>Minuti da ora</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>Imposta ora</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>Ora calcolata · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>Inserisci l’ora e i minuti.</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>Tipo di sveglia</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>Calcola</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>Copia l’ora calcolata nei campi della pianificazione.</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>Salva sveglia</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>Modifica direttamente l’ora o fai clic su Calcola per inserirla.</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>Rimanda</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} min</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>Azioni sveglia</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>Promemoria prolungato</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>Il contorno lampeggia ogni 30 secondi per un massimo di due minuti, fino alla conferma della sveglia.</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Attiva Markdown</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Modifica Markdown</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Anteprima Markdown</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>Formato</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>Grassetto</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>Corsivo</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>Codice in linea</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>Intestazione</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>Elenco puntato</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>Elenco numerato</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>Elenco di attività</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>Suggerimenti ortografici</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>Aspetto della cornice</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>Classico</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>Vetro satinato</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>Vetro cristallino</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>Controllo prestazioni</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>Intervallo (secondi)</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>Registra automaticamente</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>Salva istantanea…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>Esporta registrazione…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>La registrazione continua dopo la chiusura del pannello.</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>La registrazione è disattivata.</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>Registrazione arrestata al limite del file.</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Salvato in {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Errore del controllo · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>Processo</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>Reattività e risorse</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>Cornici e rendering</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>Cornice foto</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>Tempo di attività</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>Memoria privata impegnata</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>Set di lavoro</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>Heap gestito</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>ID processo</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>Versione</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>Ritardo interfaccia</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>Ritardo massimo</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>Handle</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>Thread</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>Oggetti GDI</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>Oggetti USER</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>Visibili / totale</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>Arrotolate</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>Aspetto cornice</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>Motore di rendering</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>Nativo / alternativo</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>Ultimo evento</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>Ora evento</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>Durata</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>Tempo di decodifica</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>Dimensioni immagine</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>Registrazione</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>File di registrazione</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>Riattivazione</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>Foto pronta</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>In pausa</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>Immagine caricata</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>Caricamento non riuscito</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>Regola il vetro…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>Regolazione del vetro</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>Anteprima in tempo reale. Chiudi questo pannello per ripristinare l’aspetto salvato. Chiudi prima Opzioni per spostare o ridimensionare le cornici.</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>Intensità sfocatura</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>Livello dello sfondo</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>Oscuramento sfondo</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>Opacità della tinta</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>Influenza del colore</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>Luminosità del bordo</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>Riflessi</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>Ombreggiatura intestazione</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>Ombreggiatura note</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>Livello dello sfondo disponibile</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>Caricamento dello sfondo…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>Sfondo non disponibile. Restano visibili tinta e riflessi.</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>Copia valori</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>Valori copiati. Includili nei tuoi commenti.</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>Appunti non disponibili. Riprova.</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>Preimpostazione</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>Personalizzata</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>Tinta di anteprima</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>Colore della cornice</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>Grana della superficie</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>Salva feedback…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>Feedback salvato.</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>Impossibile salvare il feedback.</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>Vetro cristallino 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>Vetro cristallino 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>Vetro fumé</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>Vetro satinato 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>Vetro satinato 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>Trasparente con bordi luminosi</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>Trasparente per sfondi luminosi</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>Cristallo argento</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>Cristallo blu</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>Cristallo scuro</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>Satinato leggero</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>Satinato denso</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>Aspetto acrilico sottile</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>Aspetto acrilico denso</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>Vetro caldo</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>Motore · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>Comp. sfondo</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>Comp. in tempo reale</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>Comp. ibrida</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>Motore di rendering</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · Sfondo in cache</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>Composizione · Sfondo sfocato</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>Composizione · Sfondo in tempo reale</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>In attesa di cornici visibili…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>Composizione connessa: {0} · Ripiego WPF: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>Windows controlla la sfocatura nativa. Il cursore agisce su WPF.</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>Trasparente con bordi luminosi (95% di sfondo)</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>Ibrido · Sfondo in tempo reale e in cache</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>Il livello dello sfondo miscela lo sfondo in tempo reale con la cache. La sfocatura agisce sulla cache.</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>Le mie preimpostazioni</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>Gestisci preimpostazioni</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>Importa…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>Esporta…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>Preimpostazione salvata: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>Preimpostazione esportata.</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>Impossibile elaborare la preimpostazione: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>Seleziona prima vetro satinato o cristallino.</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>Seleziona una preimpostazione salvata da esportare.</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>Intensità della tinta</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>Raggio degli angoli (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>Nascondi bordo</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>Intensità dell’ombra</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>Bagliore dei bordi</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>Una copia è già in corso in questo portale.</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>Copia in corso…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>Annullare la copia?</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>Annullare questa copia? Gli elementi già copiati rimarranno nella destinazione.</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>Annullamento…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>Copia annullata · elementi copiati: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>Elementi copiati: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>Destinazione: {0}&#10;Copiati: {1} · Non riusciti: {2}&#10;&#10;Primo errore: {3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>La radice di un’unità o condivisione non può essere copiata come cartella.</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>Una cartella non può essere copiata in se stessa o in una sua sottocartella.</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>La copia contiene un collegamento o una cartella reindirizzata: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>Impossibile verificare il percorso della cartella: {0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows non ha letto in tempo la destinazione del collegamento. Riprova.</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Gli Appunti di Windows sono occupati o non disponibili. Riprova.</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>Questa destinazione non ha un percorso di cartella nel file system.</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>Il collegamento non ha una destinazione leggibile.</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>Aggiungi comando personalizzato…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>Modifica comando personalizzato</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>Azione</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>Un riquadro</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>Riquadri selezionati</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>Tutti i riquadri dati</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>Tutti i riquadri nota</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>Tutti i riquadri portale</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>Effetto al passaggio sulle icone</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>Sollevamento</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>Ingrandimento</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>Inclinazione</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>Rimbalzo</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>Oscillazione</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>Impulso</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>Tutti i widget</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>Destinazione</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>Mostra o nascondi le icone del desktop</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>Cambia profilo</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>Imposta l’aspetto dei riquadri</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>Il comando o la sua destinazione non è disponibile.</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>Istantanea del layout salvata.</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>Mostra riquadro</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>Cambia visibilità del riquadro</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>Apri collegamento web</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>Invia HTTP GET</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>Invia HTTP POST</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>Indirizzo web</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>Corpo JSON (facoltativo)</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>Inserisci un indirizzo HTTP o HTTPS valido.</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>Inserisci JSON valido o lascia vuoto il corpo.</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>Mostra i messaggi di esito</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>Conferma prima dell’invio</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>Inviare una richiesta HTTP GET a {0}?</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>Inviare una richiesta HTTP POST a {0}?</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>Invia</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>Il server ha restituito HTTP {0}.</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>La richiesta è scaduta.</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>Impossibile connettersi per inviare la richiesta web.</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>Pulisci i backup</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>Pulisci i collegamenti inutilizzati</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>Scansiona</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>Elimina backup</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>Sposta in quarantena</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>Controlla i backup datati del profilo. Elenca quelli che superano un limite. Conserva il backup valido più recente e le copie di ripristino.</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>Controlla i collegamenti gestiti e le copie temporanee. Protegge i file recenti e i riferimenti di profili, schede e dati di ripristino.</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>Età massima (giorni)</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>Numero massimo di backup</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>Verifica dei file…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>Inserisci da 1 a 3650 giorni e da 1 a 9999 backup.</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>Il profilo o la selezione è cambiato. Esegui una nuova scansione.</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>Verificati {0} · Conservati {1} · Elencati {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>Eliminare definitivamente i {0} backup elencati?</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>Spostare in quarantena i {0} collegamenti elencati?</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Pulizia annullata.</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>Termina il trascinamento o l’importazione e chiudi le altre istanze di questa installazione.</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>Eliminati {0} backup.</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>Spostati {0} collegamenti in {1}.</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>Completati {0} elementi su {1}. Vedi {2}.</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>Impossibile verificare un file dei riquadri o di ripristino. La pulizia non è iniziata.</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>Le cartelle collegate e i percorsi esterni al profilo selezionato sono esclusi.</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>Svuota quarantena</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>Ricontrolla i collegamenti in quarantena. I file inutilizzati che corrispondono al registro possono essere eliminati definitivamente.</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>Eliminare definitivamente i {0} collegamenti in quarantena elencati?</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>Eliminati {0} collegamenti dalla quarantena ({1}).</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>Apri registro di pulizia</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>Icone integrate…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0} (acceso)</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0} (spento)</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>Generale</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>Utilità</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>Dispositivi</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>Interruttore ({0})</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>Coppie acceso/spento</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>Importa</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>Importare «{0}» come nuova cornice nel profilo «{1}»?</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>Il pacchetto della cornice non è valido, contiene file non supportati o supera i limiti di importazione.</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>Questo widget non può essere importato da un pacchetto di cornici.</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>Il profilo attivo è cambiato. Importa di nuovo il file nel profilo desiderato.</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>La cornice è stata salvata, ma la sua finestra non si è aperta. Ricarica le cornici.</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>Editor effetti vetro</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>Regola dal vivo l’effetto vetro dei riquadri. Salva il risultato come nuovo preset, poi selezionalo nelle Opzioni.</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>Salva come nuovo</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>Rinomina</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>Eliminare il preset «{0}» dall’elenco degli aspetti?</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>Preset rinominato in «{0}».</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>Preset «{0}» eliminato.</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>Un preset usa già questo nome.</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>Il preset è cambiato sul disco. Riapri l’editor e riprova.</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>Intensità della tinta</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>Copertura della tinta</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>Impostazioni applicate.</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>Impostazioni salvate. Alcune modifiche avranno effetto dopo il riavvio.</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>Impostazioni salvate, ma alcune modifiche non sono state applicate. Seleziona Applica per riprovare.</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>Il profilo attivo è cambiato. Chiudi e riapri le Opzioni per modificarlo.</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>Effetto immediato</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>Disegna un riquadro sul desktop</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>Inserisci il nome del nuovo riquadro</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>Riquadro dati</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>Riquadro note</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>Modificatore per il disegno</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>Nessun modificatore</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>Senza modificatore, trascinare una selezione sul desktop può aprire anche la finestra del riquadro.</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>Effetto mostra/nascondi dall’area di notifica</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>Effetto mostra/nascondi per inattività</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>Immediato</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>Dissolvenza</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>Scala e dissolvenza</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>Scorrimento e dissolvenza</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>Ripiegamento e dissolvenza</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>Contrazione e dissolvenza</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>Inclinazione e dissolvenza</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>Anima i riquadri all’avvio (effetto area di notifica)</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>Rotazione 3D</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>Rotazione laterale 3D</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>Inclinazione 3D</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>Fisarmonica 3D</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>Genio 3D</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>Ispirazione per le animazioni: AppDock di samoray22</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>Effetto di avvio · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>Effetto di avvio · Dissolvenza / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Il vetro Composition usa la dissolvenza per gli effetti di movimento. Gli effetti scelti restano disponibili per WPF.</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>I riquadri Composition usano la dissolvenza. I riquadri WPF usano gli effetti scelti.</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Il vetro Composition usa la modalità di ripiego WPF. Gli effetti scelti sono disponibili.</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>Durante il movimento 3D, un’immagine fissa sostituisce il vetro dinamico di Composition.</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>L’animazione all’avvio è disattivata.</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>Gli effetti 3D possono aumentare il carico su CPU e GPU, soprattutto con molti riquadri.</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>Statistiche di utilizzo</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>Raccogli statistiche di utilizzo</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>Consenti alla CLI di leggere le statistiche di utilizzo</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>Anteprima del riepilogo da condividere…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>Cancella cronologia</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>Le statistiche di utilizzo non sono disponibili. Un’altra istanza potrebbe usare i dati oppure i dati potrebbero essere illeggibili.</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>I dati degli ultimi 30 giorni restano su questo PC. Queste opzioni si applicano subito.</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>La raccolta è disattivata. Puoi comunque vedere l’anteprima o cancellare la cronologia salvata.</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>Cancellare tutte le statistiche di utilizzo salvate per questa installazione?</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>Riepilogo degli ultimi 30 giorni da condividere. Nomi, percorsi e orari di utilizzo sono omessi.</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>L’attività è insufficiente per mostrare un gruppo nel rapporto.</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} elementi · {2} utilizzi</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>Collegamenti</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>Profili</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>Riquadri dati</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>Riquadri note</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>Riquadri portale</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>Riquadri widget</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>Desktop e layout</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>Effetti</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>Comportamento</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>Profili e regole</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>Integrazione e privacy</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>Backup e strumenti</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>Diagnostica</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>Suoni</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>Creazione dei riquadri</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>Allineamento magnetico</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>Ripristino del layout</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>Portali</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>Contenuto dei riquadri</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>Transizioni dei riquadri</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>Interazione con i riquadri</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>Visibilità in inattività</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>Importa la cronologia dei comandi precedente allo spostamento di questa copia di Desktop Frames+.</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>Cerca impostazioni</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>Cerca impostazioni (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>Risultati della ricerca delle impostazioni</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>Nessuna impostazione corrispondente.</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>Operazioni sui file</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>Indicatori di sistema</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>Memoria</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>Spazio su disco</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>Unità</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>Disco {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · In attesa della lettura</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB usati</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · {1} / {2} GiB liberi</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>Memoria GPU</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>Attività del disco</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>Lettura disco</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>Scrittura disco</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>Batteria</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>Scheda di rete</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>Scheda non disponibile</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>Stile di visualizzazione</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>Automatico</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>Numero</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>Barra</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>Minigrafico</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>Anello</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Scarica e riavvia</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Download e verifica dell’aggiornamento…</value></data>
 </root>

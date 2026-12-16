@@ -1,5 +1,4 @@
-﻿using Desktop_Frames.Localization;
-using Microsoft.Win32;
+using Desktop_Frames.Localization;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -26,11 +25,6 @@ namespace Desktop_Frames
         private NotifyIcon _trayIcon;
       
         private bool _disposed;
-        public static bool IsStartWithWindows { get; private set; }
-
-        private const string RUN_KEY_PATH = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-        private const string APP_NAME = "Desktop Frames +"; // --- FIX: Ensures new registry entries use the correct name ---
-
         private static readonly List<HiddenFrame> HiddenFrames = new List<HiddenFrame>();
     
         private ToolStripMenuItem _showHiddenFramesItem;
@@ -82,13 +76,6 @@ namespace Desktop_Frames
 
         public TrayManager()
         {
-            // 1. AUTO-MIGRATION: Check if we need to move from Shortcut to Registry
-            PerformStartupMigration();
-           
-            // 2. Check status using the NEW logic (Registry check + Shortcut fallback)
-            IsStartWithWindows = CheckIfStartWithWindowsEnabled();
-
-
             // 3. Start Remote Info System (Runs 25s later)
             RemoteInfoManager.Initialize();
 
@@ -242,7 +229,8 @@ namespace Desktop_Frames
 
             var trayMenu = new ContextMenuStrip();
             trayMenu.Items.Add(Strings.MenuAbout, null, (s, e) => AboutFormManager.ShowAboutForm());
-            trayMenu.Items.Add(Strings.MenuOptions, null, (s, e) => OptionsFormManager.ShowOptionsForm());
+            trayMenu.Items.Add(Strings.MenuOptions, null, (s, e) => OptionsFormManager.ShowOptionsFormFromMenu(
+                (System.Windows.Forms.Control.ModifierKeys & Keys.Control) != 0));
             trayMenu.Items.Add(new ToolStripSeparator());
 
             // Profiles Submenu
@@ -293,6 +281,24 @@ namespace Desktop_Frames
 
             _showHiddenFramesItem = new ToolStripMenuItem(Strings.TrayShowHiddenFrames) { Enabled = false };
             trayMenu.Items.Add(_showHiddenFramesItem);
+            var noteAlerts = new ToolStripMenuItem(Strings.Get("AlarmTray"));
+            trayMenu.Items.Add(noteAlerts);
+            trayMenu.Opening += (_, _) =>
+            {
+                foreach (var old in noteAlerts.DropDownItems.Cast<ToolStripItem>().ToArray())
+                    old.Dispose();
+                noteAlerts.DropDownItems.Clear();
+                foreach (string id in NoteAlarms.AlertIds)
+                {
+                    string title = NoteAlarms.FrameSetting(NoteAlarms.FindNote(id), "Title");
+                    noteAlerts.DropDownItems.Add(title, null, (_, _) =>
+                    {
+                        NoteAlarms.Acknowledge(id);
+                        NoteAlarmWindow.Open(id);
+                    });
+                }
+                noteAlerts.Visible = noteAlerts.DropDownItems.Count > 0;
+            };
 
             string focusHotkeyStr = GetFocusFrameHotkeyString();
             trayMenu.Items.Add(Strings.Get("TrayFocusFrame", focusHotkeyStr), null, (s, e) =>
@@ -460,64 +466,77 @@ namespace Desktop_Frames
         }
 
 
-        internal static void SyncWorkspaceHiddenFrame(NonActivatingWindow frame, bool hidden)
+        internal static event Action? WorkspaceVisibilityChanged;
+
+        internal static void SyncWorkspaceHiddenFrame(NonActivatingWindow frame, bool hidden) =>
+            SyncWorkspaceHiddenFrames([frame], hidden, respectGlobalHide: false);
+
+        internal static void SyncWorkspaceHiddenFrames(IEnumerable<NonActivatingWindow> frames, bool hidden,
+            bool respectGlobalHide = true, bool animate = false)
         {
-            string id = frame.Tag?.ToString();
-            HiddenFrames.RemoveAll(entry => entry.Window.Tag?.ToString() == id);
-            frame.Visibility = hidden ? Visibility.Hidden : Visibility.Visible;
-            if (hidden)
-                HiddenFrames.Add(new HiddenFrame { Title = frame.Title, Window = frame });
+            foreach (var frame in frames)
+            {
+                bool interruptedPeek = FramePeek.Cancel(frame);
+                string id = frame.Tag?.ToString();
+                HiddenFrames.RemoveAll(entry => entry.Window.Tag?.ToString() == id);
+                bool show = !hidden && (!respectGlobalHide || !Framemanager.AreFramesGloballyHidden);
+                if (interruptedPeek)
+                    FrameVisibilityTransition.Run(frame, show: false, FrameVisibilityEffect.Instant);
+                if (hidden)
+                {
+                    HiddenFrames.Add(new HiddenFrame { Title = frame.Title, Window = frame });
+                    if (animate && frame.IsVisible)
+                        FrameVisibilityTransition.Run(frame, show: false, SettingsManager.TrayFrameVisibilityEffect);
+                    else
+                        frame.Visibility = Visibility.Hidden;
+                }
+                else if (show)
+                {
+                    if (animate)
+                        FrameVisibilityTransition.Run(frame, show: true, SettingsManager.TrayFrameVisibilityEffect,
+                            completed: () => Framemanager.RestoreWidgetTintAfterReveal(frame));
+                    else
+                    {
+                        if ((respectGlobalHide || interruptedPeek) && frame.Opacity == 0) frame.Opacity = 1;
+                        frame.Visibility = Visibility.Visible;
+                    }
+                }
+            }
+            Instance?.UpdateHiddenFramesMenu();
+            Instance?.UpdateTrayIcon();
+            WorkspaceVisibilityChanged?.Invoke();
+        }
+
+        internal static void ForgetDeletedFrame(NonActivatingWindow frame)
+        {
+            HiddenFrames.RemoveAll(entry => ReferenceEquals(entry.Window, frame));
+            Instance?._tempHiddenFrames.Remove(frame);
             Instance?.UpdateHiddenFramesMenu();
             Instance?.UpdateTrayIcon();
         }
 
         public static void AddHiddenFrame(NonActivatingWindow frame)
         {
-            if (frame == null || string.IsNullOrEmpty(frame.Title)) return;
-			frame.Dispatcher.Invoke(() =>
-            {
-				frame.Visibility = Visibility.Hidden;
-            });
-
-            if (!HiddenFrames.Any(f => f.Title == frame.Title))
-            {
-                HiddenFrames.Add(new HiddenFrame { Title = frame.Title, Window = frame });
-				frame.Visibility = System.Windows.Visibility.Hidden;
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Added frame '{frame.Title}' to hidden list");
-                Instance?.UpdateHiddenFramesMenu();
-                Instance?.UpdateTrayIcon();
-            }
+            if (frame == null) return;
+            frame.Dispatcher.Invoke(() => SyncWorkspaceHiddenFrame(frame, hidden: true));
         }
 
         public static void ShowHiddenFrame(string title)
         {
-            // 1. Find the target frame data and update its visibility state immediately
-            var FrameData = Framemanager.GetFrameData().FirstOrDefault(f => f.Title == title);
-            if (FrameData != null)
-            {
-                Framemanager.UpdateFrameProperty(FrameData, "IsHidden", "false", $"Unhiding frame '{title}'");
-            }
+            var entry = HiddenFrames.FirstOrDefault(f => f.Title == title);
+            if (entry != null) ShowHiddenFrame(entry);
+        }
 
-            // 2. Clean up the Tray menu's internal tracking list
-            var HiddenFrame = HiddenFrames.FirstOrDefault(f => f.Title == title);
-            if (HiddenFrame != null)
+        private static void ShowHiddenFrame(HiddenFrame entry)
+        {
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                HiddenFrames.Remove(HiddenFrame);
-            }
+                var id = entry.Window.Tag?.ToString();
+                if (string.IsNullOrEmpty(id) || !HiddenFrames.Contains(entry) || !Framemanager.RestoreHiddenFrame(id))
+                    return;
 
-            // 3. Surgically rebuild ONLY this frame (Bypasses all "Zombie Window" bugs)
-            if (FrameData != null)
-            {
-                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    // Passes the specific frame, and 'null' for the target since this isn't a move operation
-                    Framemanager.ReloadSpecificFrames(FrameData, null);
-                }), System.Windows.Threading.DispatcherPriority.Background);
-            }
-
-            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Showed frame '{title}' via specific reload");
-            Instance?.UpdateHiddenFramesMenu();
-            Instance?.UpdateTrayIcon();
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Restored frame '{entry.Title}' from the tray");
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
         public void UpdateHiddenFramesMenu()
         {
@@ -529,7 +548,7 @@ namespace Desktop_Frames
             foreach (var frame in HiddenFrames)
             {
                 var menuItem = new ToolStripMenuItem(frame.Title);
-                menuItem.Click += (s, e) => ShowHiddenFrame(frame.Title);
+                menuItem.Click += (s, e) => ShowHiddenFrame(frame);
                 _showHiddenFramesItem.DropDownItems.Add(menuItem);
             }
         }
@@ -610,123 +629,6 @@ namespace Desktop_Frames
         }
 
 
-        // --- NEW METHODS START ---
-
-        // 1. The Public Toggle Method (Called by Options Form)
-      
-        public void ToggleStartWithWindows(bool enable)
-        {
-            try
-            {
-                // A. Update the Registry (The new reliable way)
-                SetRegistryStartup(enable);
-
-                // ====================================================================
-                // [LEGACY "FENCES" MIGRATION - DO NOT REMOVE]
-                // Retained to safely scrub older installations of trademarked terms.
-                // ====================================================================
-                // B. AGGRESSIVE CLEANUP: Clean any lingering shortcuts to enforce registry-only startup.
-                string startupPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-                string legacyFencesShortcut = Path.Combine(startupPath, "Desktop Fences.lnk");
-                string legacyFramesShortcut = Path.Combine(startupPath, "Desktop Frames +.lnk");
-
-                if (File.Exists(legacyFencesShortcut))
-                {
-                    File.Delete(legacyFencesShortcut);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, "TrayManager: Legacy 'Frames' shortcut removed.");
-                }
-                if (File.Exists(legacyFramesShortcut))
-                {
-                    File.Delete(legacyFramesShortcut);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, "TrayManager: Legacy 'Frames' shortcut removed.");
-                }
-
-                IsStartWithWindows = enable;
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Settings, $"Start with Windows set to: {enable}");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Failed to toggle Start with Windows: {ex.Message}");
-                throw;
-            }
-        }
-        // 2. Migration Logic: Runs once on startup
-        private void PerformStartupMigration()
-        {
-            // If we already flagged this as done in RegistryHelper, stop here.
-            if (RegistryHelper.IsStartupMigrated()) return;
-
-            // ====================================================================
-            // [LEGACY "FENCES" MIGRATION - DO NOT REMOVE]
-            // Retained to safely scrub older installations of trademarked terms.
-            // ====================================================================
-            string startupPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-            string shortcutPath = Path.Combine(startupPath, "Desktop Fences.lnk");
-
-            // If the old shortcut exists, it means the user WANTED start-up enabled.
-            // We must transfer that intent to the Registry.
-            if (File.Exists(shortcutPath))
-            {
-                try
-                {
-                    SetRegistryStartup(true); // Create Registry Key
-                    File.Delete(shortcutPath); // Delete Old Shortcut
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, "TrayManager: Migrated startup from Shortcut to Registry.");
-                }
-                catch (Exception ex)
-                {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"TrayManager: Migration Error: {ex.Message}");
-                }
-            }
-
-            // Mark as migrated so we don't run this logic again
-            RegistryHelper.SetStartupMigrated();
-        }
-
-        // 3. Helper to write/delete the Registry Key
-        private void SetRegistryStartup(bool enable)
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RUN_KEY_PATH, true))
-            {
-                if (key == null) return;
-
-                if (enable)
-                {
-                    // We wrap the path in quotes to be safe against spaces in path
-                    string exePath = Process.GetCurrentProcess().MainModule.FileName;
-                    key.SetValue(APP_NAME, $"\"{exePath}\"");
-                }
-                else
-                {
-                    // If disabling, remove the value
-                    key.DeleteValue(APP_NAME, false);
-                }
-            }
-        }
-
-        // 4. Status Checker (Replaces IsInStartupFolder)
-        private bool CheckIfStartWithWindowsEnabled()
-        {
-            // First, check if the Registry Key exists
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RUN_KEY_PATH, false))
-            {
-                if (key != null && key.GetValue(APP_NAME) != null)
-                {
-                    return true;
-                }
-            }
-
-            // ====================================================================
-            // [LEGACY "FENCES" MIGRATION - DO NOT REMOVE]
-            // Retained to safely scrub older installations of trademarked terms.
-            // ====================================================================
-            // Fallback: Check if the old shortcut exists (in case migration hasn't run yet)
-            string startupPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-            return File.Exists(Path.Combine(startupPath, "Desktop Fences.lnk"));
-        }
-        // --- NEW METHODS END ---
-
-
         public void Dispose()
         {
             if (_disposed) return;
@@ -761,6 +663,19 @@ namespace Desktop_Frames
 
                 return Icon.FromHandle(bitmap.GetHicon());
             }
+        }
+
+        internal void ShowNoteAlarm()
+        {
+            var id = NoteAlarms.AlertIds.FirstOrDefault(id => NoteAlarmWindow.VisibleNote(id) == null);
+            if (id != null)
+                NoteAlarmWindow.Open(id, activate: false);
+        }
+
+        internal void ApplyTrayVisibility()
+        {
+            Showintray = SettingsManager.ShowInTray;
+            UpdateTrayIcon();
         }
 
         public void UpdateTrayIcon()

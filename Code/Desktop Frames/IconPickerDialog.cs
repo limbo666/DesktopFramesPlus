@@ -3,6 +3,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -10,6 +11,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Input;
 using Desktop_Frames;
 using System.Linq;
+using System.Windows.Automation;
 
 namespace Desktop_Frames
 {
@@ -26,6 +28,8 @@ namespace Desktop_Frames
 
         public int SelectedIndex { get; private set; } = -1;
         private readonly string _filePath;
+        private readonly bool _builtInPicker;
+        internal ShortcutBuiltInIcon? SelectedBuiltInIcon { get; private set; }
         private WrapPanel _iconPanel;
 
         public IconPickerDialog(string filePath)
@@ -35,12 +39,20 @@ namespace Desktop_Frames
             LoadIcons();
         }
 
+        internal IconPickerDialog(Window owner, ShortcutBuiltInIcon? selected)
+        {
+            _builtInPicker = true;
+            SelectedBuiltInIcon = selected;
+            Owner = owner;
+            InitializeWindow();
+        }
+
         private void InitializeWindow()
         {
-            Title = Strings.IconPickerTitle;
-            Width = 400;
-            Height = 300;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Title = _builtInPicker ? Strings.Get("ShortcutBuiltInIcons") : Strings.IconPickerTitle;
+            Width = _builtInPicker ? 480 : 400;
+            Height = _builtInPicker ? 405 : 300;
+            WindowStartupLocation = _builtInPicker ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
             ResizeMode = ResizeMode.NoResize;
             Background = new SolidColorBrush(Color.FromRgb(248, 249, 250));
             WindowStyle = WindowStyle.None;
@@ -87,7 +99,7 @@ namespace Desktop_Frames
             // Title with white text (same as CustomizeFrameForm)
             TextBlock titleText = new TextBlock
             {
-                Text = Strings.IconPickerTitle,
+                Text = Title,
                 FontSize = 14,
                 FontWeight = FontWeights.Bold, // Bold like CustomizeFrameForm
                 Foreground = Brushes.White, // White text on colored background
@@ -126,6 +138,13 @@ namespace Desktop_Frames
         }
         private void CreateContent(Grid rootGrid)
         {
+            if (_builtInPicker)
+            {
+                var gallery = BuildBuiltInGallery();
+                Grid.SetRow(gallery, 1);
+                rootGrid.Children.Add(gallery);
+                return;
+            }
             Border contentBorder = new Border
             {
                 Margin = new Thickness(20, 10, 20, 10)
@@ -143,6 +162,65 @@ namespace Desktop_Frames
 
             Grid.SetRow(contentBorder, 1);
             rootGrid.Children.Add(contentBorder);
+        }
+
+        private DockPanel BuildBuiltInGallery()
+        {
+            var panel = new DockPanel { Margin = new Thickness(18, 12, 18, 10) };
+            var filter = new ComboBox
+            {
+                DisplayMemberPath = "Label", SelectedValuePath = "Id", Margin = new Thickness(0, 0, 0, 8),
+                ItemsSource = new[]
+                {
+                    new FrameCommandTarget("general", Strings.Get("CommandIconsGeneral")),
+                    new FrameCommandTarget("utilities", Strings.Get("CommandIconsUtilities")),
+                    new FrameCommandTarget("devices", Strings.Get("CommandIconsDevices")),
+                    new FrameCommandTarget("states", Strings.Get("CommandIconsStates"))
+                }
+            };
+            AutomationProperties.SetName(filter, Strings.LblIcon);
+            DockPanel.SetDock(filter, Dock.Top);
+            panel.Children.Add(filter);
+            var list = new ListBox { BorderThickness = new Thickness(0) };
+            var columns = new FrameworkElementFactory(typeof(UniformGrid));
+            columns.SetValue(UniformGrid.ColumnsProperty, 8);
+            list.ItemsPanel = new ItemsPanelTemplate(columns);
+            ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
+            panel.Children.Add(list);
+
+            list.SelectionChanged += (_, _) =>
+            {
+                if (list.SelectedItem is not ListBoxItem { Tag: ShortcutBuiltInIcon choice }) return;
+                SelectedBuiltInIcon = choice;
+                if (_okButton != null) _okButton.IsEnabled = true;
+            };
+            filter.SelectionChanged += (_, _) =>
+            {
+                list.Items.Clear();
+                if (_okButton != null) _okButton.IsEnabled = false;
+                foreach (var icon in BuiltInActionIcons.Choices.Values.Where(icon => icon.Category == filter.SelectedValue as string))
+                {
+                    Add(icon.Id, true, icon.HasStates);
+                    if (icon.HasStates) Add(icon.Id, false, true);
+                }
+            };
+            filter.SelectedValue = SelectedBuiltInIcon == null ? "general" : BuiltInActionIcons.Choices[SelectedBuiltInIcon.Id].Category;
+            list.Loaded += (_, _) => { if (list.SelectedItem != null) list.ScrollIntoView(list.SelectedItem); };
+            return panel;
+
+            void Add(string id, bool on, bool paired)
+            {
+                var choice = new ShortcutBuiltInIcon(id, on);
+                string label = paired ? Strings.Get(on ? "ShortcutIconOn" : "ShortcutIconOff", choice.Label) : choice.Label;
+                var item = new ListBoxItem
+                {
+                    Tag = choice, ToolTip = label, Padding = new Thickness(5), Margin = new Thickness(1),
+                    Content = new Image { Width = 32, Height = 32, Source = choice.Image(64) }
+                };
+                AutomationProperties.SetName(item, label);
+                list.Items.Add(item);
+                if (choice == SelectedBuiltInIcon) list.SelectedItem = item;
+            }
         }
 
         private void CreateFooter(Grid rootGrid)
@@ -185,6 +263,7 @@ namespace Desktop_Frames
             Button cancelButton = new Button
             {
                 Content = Strings.BtnCancel,
+                IsCancel = _builtInPicker,
                 Height = 36,
                 MinWidth = 80,
                 FontSize = 13,
@@ -212,11 +291,12 @@ namespace Desktop_Frames
                 Padding = new Thickness(16, 0, 16, 0),
                 Background = GetAccentColorBrush(), // Use user's selected theme color
                 Foreground = Brushes.White,
-                IsEnabled = false
+                IsEnabled = _builtInPicker && SelectedBuiltInIcon != null,
+                IsDefault = _builtInPicker
             };
             _okButton.Click += (s, e) =>
             {
-                if (SelectedIndex >= 0)
+                if (_builtInPicker ? SelectedBuiltInIcon != null : SelectedIndex >= 0)
                 {
                     DialogResult = true;
                     Close();

@@ -64,7 +64,7 @@ namespace Desktop_Frames.Plugins
         {
             _rootVisual = new ScrollViewer
             {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = WidgetScrollbars.Visibility,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
 
@@ -73,6 +73,8 @@ namespace Desktop_Frames.Plugins
 
             return _rootVisual;
         }
+
+        public void RefreshScrollbarSettings() => WidgetScrollbars.Apply(_rootVisual);
 
         public void Initialize(FrameworkElement visual, Dictionary<string, object> settings)
         {
@@ -335,20 +337,6 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
             headerPanel.Children.Add(globeIcon);
             headerPanel.Children.Add(lblName);
 
-            // IP Data Row
-            Grid ipGrid = new Grid();
-            ipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
-            ipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            TextBlock lblIpPrefix = new TextBlock
-            {
-                Text = Strings.NetIpLabel,
-                Foreground = Brushes.DarkGray,
-                FontSize = 11,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            Grid.SetColumn(lblIpPrefix, 0);
-
             TextBlock lblIpValue = new TextBlock
             {
                 Text = _currentPublicIp,
@@ -356,15 +344,12 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap
             };
-            Grid.SetColumn(lblIpValue, 1);
-
-            ipGrid.Children.Add(lblIpPrefix);
-            ipGrid.Children.Add(lblIpValue);
 
             cardContent.Children.Add(headerPanel);
-            cardContent.Children.Add(ipGrid);
+            cardContent.Children.Add(lblIpValue);
             card.Child = cardContent;
 
             return card;
@@ -384,7 +369,7 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
             {
                 Background = bgBrush,
                 BorderThickness = new Thickness(0),
-                CornerRadius = new CornerRadius(4),
+                CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(15, 12, 15, 12)
             };
 
@@ -433,27 +418,16 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
             headerPanel.Children.Add(statusDot);
             headerPanel.Children.Add(lblName);
 
-            // IP Data Row
-            Grid ipGrid = new Grid();
-            ipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
-            ipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            TextBlock lblIpPrefix = new TextBlock
-            {
-                Text = Strings.NetIpLabel,
-                Foreground = Brushes.DarkGray,
-                FontSize = 11,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            Grid.SetColumn(lblIpPrefix, 0);
-
-            // Carousel Layout Container
-            StackPanel carouselPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            // Reserve space for the arrows and wrap the address in the middle column.
+            var carouselPanel = new Grid();
+            carouselPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            carouselPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            carouselPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             // Left Arrow
             if (ips.Count > 1)
             {
-                TextBlock leftArrow = new TextBlock { Text = "<", Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand };
+                TextBlock leftArrow = new TextBlock { Text = "‹", Foreground = Brushes.WhiteSmoke, FontSize = 16, Width = 16, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Cursor = Cursors.Hand };
                 leftArrow.MouseLeftButtonDown += (s, e) => {
                     _selectedIpIndices[ni.Name] = (selectedIndex - 1 + ips.Count) % ips.Count;
                     _previousIps[ni.Name] = ips[_selectedIpIndices[ni.Name]]; // Prevent false flash animation
@@ -470,39 +444,39 @@ var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                 Foreground = isUp ? Brushes.WhiteSmoke : Brushes.Gray,
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 14,
-                FontWeight = FontWeights.Bold
+                FontWeight = FontWeights.Bold,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalAlignment = VerticalAlignment.Center
             };
+            Grid.SetColumn(lblIpValue, 1);
             carouselPanel.Children.Add(lblIpValue);
+            cardContent.Children.Add(headerPanel);
+            cardContent.Children.Add(carouselPanel);
 
             // Right Arrow & Counter
             if (ips.Count > 1)
             {
-                TextBlock rightArrow = new TextBlock { Text = ">", Foreground = Brushes.Gray, Margin = new Thickness(8, 0, 0, 0), Cursor = Cursors.Hand };
+                TextBlock rightArrow = new TextBlock { Text = "›", Foreground = Brushes.WhiteSmoke, FontSize = 16, Width = 16, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Cursor = Cursors.Hand };
                 rightArrow.MouseLeftButtonDown += (s, e) => {
                     _selectedIpIndices[ni.Name] = (selectedIndex + 1) % ips.Count;
                     _previousIps[ni.Name] = ips[_selectedIpIndices[ni.Name]]; // Prevent false flash animation
                     SaveIpSelectionState(); // Persist to disk instantly
                     UpdateInterfaceData(forceRedraw: true);
                 };
+                Grid.SetColumn(rightArrow, 2);
                 carouselPanel.Children.Add(rightArrow);
 
                 TextBlock indicator = new TextBlock
                 {
-                    Text = $" ({selectedIndex + 1}/{ips.Count})",
-                    Foreground = Brushes.DimGray,
+                    Text = $"{selectedIndex + 1}/{ips.Count}",
+                    Foreground = Brushes.LightGray,
                     FontSize = 11,
-                    Margin = new Thickness(5, 0, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Center
+                    Margin = new Thickness(0, 3, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Right
                 };
-                carouselPanel.Children.Add(indicator);
+                cardContent.Children.Add(indicator);
             }
 
-            Grid.SetColumn(carouselPanel, 1);
-            ipGrid.Children.Add(lblIpPrefix);
-            ipGrid.Children.Add(carouselPanel);
-
-            cardContent.Children.Add(headerPanel);
-            cardContent.Children.Add(ipGrid);
             card.Child = cardContent;
 
             return card;

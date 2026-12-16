@@ -121,12 +121,10 @@
     <value> 和 </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames + 在桌面上创建虚拟框，让图标分组归位，整洁又顺手。</value>
+    <value>Desktop Frames+ 将 Windows 桌面变成快速、有条理的工作空间。它在一个工具中集成了带标签页的快捷方式框架、实时文件夹门户、桌面便签、实用插件和可切换的配置文件。它面向高级用户和复杂工作流程，帮助您井然有序地工作和实现自动化，减少干扰。</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames + 是一款面向 Windows 的开源工具，最初由 HakanKokcu 以 BirdyFences 之名开发。
-
-目前由 Nikos Georgousis 维护，他对其加以扩充，使之更稳定、更好用。</value>
+    <value>由 Nikos Georgousis 开发并持续扩展功能。最初的灵感来自 HakanKokcu 的 BirdyFences。</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>捐赠 999,00 €</value>
@@ -148,6 +146,9 @@
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>致谢</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>使用 Alexandre Mutel 开发的 Markdig 库</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>免费音效来自 </value>
@@ -370,6 +371,12 @@
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>百分比</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>将鼠标悬停在计算器上即可输入。点击后移开鼠标仍可继续输入。</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>键盘输入已启用。按 Esc 退出。</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>计算器设置</value>
@@ -1004,6 +1011,9 @@
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>新建便签框</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>更改门户文件夹…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>新建门户框</value>
   </data>
@@ -1056,10 +1066,10 @@
     <value>发送到桌面</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>空白</value>
+    <value>空白占位符</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>圆点</value>
+    <value>圆点占位符</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>以列表显示</value>
@@ -1474,6 +1484,24 @@
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>快速搜索快捷键</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Windows 启动项指向另一个副本。要切换到此副本，请勾选随 Windows 启动并应用更改。</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>另一个启动项也指向其他副本。</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>无法读取 Windows 启动项。</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>Windows 启动项当前指向 {0}。是否改用此 Desktop Frames+ 副本？</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>启动时使用此副本</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>Windows 启动项已更改或正忙。请检查设置后重试。</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>随 Windows 启动</value>
   </data>
@@ -1635,6 +1663,57 @@
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>日志类别</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>创建框架</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>框架更改</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>界面</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>快捷方式和图标</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>备份、导入和导出</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>设置和存储</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>快捷方式验证</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>启动和退出</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>配置文件</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>布局和显示器</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>门户</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>便签和闹钟</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>小组件</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>桌面整理</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Windows 和 CLI 集成</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>启用日志后始终记录错误。类别筛选适用于其他级别。</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>日志配置</value>
@@ -1972,7 +2051,7 @@
     <value>删除旧快照…</value>
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
-    <value>手动快照和已固定的快照会保留。清理时始终保留未固定的自动快照和安全快照中最新的一份。</value>
+    <value>手动快照和已固定的快照会保留。清理时始终保留未固定的自动快照和安全快照中最新的一份。 显示器恢复快照也会保留。</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>上一页</value>
@@ -2016,6 +2095,12 @@
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>显示器恢复前</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>恢复</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>自动</value>
@@ -2238,8 +2323,44 @@
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>CLI 集成错误：{0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>恢复 CLI 历史记录…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>打开已恢复的历史记录</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>以前的安装文件夹（可以已不存在）</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>已恢复 {0} 条记录。</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>已跳过 {0} 条无法读取的记录。</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>请输入以前安装文件夹的完整路径。</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>请选择以前的安装文件夹。这是当前文件夹。</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>在此 Windows 帐户中找不到该文件夹的 CLI 历史记录。</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>未找到可读取的 CLI 历史记录。</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>已恢复的历史文件含有无法读取的记录。导入已取消。</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>历史记录过大，无法导入。现有历史记录已保留。</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>CLI 历史记录正在使用中。请重试。</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>是否删除当前和上一个 CLI 历史记录文件？</value>
+    <value>删除此安装的当前、上一份和已恢复的 CLI 历史记录吗？</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>空闲时的文字颜色</value>
@@ -2283,4 +2404,1099 @@
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>无法打开或保存共享设置。Desktop Frames+ 正在使用可用的旧版设置。请检查应用程序文件夹中的 AppOptions.json 及其备份。</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>数据框架图标对齐方式</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>左对齐</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>居中</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>右对齐</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>向上滚动一行图标</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>向下滚动一行图标</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>CLI 版本：{0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>提醒…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>提醒 — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>计划</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>仅一次</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>重复</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>倒计时</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>日期</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>时间 (HH:mm)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>时长（分钟）</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>每天</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>工作日（周一至周五）</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>声音</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>系统提示音</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>静音</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>试听声音</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>保存</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>开始倒计时</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>重新开始倒计时</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>请输入 1 至 525600 分钟。</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>请使用 24 小时格式 (HH:mm) 输入时间。</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>请至少选择一天。</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>请选择将来的日期和时间。</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>无法为此配置文件保存提醒。</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Desktop Frames 在此配置文件中运行时，提醒才会生效。</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>关闭本次提醒</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>延后 {0} 分钟</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>重新安排…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>关闭提醒</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>便签提醒</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>便签提醒已到期。请从系统托盘菜单打开便签提醒。</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>提醒到期 · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>下次提醒 · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>提醒已关闭</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>剩余 {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>修改重复计划</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>仅调整下次提醒…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>仅调整本次提醒…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>为一次提醒选择新日期和时间。其他重复提醒仍按原计划进行。</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>保存会修改重复计划。如只调整一次，请选择仅调整下次提醒。</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>关闭当前提醒，并保留重复计划。</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>关闭提醒并取消稍后提醒。原计划仍会保留。</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>延后至 · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>铃声</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>电话铃声</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>回声</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>通知音</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>钢琴</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>错过的提醒 · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>提醒已确认 · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>小时（24 小时制）</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>分钟</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>从现在起的分钟数</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>设置时间</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>计算时间 · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>请输入小时和分钟。</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>提醒类型</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>计算</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>将计算出的时间填入计划字段。</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>保存提醒</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>直接修改时间，或单击“计算”以填入时间。</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>稍后提醒</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} 分钟</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>提醒操作</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>延长提醒</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>在确认提醒前，边框每 30 秒闪动一次，最多持续两分钟。</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>启用 Markdown</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>编辑 Markdown</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>预览 Markdown</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>格式</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>粗体</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>斜体</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>行内代码</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>标题</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>项目符号列表</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>编号列表</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>任务列表</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>拼写建议</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>框架外观</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>经典</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>磨砂玻璃</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>水晶玻璃</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>性能审计</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>间隔（秒）</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>自动记录</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>保存快照…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>导出记录…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>关闭此面板后仍会继续记录。</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>记录已关闭。</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>达到文件上限，记录已停止。</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>已保存到 {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>审计错误 · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>进程</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>响应与资源</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>框架与渲染</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>照片框架</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>运行时间</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>专用提交内存</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>工作集</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>托管堆</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>进程 ID</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>界面延迟</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>最高界面延迟</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>句柄</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>线程</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>GDI 对象</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>USER 对象</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>可见 / 总计</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>已折叠</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>小组件</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>框架外观</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>渲染器</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>原生 / 回退</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>最近事件</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>事件时间</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>耗时</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>解码耗时</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>图片尺寸</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>记录文件</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>正在唤醒</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>照片已就绪</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>已暂停</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>图片已加载</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>加载失败</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>调节玻璃…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>玻璃调节</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>实时预览。关闭面板可恢复已保存的外观。如需移动框架或调整大小，请先关闭选项。</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>模糊强度</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>壁纸图层</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>背景调暗</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>色调不透明度</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>框架颜色影响</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>边缘亮度</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>反光</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>标题栏阴影</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>便签底色</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>壁纸图层可用</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>正在加载壁纸…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>壁纸不可用，仍会显示色调和反光。</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>复制参数</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>已复制参数。请随反馈一并发送。</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>剪贴板不可用，请重试。</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>预设</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>预览色调</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>使用框架颜色</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>表面颗粒</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>保存反馈…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>反馈已保存。</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>无法保存反馈。</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>水晶玻璃 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>水晶玻璃 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>烟熏玻璃</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>磨砂玻璃 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>磨砂玻璃 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>亮边透明玻璃</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>适合明亮壁纸的透明玻璃</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>银色水晶</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>蓝色水晶</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>深色水晶</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>轻磨砂</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>重磨砂</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>薄亚克力外观</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>厚亚克力外观</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>暖色玻璃</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>渲染引擎 · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>壁纸合成</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>实时合成</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>混合合成</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>渲染引擎</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · 缓存壁纸</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>合成 · 模糊壁纸</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>合成 · 实时背景</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>正在等待可见框架…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>已连接合成：{0} · WPF 回退：{1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>原生模糊由 Windows 控制。滑块适用于 WPF。</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>亮边透明玻璃（95% 壁纸）</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>混合 · 实时背景与缓存壁纸</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>壁纸图层用于混合实时背景和缓存壁纸。模糊只调整缓存图层。</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>我的预设</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>管理我的预设</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>预设名称</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>保存预设</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>导入预设…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>导出预设…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>已保存预设：{0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>预设已导出。</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>无法处理预设：{0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>请先选择磨砂或水晶玻璃。</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>请选择一个已保存的预设导出。</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>框架色调强度</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>圆角半径 (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>隐藏边框</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>阴影强度</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>边缘光晕</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>此门户中已有复制任务正在运行。</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>正在复制…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>取消复制？</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>要取消此次复制吗？已完成的项目将保留在目标位置。</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>正在取消…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>复制已取消 · 已复制项目数：{0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>已复制的项目数：{0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>目标：{0}&#10;已复制：{1} · 失败：{2}&#10;&#10;首次失败：{3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>无法将驱动器或共享根目录作为文件夹复制。</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>无法将文件夹复制到自身或其子文件夹中。</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>复制内容包含链接或重定向的文件夹：{0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>无法验证文件夹位置：{0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows 未能及时读取快捷方式的目标。请重试。</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Windows 剪贴板正忙或不可用。请重试。</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>此目标在文件系统中没有文件夹路径。</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>无法读取此快捷方式的目标。</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>添加自定义命令…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>编辑自定义命令</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>单个框架</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>选中的框架</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>所有数据框架</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>所有便笺框架</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>所有门户框架</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>图标悬停效果</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>倾斜</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>弹跳</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>摇摆</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>脉冲</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>所有小组件</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>切换桌面图标的显示状态</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>切换配置文件</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>设置框架外观</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>此命令或其目标不可用。</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>布局快照已保存。</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>显示框架</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>切换框架可见性</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>打开网页链接</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>发送 HTTP GET</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>发送 HTTP POST</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>网址</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>JSON 请求体（可选）</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>请输入有效的 HTTP 或 HTTPS 地址。</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>请输入有效的 JSON 或将请求体留空。</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>显示结果消息</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>发送前确认</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>向 {0} 发送 HTTP GET 请求？</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>向 {0} 发送 HTTP POST 请求？</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>服务器返回 HTTP {0}。</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>请求已超时。</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>无法连接以发送网页请求。</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>清理备份</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>清理未使用的快捷方式</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>扫描</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>删除备份</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>移到隔离区</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>检查此配置文件中带日期的备份并列出超出任一限制的备份。保留最新可用备份和恢复副本。</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>检查程序管理的快捷方式及其临时副本。近期文件和配置文件、选项卡及恢复数据所引用的文件受保护。</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>最长保留天数</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>最多保留份数</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>正在检查文件…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>请输入 1 至 3650 天和 1 至 9999 份备份。</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>配置文件或清理候选项已更改。请重新扫描。</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>已检查 {0} · 保留 {1} · 已列出 {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>永久删除列出的 {0} 份备份？</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>将列出的 {0} 个快捷方式移到隔离区？</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>已取消清理。</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>请完成拖放或导入，并关闭此安装的其他实例。</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>已删除 {0} 份备份。</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>已将 {0} 个快捷方式移到 {1}。</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>已处理 {1} 项中的 {0} 项。请查看 {2}。</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>无法验证框架或恢复文件，清理未开始。</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>不能清理链接文件夹或选定配置文件之外的路径。</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>清空隔离区</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>重新检查隔离区中的快捷方式。仍未使用且与清理日志匹配的文件可以永久删除。</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>永久删除列出的 {0} 个已隔离快捷方式？</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>已从隔离区删除 {0} 个快捷方式（{1}）。</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>打开清理日志</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>内置图标…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0}（开）</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0}（关）</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>实用工具</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>开关（{0}）</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>开关状态配对</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>将“{0}”作为新框架导入配置文件“{1}”？</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>框架包无效、包含不支持的文件或超出导入限制。</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>无法从框架包导入此小组件。</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>当前配置文件已更改。请在所需配置文件中重新导入该文件。</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>框架已保存，但其窗口无法打开。请重新加载框架。</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>玻璃效果编辑器</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>实时调整框架的玻璃效果。要保留当前外观，请另存为新预设，然后在选项中选择它。</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>另存为新预设</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>要从外观列表中删除预设“{0}”吗？</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>预设已重命名为“{0}”。</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>已删除预设“{0}”。</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>已有预设使用此名称。</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>磁盘上的预设已更改。请重新打开编辑器后重试。</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>着色强度</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>着色覆盖度</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>设置已应用。</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>设置已保存。部分更改将在重启后生效。</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>设置已保存，但有部分更改未能应用。请选择“应用”重试。</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>当前配置文件已更改。请关闭并重新打开选项进行编辑。</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>立即生效</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>在桌面绘制框架</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>输入新框架的名称</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>数据框架</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>便签框架</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>桌面绘制修饰键</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>无修饰键</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>使用无修饰键时，在桌面拖动选择区域也可能打开框架创建窗口。</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>托盘显示/隐藏效果</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>空闲时显示/隐藏效果</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>立即</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>淡入淡出</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>缩放 + 淡入淡出</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>滑动 + 淡入淡出</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>折叠 + 淡入淡出</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>收拢 + 淡入淡出</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>倾斜 + 淡入淡出</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>启动时播放框架动画（使用托盘效果）</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>3D 翻转</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>3D 侧摆</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>3D 倾转</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>3D 手风琴</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>3D 精灵</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>动画灵感来自 samoray22 的 AppDock</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>启动效果 · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>启动效果 · 淡入淡出 / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Composition 玻璃用淡入淡出代替位移动画。所选效果将保留供 WPF 使用。</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Composition 框架使用淡入淡出。WPF 框架使用所选效果。</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Composition 玻璃正在使用 WPF 回退模式。所选效果可用。</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>播放 3D 动画时，静态图像会暂时代替实时 Composition 玻璃。</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>启动动画已关闭。</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>3D 效果可能会增加 CPU 和 GPU 的负载，尤其是在框架较多时。</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>使用统计</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>收集使用统计</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>允许 CLI 读取使用统计</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>预览可分享的摘要…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>清除历史记录</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>使用统计不可用。其他实例可能正在使用数据，或数据无法读取。</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>最近 30 天的数据保存在此电脑上。这些设置立即生效。</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>收集已关闭。你仍可预览或清除已保存的历史记录。</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>要清除此安装中保存的所有使用统计吗？</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>最近 30 天的可分享摘要，省略名称、路径和使用时间。</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>活动记录不足，报告中没有可显示的组。</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · {1} 项 · {2} 次使用</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>快捷方式</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>配置文件</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>数据框</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>便笺框</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>门户框</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>小组件框</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>桌面与布局</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>效果</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>框体行为</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>配置文件与规则</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>集成与隐私</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>备份与工具</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>声音</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>创建框体</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>吸附对齐</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>布局恢复</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>门户</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>框体内容</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>框体过渡</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>框体操作</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>空闲时的可见性</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>导入此 Desktop Frames+ 副本移动前的命令历史记录。</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>搜索设置</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>搜索设置 (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>设置搜索结果</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>没有匹配的设置。</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>文件操作</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>系统仪表</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>内存</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>磁盘空间</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>驱动器</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>磁盘 {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · 等待读数</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · 已用 {1} / {2} GiB</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · 可用 {1} / {2} GiB</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>GPU 内存</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>磁盘活动</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>磁盘读取</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>磁盘写入</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>上传</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>电池</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>网络适配器</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>适配器不可用</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>显示样式</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>数值</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>填充条</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>迷你折线图</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>圆环</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>下载并重启</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>正在下载并验证更新…</value></data>
 </root>

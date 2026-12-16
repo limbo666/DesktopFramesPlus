@@ -1,10 +1,12 @@
 using Desktop_Frames.Localization;
+using Desktop_Frames.Layouts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
@@ -33,10 +35,11 @@ namespace Desktop_Frames
         private TextBox _idlePreview;
         private CheckBox _chkWordWrap;
         private CheckBox _chkSpellCheck;
+        private CheckBox _chkMarkdown;
 
         // Available values from existing NoteFramemanager code
-        private readonly string[] _validFontSizes = { "Small", "Medium", "Large", "Extra Large" };
-        private readonly string[] _validFontFamilies = { "Segoe UI", "Arial", "Consolas", "Times New Roman", "Courier New" };
+        internal static readonly string[] FontSizes = { "Small", "Medium", "Large", "Extra Large" };
+        internal static readonly string[] FontFamilies = { "Segoe UI", "Arial", "Consolas", "Times New Roman", "Courier New" };
         private readonly string[] _validTextColors = { "Red", "Green", "Teal", "Blue", "Bismark", "White", "Beige", "Gray", "Black", "Purple", "Fuchsia", "Yellow", "Orange" };
 
         private Color _userAccentColor;
@@ -51,6 +54,7 @@ namespace Desktop_Frames
         /// <param name="noteTextBox">The TextBox control to apply changes to</param>
         public TextFormatFormManager(dynamic frame, TextBox noteTextBox)
         {
+            var launchPoint = System.Windows.Forms.Cursor.Position;
             try
             {
                 // Get the most current frame data from Framemanager to avoid stale references
@@ -58,16 +62,19 @@ namespace Desktop_Frames
                 _noteTextBox = noteTextBox;
 
                 InitializeComponent();
+                SourceInitialized += (_, _) => PositionFormOnMouseScreen(launchPoint);
+                // Recheck the window size after WPF has laid it out at the destination DPI.
+                Loaded += (_, _) => PositionFormOnMouseScreen(launchPoint);
                 LoadCurrentValues();
                 _cmbTextColor.SelectionChanged += (_, _) => UpdateIdleColorPreview();
                 UpdateIdleColorPreview();
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
                     $"Text Format form initialized for frame '{_frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error initializing Text Format form: {ex.Message}");
                 Close();
             }
@@ -79,6 +86,8 @@ namespace Desktop_Frames
         /// Gets whether the user clicked Save (true) or Cancel (false)
         /// </summary>
         public new bool DialogResult => _result;
+        internal bool IsEditingFrame(string id) => IsVisible &&
+            NoteFramemanager.GetSafeNoteProperty((object)_frame, "Id", "") == id;
         #endregion
 
         #region Form Initialization
@@ -141,19 +150,16 @@ namespace Desktop_Frames
                 mainCard.Child = mainGrid;
                 this.Content = mainCard;
 
-                // Position form on the screen where mouse is currently located (same as customize form)
-                PositionFormOnMouseScreen();
-
                 // Add keyboard support for Enter/Escape keys (same as customize form)
                 this.KeyDown += TextFormatForm_KeyDown;
                 this.Focusable = true;
                 this.Focus();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Initialized TextFormatForm for frame '{_frame.Title}'");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes, $"Initialized TextFormatForm for frame '{_frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error initializing TextFormatForm: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes, $"Error initializing TextFormatForm: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgFormInitFailed", ex.Message), Strings.DlgFormError);
             }
         }
@@ -351,9 +357,9 @@ namespace Desktop_Frames
 
             StackPanel textAppearanceStack = new StackPanel { Orientation = Orientation.Vertical };
 
-            CreateDropdownField(textAppearanceStack, Strings.LblFontSize, _validFontSizes, out _cmbFontSize,
+            CreateDropdownField(textAppearanceStack, Strings.LblFontSize, FontSizes, out _cmbFontSize,
                 size => Strings.Get("Item" + size.Replace(" ", "")));
-            CreateDropdownField(textAppearanceStack, Strings.LblFontFamily, _validFontFamilies, out _cmbFontFamily);
+            CreateDropdownField(textAppearanceStack, Strings.LblFontFamily, FontFamilies, out _cmbFontFamily);
             CreateDropdownField(textAppearanceStack, Strings.Get("LblNoteIdleTextColor"), _validTextColors, out _cmbTextColor,
                 color => Strings.Get(color == "Teal" ? "ItemTeal" : "Color" + color));
 
@@ -398,6 +404,7 @@ namespace Desktop_Frames
 
             CreateCheckboxField(textBehaviorStack, Strings.LblWordWrap, out _chkWordWrap);
             CreateCheckboxField(textBehaviorStack, Strings.LblSpellCheck, out _chkSpellCheck);
+            CreateCheckboxField(textBehaviorStack, Strings.Get("NoteMarkdownEnable"), out _chkMarkdown);
 
             textBehaviorGroupBox.Content = textBehaviorStack;
             parent.Children.Add(textBehaviorGroupBox);
@@ -468,35 +475,31 @@ namespace Desktop_Frames
         }
         #endregion
 
-        private void PositionFormOnMouseScreen()
+        private void PositionFormOnMouseScreen(System.Drawing.Point pointer)
         {
-            try
-            {
-                // Get current cursor position (same logic as customize form)
-                var cursorPosition = System.Windows.Forms.Cursor.Position;
+            IntPtr handle = new WindowInteropHelper(this).Handle;
+            if (!LayoutDisplays.GetWindowRect(handle, out var bounds))
+                return;
 
-                // Convert to WPF coordinates and center form around cursor
-                this.Left = cursorPosition.X - (this.Width / 2);
-                this.Top = cursorPosition.Y - (this.Height / 2);
+            var workArea = System.Windows.Forms.Screen.FromPoint(pointer).WorkingArea;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            MaxWidth = workArea.Width / dpi.DpiScaleX;
+            MaxHeight = workArea.Height / dpi.DpiScaleY;
 
-                // Ensure form stays on screen
-                if (this.Left < 0) this.Left = 0;
-                if (this.Top < 0) this.Top = 0;
-                if (this.Left + this.Width > SystemParameters.PrimaryScreenWidth)
-                    this.Left = SystemParameters.PrimaryScreenWidth - this.Width;
-                if (this.Top + this.Height > SystemParameters.PrimaryScreenHeight)
-                    this.Top = SystemParameters.PrimaryScreenHeight - this.Height;
+            var location = GetPosition(pointer, workArea, bounds.Right - bounds.Left, bounds.Bottom - bounds.Top);
+            if (location.X == bounds.Left && location.Y == bounds.Top)
+                return;
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
-                    $"Positioned TextFormatForm at ({this.Left}, {this.Top})");
-            }
-            catch (Exception ex)
-            {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
-                    $"Error positioning form: {ex.Message}");
-                this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            }
+            const uint placementFlags = 0x0001 | 0x0004 | 0x0010; // No size, Z-order, or activation change.
+            if (!LayoutDisplays.SetWindowPos(handle, IntPtr.Zero, location.X, location.Y, 0, 0, placementFlags))
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes,
+                    $"Could not position Text Format in monitor work area {workArea}");
         }
+
+        internal static System.Drawing.Point GetPosition(System.Drawing.Point pointer, System.Drawing.Rectangle workArea,
+            int width, int height) => new(
+            Math.Clamp(pointer.X - width / 2, workArea.Left, Math.Max(workArea.Left, workArea.Right - width)),
+            Math.Clamp(pointer.Y - height / 2, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - height)));
         #endregion
 
         #region Current frame Data Retrieval (same as customize form)
@@ -507,7 +510,7 @@ namespace Desktop_Frames
                 string frameId = originalFrame.Id?.ToString();
                 if (string.IsNullOrEmpty(frameId))
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"Original frame '{originalFrame.Title}' has no Id, using original reference");
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes, $"Original frame '{originalFrame.Title}' has no Id, using original reference");
                     return originalFrame;
                 }
 
@@ -516,18 +519,17 @@ namespace Desktop_Frames
 
                 if (currentFrame != null)
                 {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Retrieved current frame data for '{currentFrame.Title}' (Id: {frameId})");
                     return currentFrame;
                 }
                 else
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI, $"Could not find current frame data for Id '{frameId}', using original reference");
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes, $"Could not find current frame data for Id '{frameId}', using original reference");
                     return originalFrame;
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error retrieving current frame data: {ex.Message}, using original reference");
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes, $"Error retrieving current frame data: {ex.Message}, using original reference");
                 return originalFrame;
             }
         }
@@ -538,7 +540,7 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI, $"Loading current values for frame '{_frame.Title}'");
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes, $"Loading current values for frame '{_frame.Title}'");
 
                 // Load Font Size (same pattern as customize form)
                 LoadDropdownValue(_cmbFontSize, _frame.NoteFontSize?.ToString(), "NoteFontSize");
@@ -554,13 +556,14 @@ namespace Desktop_Frames
 
                 // Load Spell Check
                 LoadCheckboxValue(_chkSpellCheck, _frame.SpellCheck?.ToString(), "SpellCheck");
+                _chkMarkdown.IsChecked = NoteFramemanager.IsMarkdown((object)_frame);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
                     $"Successfully loaded all current values for frame '{_frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error loading current values for frame '{_frame.Title}': {ex.Message}");
             }
         }
@@ -573,7 +576,6 @@ namespace Desktop_Frames
                 if (string.IsNullOrEmpty(currentValue) || currentValue.Equals("Default", StringComparison.OrdinalIgnoreCase))
                 {
                     comboBox.SelectedIndex = 0; // Default
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to Default (null/empty value)");
                 }
                 else
                 {
@@ -584,18 +586,17 @@ namespace Desktop_Frames
                             string.Equals(item.Tag as string, currentValue, StringComparison.OrdinalIgnoreCase))
                         {
                             comboBox.SelectedIndex = i;
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to '{currentValue}' (index {i})");
                             return;
                         }
                     }
                     // If not found, set to Default
                     comboBox.SelectedIndex = 0;
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Value '{currentValue}' not found for {propertyName}, set to Default");
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes, $"Value '{currentValue}' not found for {propertyName}, set to Default");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error loading {propertyName}: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes, $"Error loading {propertyName}: {ex.Message}");
                 comboBox.SelectedIndex = 0;
             }
         }
@@ -607,18 +608,16 @@ namespace Desktop_Frames
                 if (string.IsNullOrEmpty(currentValue))
                 {
                     checkBox.IsChecked = propertyName == "WordWrap" || propertyName == "SpellCheck"; // Default true for these
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to default (null/empty value)");
                 }
                 else
                 {
                     bool parsedValue = currentValue.Equals("true", StringComparison.OrdinalIgnoreCase);
                     checkBox.IsChecked = parsedValue;
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI, $"Set {propertyName} to '{parsedValue}'");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI, $"Error loading {propertyName}: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes, $"Error loading {propertyName}: {ex.Message}");
                 checkBox.IsChecked = false;
             }
         }
@@ -657,12 +656,12 @@ namespace Desktop_Frames
             {
                 CommitChanges();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Applied text format changes for frame '{_frame.Title}' (form remains open)");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error applying changes: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgApplyChangesFailed", ex.Message), Strings.DlgApplyError);
             }
@@ -676,12 +675,12 @@ namespace Desktop_Frames
                 _result = true;
                 Close();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Saved text format changes for frame '{_frame.Title}' and closed form");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error saving changes: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgSaveChangesFailed", ex.Message), Strings.DlgSaveError);
             }
@@ -694,12 +693,12 @@ namespace Desktop_Frames
                 _result = false;
                 Close();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Cancelled text format changes for frame '{_frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error cancelling: {ex.Message}");
                 Close();
             }
@@ -724,7 +723,6 @@ namespace Desktop_Frames
             string textColor = GetDropdownValue(_cmbTextColor);
             bool wordWrap = _chkWordWrap.IsChecked ?? true;
             bool spellCheck = _chkSpellCheck.IsChecked ?? true;
-            var fontFamily = new FontFamily(fontName);
             var rollback = new Stack<Action>();
 
             try
@@ -734,6 +732,8 @@ namespace Desktop_Frames
                 FrameDataManager.SetFrameValue(json, fields, "TextColor", textColor, rollback);
                 FrameDataManager.SetFrameValue(json, fields, "WordWrap", wordWrap ? "true" : "false", rollback);
                 FrameDataManager.SetFrameValue(json, fields, "SpellCheck", spellCheck ? "true" : "false", rollback);
+                FrameDataManager.SetFrameValue(json, fields, NoteFramemanager.MarkdownProperty,
+                    _chkMarkdown.IsChecked == true ? NoteFramemanager.MarkdownMode : NoteFramemanager.PlainNoteMode, rollback);
                 if (rollback.Count > 0)
                     FrameDataManager.SaveFrameData();
             }
@@ -744,11 +744,7 @@ namespace Desktop_Frames
             }
 
             _frame = current;
-            _noteTextBox.FontSize = NoteFramemanager.GetNoteFontSizeValue(fontSize);
-            _noteTextBox.FontFamily = fontFamily;
-            _noteTextBox.TextWrapping = wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            _noteTextBox.SpellCheck.IsEnabled = spellCheck;
-            NoteFramemanager.RefreshNoteVisuals((object)_frame, _noteTextBox, textColor);
+            NoteFramemanager.ApplyTextFormat((object)_frame, _noteTextBox);
             UpdateIdleColorPreview();
         }
         #endregion
@@ -767,7 +763,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error showing Text Format dialog: {ex.Message}");
                 return false;
             }
@@ -785,7 +781,7 @@ namespace Desktop_Frames
             {
                 if (frame?.ItemsType?.ToString() != "Note")
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.UI,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes,
                         "Text Format form can only be used with Note frames");
                     return false;
                 }
@@ -795,7 +791,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error showing Text Format form: {ex.Message}");
                 return false;
             }

@@ -17,6 +17,7 @@ namespace Desktop_Frames.Plugins
         void Pause();
         void Resume();
         void Cleanup();
+        void RefreshScrollbarSettings() { }
 
         // --- NEW: Decoupled Settings Interface ---
         // The host passes its window (for centering) and the frame data.

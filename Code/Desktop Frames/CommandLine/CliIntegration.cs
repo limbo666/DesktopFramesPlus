@@ -15,11 +15,13 @@ internal static class CliIntegration
     private static Dispatcher? ui;
     private static string installation = AppContext.BaseDirectory;
 
-    private static string DirectoryPath => Path.Combine(
+    private static string IntegrationRoot => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Desktop Frames Plus", "Integration", CliProtocol.InstallationKey(installation));
+        "Desktop Frames Plus", "Integration");
 
-    internal static string LogPath => Path.Combine(DirectoryPath, "cli-history.jsonl");
+    private static string DirectoryPath => Path.Combine(IntegrationRoot, CliProtocol.InstallationKey(installation));
+    internal static string LogPath => HistoryFor(IntegrationRoot, installation);
+    internal static string RecoveredLogPath => CliAudit.RecoveredPath(LogPath);
     private static string OptionsPath => Path.Combine(DirectoryPath, "options.json");
     internal static string ClientPath => Path.Combine(installation, "dfp.exe");
 
@@ -27,6 +29,27 @@ internal static class CliIntegration
     internal static bool HasClient => File.Exists(ClientPath);
     internal static bool Listening => host?.Listening == true;
     internal static bool HasLog => CliAudit.HasHistory(LogPath);
+    internal static bool HasRecoveredLog => File.Exists(RecoveredLogPath);
+
+    internal static CliAudit.RecoveryResult RecoverHistory(string previousInstallation)
+    {
+        var result = RecoverHistory(IntegrationRoot, installation, previousInstallation);
+        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration,
+            $"Recovered {result.Added} CLI history entries into this installation; {result.Skipped} unreadable entries skipped.");
+        return result;
+    }
+
+    internal static CliAudit.RecoveryResult RecoverHistory(string root, string currentInstallation, string previousInstallation)
+    {
+        string previous = previousInstallation.Trim().Trim('"');
+        if (!Path.IsPathFullyQualified(previous) || previous.StartsWith(@"\\?\", StringComparison.Ordinal) ||
+            previous.StartsWith(@"\\.\", StringComparison.Ordinal))
+            throw new ArgumentException(Desktop_Frames.Localization.Strings.Get("CliRecoveryInvalidPath"));
+        return CliAudit.RecoverHistory(HistoryFor(root, previous), HistoryFor(root, currentInstallation));
+    }
+
+    private static string HistoryFor(string root, string folder) =>
+        Path.Combine(root, CliProtocol.InstallationKey(folder), "cli-history.jsonl");
 
     internal static void Initialize(Dispatcher dispatcher, bool sessionOptIn)
     {
@@ -39,7 +62,7 @@ internal static class CliIntegration
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General,
+            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Integration,
                 $"CLI settings could not be loaded: {ex.Message}");
         }
         Apply(enabled || sessionOptIn);
@@ -81,9 +104,25 @@ internal static class CliIntegration
     internal static string? ExistingLogPath() => File.Exists(LogPath) ? LogPath :
         File.Exists(LogPath + ".previous") ? LogPath + ".previous" : null;
 
-    internal static async Task<bool> TestClientAsync()
+    internal sealed record ClientTestResult(bool Connected, Version? ClientVersion = null);
+
+    internal static Version? ReadInstalledClientVersion()
     {
-        if (!Enabled || !HasClient) return false;
+        if (!HasClient) return null;
+        try
+        {
+            string? version = FileVersionInfo.GetVersionInfo(ClientPath).FileVersion;
+            return Version.TryParse(version, out var parsed) ? parsed : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    internal static async Task<ClientTestResult> TestClientAsync()
+    {
+        if (!Enabled || !HasClient) return new(false);
 
         var start = new ProcessStartInfo(ClientPath)
         {
@@ -97,26 +136,30 @@ internal static class CliIntegration
         using var process = new Process { StartInfo = start };
         try
         {
-            if (!process.Start()) return false;
+            if (!process.Start()) return new(false);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             var output = process.StandardOutput.ReadToEndAsync(deadline.Token);
             var errors = process.StandardError.ReadToEndAsync(deadline.Token);
             await process.WaitForExitAsync(deadline.Token);
             await errors;
             var response = JsonSerializer.Deserialize<CliResponse>(await output, CliProtocol.Json);
-            return process.ExitCode == 0 && response?.Ok == true;
+            Version? version = null;
+            if (response?.Data is JsonElement { ValueKind: JsonValueKind.Object } data &&
+                data.TryGetProperty("clientVersion", out JsonElement reported) && reported.ValueKind == JsonValueKind.String)
+                Version.TryParse(reported.GetString(), out version);
+            return new(process.ExitCode == 0 && response?.Ok == true, version);
         }
         catch (OperationCanceledException)
         {
             try { if (!process.HasExited) process.Kill(); }
             catch (InvalidOperationException) { }
             catch (System.ComponentModel.Win32Exception) { }
-            return false;
+            return new(false);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or
                                    InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            return false;
+            return new(false);
         }
     }
 

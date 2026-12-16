@@ -38,7 +38,6 @@ namespace Desktop_Frames
 
     public class RemoteSettings
     {
-        public bool EnableBackgroundLogging { get; set; }
         public string SearchEngineUrl { get; set; }
     }
 }

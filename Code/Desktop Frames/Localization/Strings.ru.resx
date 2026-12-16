@@ -121,12 +121,10 @@
     <value> и </value>
   </data>
   <data name="AboutBody" xml:space="preserve">
-    <value>Desktop Frames + создаёт на рабочем столе виртуальные рамки, в которых значки удобно и опрятно группируются.</value>
+    <value>Desktop Frames+ превращает рабочий стол Windows в удобное и упорядоченное рабочее пространство. В одном приложении объединены рамки для ярлыков с вкладками, порталы с актуальным содержимым папок, заметки на рабочем столе, практичные плагины и переключаемые профили. Приложение рассчитано на опытных пользователей и сложные задачи, помогает поддерживать порядок и автоматизировать работу, не отвлекая от неё.</value>
   </data>
   <data name="AboutCreditsBody" xml:space="preserve">
-    <value>Desktop Frames + — открытая утилита для Windows, выросшая из работы HakanKokcu под названием BirdyFences.
-
-Сегодня её сопровождает Nikos Georgousis, который её расширил и сделал стабильнее и приятнее в работе.</value>
+    <value>Разработчик — Nikos Georgousis, который продолжает расширять возможности программы. Источник первоначальной идеи — BirdyFences от HakanKokcu.</value>
   </data>
   <data name="AboutDonateBig" xml:space="preserve">
     <value>Пожертвовать 999,00 €</value>
@@ -148,6 +146,9 @@
   </data>
   <data name="AboutSectionCredits" xml:space="preserve">
     <value>Благодарности</value>
+  </data>
+  <data name="AboutMarkdigCredits" xml:space="preserve">
+    <value>Используется библиотека Markdig Александра Мютеля (Alexandre Mutel)</value>
   </data>
   <data name="AboutSoundCredits" xml:space="preserve">
     <value>Бесплатные звуки с </value>
@@ -370,6 +371,12 @@
   </data>
   <data name="CalcPercentage" xml:space="preserve">
     <value>Процент</value>
+  </data>
+  <data name="CalcKeyboardClick" xml:space="preserve">
+    <value>Наведите указатель на калькулятор для ввода. Щёлкните, чтобы продолжить ввод после отвода указателя.</value>
+  </data>
+  <data name="CalcKeyboardActive" xml:space="preserve">
+    <value>Ввод с клавиатуры активен. Нажмите Esc для выхода.</value>
   </data>
   <data name="CalcSettings" xml:space="preserve">
     <value>Настройки калькулятора</value>
@@ -1004,6 +1011,9 @@
   <data name="MenuNewNoteFrame" xml:space="preserve">
     <value>Новая рамка-заметка</value>
   </data>
+  <data name="MenuRelinkPortal" xml:space="preserve">
+    <value>Изменить папку портала…</value>
+  </data>
   <data name="MenuNewPortalFrame" xml:space="preserve">
     <value>Новая рамка-портал</value>
   </data>
@@ -1056,10 +1066,10 @@
     <value>Отправить на рабочий стол</value>
   </data>
   <data name="MenuSpacerBlank" xml:space="preserve">
-    <value>Пустой</value>
+    <value>Пустой разделитель</value>
   </data>
   <data name="MenuSpacerDot" xml:space="preserve">
-    <value>Точка</value>
+    <value>Разделитель с точкой</value>
   </data>
   <data name="MenuViewAsDetails" xml:space="preserve">
     <value>Показать списком</value>
@@ -1474,6 +1484,24 @@
   <data name="OptSpotSearchHotkey" xml:space="preserve">
     <value>Горячая клавиша быстрого поиска</value>
   </data>
+  <data name="StartupOtherCopy" xml:space="preserve">
+    <value>Автозапуск Windows указывает на другую копию. Чтобы использовать эту копию, включите запуск вместе с Windows и примените изменения.</value>
+  </data>
+  <data name="StartupAdditionalCopy" xml:space="preserve">
+    <value>Дополнительная запись автозапуска также указывает на другую копию.</value>
+  </data>
+  <data name="StartupStatusUnavailable" xml:space="preserve">
+    <value>Не удалось прочитать запись автозапуска Windows.</value>
+  </data>
+  <data name="StartupReplacePrompt" xml:space="preserve">
+    <value>Сейчас автозапуск Windows указывает на {0}. Использовать эту копию Desktop Frames+?</value>
+  </data>
+  <data name="StartupUseThisCopy" xml:space="preserve">
+    <value>Использовать эту копию при запуске</value>
+  </data>
+  <data name="StartupRegistrationChanged" xml:space="preserve">
+    <value>Запись автозапуска Windows изменилась или занята. Проверьте настройку и повторите попытку.</value>
+  </data>
   <data name="OptStartWithWindows" xml:space="preserve">
     <value>Запускать вместе с Windows</value>
   </data>
@@ -1635,6 +1663,57 @@
   </data>
   <data name="SecLogCategories" xml:space="preserve">
     <value>Категории журнала</value>
+  </data>
+  <data name="LogCategoryGeneral" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="LogCategoryFrameCreation" xml:space="preserve">
+    <value>Создание рамок</value>
+  </data>
+  <data name="LogCategoryFrameUpdate" xml:space="preserve">
+    <value>Изменения рамок</value>
+  </data>
+  <data name="LogCategoryUI" xml:space="preserve">
+    <value>Интерфейс</value>
+  </data>
+  <data name="LogCategoryIconHandling" xml:space="preserve">
+    <value>Ярлыки и значки</value>
+  </data>
+  <data name="LogCategoryImportExport" xml:space="preserve">
+    <value>Резервные копии, импорт и экспорт</value>
+  </data>
+  <data name="LogCategorySettings" xml:space="preserve">
+    <value>Настройки и хранение</value>
+  </data>
+  <data name="LogCategoryBackgroundValidation" xml:space="preserve">
+    <value>Проверка ярлыков</value>
+  </data>
+  <data name="LogCategoryStartup" xml:space="preserve">
+    <value>Запуск и завершение</value>
+  </data>
+  <data name="LogCategoryProfiles" xml:space="preserve">
+    <value>Профили</value>
+  </data>
+  <data name="LogCategoryLayouts" xml:space="preserve">
+    <value>Расположения и мониторы</value>
+  </data>
+  <data name="LogCategoryPortals" xml:space="preserve">
+    <value>Порталы</value>
+  </data>
+  <data name="LogCategoryNotes" xml:space="preserve">
+    <value>Заметки и будильники</value>
+  </data>
+  <data name="LogCategoryWidgets" xml:space="preserve">
+    <value>Виджеты</value>
+  </data>
+  <data name="LogCategoryDesktopOrganizer" xml:space="preserve">
+    <value>Организация рабочего стола</value>
+  </data>
+  <data name="LogCategoryIntegration" xml:space="preserve">
+    <value>Интеграция с Windows и CLI</value>
+  </data>
+  <data name="LogFilterHelp" xml:space="preserve">
+    <value>Когда журнал включён, ошибки записываются всегда. Фильтры категорий применяются к остальным уровням.</value>
   </data>
   <data name="SecLogConfiguration" xml:space="preserve">
     <value>Настройка журнала</value>
@@ -1972,7 +2051,7 @@
     <value>Удалить старые…</value>
   </data>
   <data name="LayoutRetentionHelp" xml:space="preserve">
-    <value>Ручные и закреплённые снимки сохраняются. Очистка всегда оставляет самый новый из незакреплённых автоматических и страховочных снимков.</value>
+    <value>Ручные и закреплённые снимки сохраняются. Очистка всегда оставляет самый новый из незакреплённых автоматических и страховочных снимков. Снимки для восстановления мониторов также сохраняются.</value>
   </data>
   <data name="LayoutPrevious" xml:space="preserve">
     <value>Назад</value>
@@ -2016,6 +2095,12 @@
   </data>
   <data name="LayoutPinnedTitle" xml:space="preserve">
     <value>★ {0}</value>
+  </data>
+  <data name="LayoutBeforeMonitorRecovery" xml:space="preserve">
+    <value>Перед восстановлением мониторов</value>
+  </data>
+  <data name="LayoutKindRecovery" xml:space="preserve">
+    <value>Восстановление</value>
   </data>
   <data name="LayoutKindAutomatic" xml:space="preserve">
     <value>Автоматический</value>
@@ -2238,8 +2323,44 @@
   <data name="MsgCliIntegrationFailed" xml:space="preserve">
     <value>Ошибка интеграции CLI: {0}</value>
   </data>
+  <data name="CliRecoverHistory" xml:space="preserve">
+    <value>Восстановить историю CLI…</value>
+  </data>
+  <data name="CliOpenRecoveredHistory" xml:space="preserve">
+    <value>Открыть восстановленную историю</value>
+  </data>
+  <data name="CliRecoveryFolder" xml:space="preserve">
+    <value>Прежняя папка установки (она может уже отсутствовать)</value>
+  </data>
+  <data name="CliRecoveryResult" xml:space="preserve">
+    <value>Восстановлено записей: {0}.</value>
+  </data>
+  <data name="CliRecoverySkipped" xml:space="preserve">
+    <value>Пропущено нечитаемых записей: {0}.</value>
+  </data>
+  <data name="CliRecoveryInvalidPath" xml:space="preserve">
+    <value>Введите полный путь к прежней папке установки.</value>
+  </data>
+  <data name="CliRecoverySameFolder" xml:space="preserve">
+    <value>Выберите прежнюю папку установки. Эта папка используется сейчас.</value>
+  </data>
+  <data name="CliRecoveryNotFound" xml:space="preserve">
+    <value>Для этой папки в текущей учётной записи Windows история CLI не найдена.</value>
+  </data>
+  <data name="CliRecoveryNoEntries" xml:space="preserve">
+    <value>Читаемые записи истории CLI не найдены.</value>
+  </data>
+  <data name="CliRecoveryInvalidExisting" xml:space="preserve">
+    <value>Восстановленная история содержит нечитаемые записи. Импорт отменён.</value>
+  </data>
+  <data name="CliRecoveryTooLarge" xml:space="preserve">
+    <value>История слишком велика для импорта. Существующая история сохранена.</value>
+  </data>
+  <data name="CliRecoveryBusy" xml:space="preserve">
+    <value>История CLI занята. Повторите попытку.</value>
+  </data>
   <data name="MsgDeleteCliHistory" xml:space="preserve">
-    <value>Удалить текущий и предыдущий файлы журнала CLI?</value>
+    <value>Удалить текущую, предыдущую и восстановленную историю CLI этой установки?</value>
   </data>
   <data name="LblNoteIdleTextColor" xml:space="preserve">
     <value>Цвет текста в режиме покоя</value>
@@ -2283,4 +2404,1099 @@
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>Не удалось открыть или сохранить общие настройки. Desktop Frames+ использует доступные прежние настройки. Проверьте файл AppOptions.json и его резервную копию в папке программы.</value>
   </data>
+  <data name="LblDataFrameIconAlignment" xml:space="preserve">
+    <value>Выравнивание значков в рамках данных</value>
+  </data>
+  <data name="OptIconAlignmentLeft" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="OptIconAlignmentCenter" xml:space="preserve">
+    <value>По центру</value>
+  </data>
+  <data name="OptIconAlignmentRight" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="ScrollIconRowUp" xml:space="preserve">
+    <value>Прокрутить на один ряд значков вверх</value>
+  </data>
+  <data name="ScrollIconRowDown" xml:space="preserve">
+    <value>Прокрутить на один ряд значков вниз</value>
+  </data>
+  <data name="LblCliClientVersion" xml:space="preserve">
+    <value>Версия CLI: {0}</value>
+  </data>
+  <data name="AlarmMenu" xml:space="preserve"><value>Напоминание…</value></data>
+  <data name="AlarmWindowTitle" xml:space="preserve"><value>Напоминание — {0}</value></data>
+  <data name="AlarmClose" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="AlarmMode" xml:space="preserve"><value>Расписание</value></data>
+  <data name="AlarmOnce" xml:space="preserve"><value>Один раз</value></data>
+  <data name="AlarmRepeat" xml:space="preserve"><value>Повторять</value></data>
+  <data name="AlarmCountdown" xml:space="preserve"><value>Обратный отсчёт</value></data>
+  <data name="AlarmDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="AlarmTime" xml:space="preserve"><value>Время (ЧЧ:ММ)</value></data>
+  <data name="AlarmDuration" xml:space="preserve"><value>Длительность (минуты)</value></data>
+  <data name="AlarmEveryDay" xml:space="preserve"><value>Каждый день</value></data>
+  <data name="AlarmWeekdays" xml:space="preserve"><value>По будням</value></data>
+  <data name="AlarmSound" xml:space="preserve"><value>Звук</value></data>
+  <data name="AlarmBeep" xml:space="preserve"><value>Системный сигнал</value></data>
+  <data name="AlarmSilent" xml:space="preserve"><value>Без звука</value></data>
+  <data name="AlarmPreviewSound" xml:space="preserve"><value>Прослушать</value></data>
+  <data name="AlarmSave" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="AlarmStart" xml:space="preserve"><value>Начать отсчёт</value></data>
+  <data name="AlarmRestart" xml:space="preserve"><value>Перезапустить отсчёт</value></data>
+  <data name="AlarmInvalidDuration" xml:space="preserve"><value>Введите длительность от 1 до 525600 минут.</value></data>
+  <data name="AlarmInvalidTime" xml:space="preserve"><value>Введите время в 24-часовом формате (ЧЧ:ММ).</value></data>
+  <data name="AlarmInvalidDays" xml:space="preserve"><value>Выберите хотя бы один день.</value></data>
+  <data name="AlarmInvalidDate" xml:space="preserve"><value>Выберите дату и время в будущем.</value></data>
+  <data name="AlarmSaveFailed" xml:space="preserve"><value>Не удалось сохранить напоминание для этого профиля.</value></data>
+  <data name="AlarmProfileOnly" xml:space="preserve"><value>Напоминания работают, пока Desktop Frames открыт в этом профиле.</value></data>
+  <data name="AlarmDismiss" xml:space="preserve"><value>Закрыть это оповещение</value></data>
+  <data name="AlarmSnooze" xml:space="preserve"><value>Отложить на {0} мин</value></data>
+  <data name="AlarmReschedule" xml:space="preserve"><value>Изменить время…</value></data>
+  <data name="AlarmTurnOff" xml:space="preserve"><value>Выключить напоминание</value></data>
+  <data name="AlarmTray" xml:space="preserve"><value>Напоминания заметок</value></data>
+  <data name="AlarmTrayBody" xml:space="preserve"><value>Сработало напоминание. Откройте Напоминания заметок в области уведомлений.</value></data>
+  <data name="AlarmDue" xml:space="preserve"><value>Напоминание · {0}</value></data>
+  <data name="AlarmNext" xml:space="preserve"><value>Следующее напоминание · {0}</value></data>
+  <data name="AlarmOff" xml:space="preserve"><value>Напоминание выключено</value></data>
+  <data name="AlarmRemaining" xml:space="preserve"><value>Осталось {0} · {1}</value></data>
+  <data name="AlarmBack" xml:space="preserve"><value>Изменить расписание повторов</value></data>
+  <data name="AlarmMoveOne" xml:space="preserve"><value>Перенести только следующее оповещение…</value></data>
+  <data name="AlarmMoveActive" xml:space="preserve"><value>Перенести только это оповещение…</value></data>
+  <data name="AlarmMoveOneHint" xml:space="preserve"><value>Выберите новую дату и время для одного оповещения. Остальные повторы сохранят расписание.</value></data>
+  <data name="AlarmChangeRepeatHint" xml:space="preserve"><value>Сохранение меняет расписание повторов. Для переноса одного оповещения выберите Перенести только следующее оповещение.</value></data>
+  <data name="AlarmDismissRepeatHint" xml:space="preserve"><value>Закрывает текущее оповещение и сохраняет расписание повторов.</value></data>
+  <data name="AlarmTurnOffHint" xml:space="preserve"><value>Выключает напоминание и отменяет отсрочку. Расписание остаётся сохранённым.</value></data>
+  <data name="AlarmSnoozedUntil" xml:space="preserve"><value>Отложено до · {0}</value></data>
+  <data name="AlarmSoundBell" xml:space="preserve"><value>Колокольчик</value></data>
+  <data name="AlarmSoundPhoneChime" xml:space="preserve"><value>Телефонный звонок</value></data>
+  <data name="AlarmSoundEcho" xml:space="preserve"><value>Эхо</value></data>
+  <data name="AlarmSoundNotification" xml:space="preserve"><value>Уведомление</value></data>
+  <data name="AlarmSoundPiano" xml:space="preserve"><value>Пианино</value></data>
+  <data name="AlarmMissed" xml:space="preserve"><value>Пропущенное напоминание · {0}</value></data>
+  <data name="AlarmCaught" xml:space="preserve"><value>Напоминание подтверждено · {0}</value></data>
+  <data name="AlarmHour" xml:space="preserve"><value>Час (24 ч)</value></data>
+  <data name="AlarmMinute" xml:space="preserve"><value>Минута</value></data>
+  <data name="AlarmFromNow" xml:space="preserve"><value>Минуты от текущего времени</value></data>
+  <data name="AlarmSetTime" xml:space="preserve"><value>Установить время</value></data>
+  <data name="AlarmCalculatedTime" xml:space="preserve"><value>Расчётное время · {0}</value></data>
+  <data name="AlarmEmptyClock" xml:space="preserve"><value>Введите часы и минуты.</value></data>
+  <data name="AlarmType" xml:space="preserve"><value>Тип напоминания</value></data>
+  <data name="AlarmUseCalculated" xml:space="preserve"><value>Рассчитать</value></data>
+  <data name="AlarmCalculatedTip" xml:space="preserve"><value>Копирует рассчитанное время в поля расписания.</value></data>
+  <data name="AlarmSaveSchedule" xml:space="preserve"><value>Сохранить напоминание</value></data>
+  <data name="AlarmManualTimeHint" xml:space="preserve"><value>Введите время вручную или нажмите «Рассчитать», чтобы его заполнить.</value></data>
+  <data name="AlarmSnoozeGroup" xml:space="preserve"><value>Отложить</value></data>
+  <data name="AlarmSnoozeDuration" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="AlarmActionsGroup" xml:space="preserve"><value>Действия с напоминанием</value></data>
+  <data name="AlarmExtendedReminder" xml:space="preserve"><value>Продлённое напоминание</value></data>
+  <data name="AlarmExtendedReminderHint" xml:space="preserve"><value>Рамка мигает каждые 30 секунд до двух минут, пока напоминание не подтверждено.</value></data>
+  <data name="NoteMarkdownMenu" xml:space="preserve"><value>Markdown</value></data>
+  <data name="NoteMarkdownEnable" xml:space="preserve"><value>Включить Markdown</value></data>
+  <data name="NoteMarkdownEdit" xml:space="preserve"><value>Редактировать Markdown</value></data>
+  <data name="NoteMarkdownPreview" xml:space="preserve"><value>Просмотр Markdown</value></data>
+  <data name="NoteMarkdownFormat" xml:space="preserve"><value>Форматирование</value></data>
+  <data name="NoteMarkdownBold" xml:space="preserve"><value>Жирный</value></data>
+  <data name="NoteMarkdownItalic" xml:space="preserve"><value>Курсив</value></data>
+  <data name="NoteMarkdownCode" xml:space="preserve"><value>Код в строке</value></data>
+  <data name="NoteMarkdownHeading" xml:space="preserve"><value>Заголовок</value></data>
+  <data name="NoteMarkdownBullets" xml:space="preserve"><value>Маркированный список</value></data>
+  <data name="NoteMarkdownNumbers" xml:space="preserve"><value>Нумерованный список</value></data>
+  <data name="NoteMarkdownChecklist" xml:space="preserve"><value>Список задач</value></data>
+  <data name="NoteMarkdownSpelling" xml:space="preserve"><value>Подсказки правописания</value></data>
+  <data name="LblFrameSurface" xml:space="preserve">
+    <value>Внешний вид рамки</value>
+  </data>
+  <data name="OptFrameSurfaceClassic" xml:space="preserve">
+    <value>Классический</value>
+  </data>
+  <data name="OptFrameSurfaceFrosted" xml:space="preserve">
+    <value>Матовое стекло</value>
+  </data>
+  <data name="OptFrameSurfaceCrystal" xml:space="preserve">
+    <value>Хрустальное стекло</value>
+  </data>
+  <data name="AuditPerformance" xml:space="preserve">
+    <value>Аудит производительности</value>
+  </data>
+  <data name="AuditInterval" xml:space="preserve">
+    <value>Интервал (сек.)</value>
+  </data>
+  <data name="AuditTrack" xml:space="preserve">
+    <value>Записывать автоматически</value>
+  </data>
+  <data name="AuditSaveSnapshot" xml:space="preserve">
+    <value>Сохранить снимок…</value>
+  </data>
+  <data name="AuditExportRecording" xml:space="preserve">
+    <value>Экспортировать запись…</value>
+  </data>
+  <data name="AuditRunning" xml:space="preserve">
+    <value>Запись продолжается после закрытия панели.</value>
+  </data>
+  <data name="AuditStopped" xml:space="preserve">
+    <value>Запись выключена.</value>
+  </data>
+  <data name="AuditLimit" xml:space="preserve">
+    <value>Запись остановлена при достижении лимита файла.</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Сохранено в {0}</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Ошибка аудита · {0}</value>
+  </data>
+  <data name="AuditProcess" xml:space="preserve">
+    <value>Процесс</value>
+  </data>
+  <data name="AuditResponsiveness" xml:space="preserve">
+    <value>Отзывчивость и ресурсы</value>
+  </data>
+  <data name="AuditFrames" xml:space="preserve">
+    <value>Панели и отрисовка</value>
+  </data>
+  <data name="AuditPhotoHeading" xml:space="preserve">
+    <value>Фоторамка</value>
+  </data>
+  <data name="AuditCpu" xml:space="preserve">
+    <value>ЦП</value>
+  </data>
+  <data name="AuditUptime" xml:space="preserve">
+    <value>Время работы</value>
+  </data>
+  <data name="AuditPrivateCommit" xml:space="preserve">
+    <value>Выделенная частная память</value>
+  </data>
+  <data name="AuditWorkingSet" xml:space="preserve">
+    <value>Рабочий набор</value>
+  </data>
+  <data name="AuditManagedHeap" xml:space="preserve">
+    <value>Управляемая куча</value>
+  </data>
+  <data name="AuditProcessId" xml:space="preserve">
+    <value>ИД процесса</value>
+  </data>
+  <data name="AuditVersion" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="AuditUiDelay" xml:space="preserve">
+    <value>Задержка интерфейса</value>
+  </data>
+  <data name="AuditPeakDelay" xml:space="preserve">
+    <value>Максимальная задержка</value>
+  </data>
+  <data name="AuditHandles" xml:space="preserve">
+    <value>Дескрипторы</value>
+  </data>
+  <data name="AuditThreads" xml:space="preserve">
+    <value>Потоки</value>
+  </data>
+  <data name="AuditGdi" xml:space="preserve">
+    <value>Объекты GDI</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>Объекты USER</value>
+  </data>
+  <data name="AuditVisibleTotal" xml:space="preserve">
+    <value>Видимые / всего</value>
+  </data>
+  <data name="AuditRolled" xml:space="preserve">
+    <value>Свёрнутые</value>
+  </data>
+  <data name="AuditWidgets" xml:space="preserve">
+    <value>Виджеты</value>
+  </data>
+  <data name="AuditSurface" xml:space="preserve">
+    <value>Внешний вид панели</value>
+  </data>
+  <data name="AuditEngine" xml:space="preserve">
+    <value>Модуль отрисовки</value>
+  </data>
+  <data name="AuditNativeFallback" xml:space="preserve">
+    <value>Нативные / резервные</value>
+  </data>
+  <data name="AuditLastEvent" xml:space="preserve">
+    <value>Последнее событие</value>
+  </data>
+  <data name="AuditEventTime" xml:space="preserve">
+    <value>Время события</value>
+  </data>
+  <data name="AuditDuration" xml:space="preserve">
+    <value>Длительность</value>
+  </data>
+  <data name="AuditDecode" xml:space="preserve">
+    <value>Время декодирования</value>
+  </data>
+  <data name="AuditImageSize" xml:space="preserve">
+    <value>Размер изображения</value>
+  </data>
+  <data name="AuditRecording" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="AuditRecordingPath" xml:space="preserve">
+    <value>Файл записи</value>
+  </data>
+  <data name="AuditPhotoWakeStarted" xml:space="preserve">
+    <value>Возобновление</value>
+  </data>
+  <data name="AuditPhotoPhotoReady" xml:space="preserve">
+    <value>Фото готово</value>
+  </data>
+  <data name="AuditPhotoPaused" xml:space="preserve">
+    <value>На паузе</value>
+  </data>
+  <data name="AuditPhotoLoaded" xml:space="preserve">
+    <value>Изображение загружено</value>
+  </data>
+  <data name="AuditPhotoLoadFailed" xml:space="preserve">
+    <value>Ошибка загрузки</value>
+  </data>
+  <data name="GlassTuneOpen" xml:space="preserve">
+    <value>Настроить стекло…</value>
+  </data>
+  <data name="GlassTuneTitle" xml:space="preserve">
+    <value>Настройка стекла</value>
+  </data>
+  <data name="GlassTuneHelp" xml:space="preserve">
+    <value>Изменения видны сразу. Закройте панель, чтобы вернуть сохранённый вид. Сначала закройте параметры, чтобы перемещать рамки или менять их размер.</value>
+  </data>
+  <data name="GlassTuneBlur" xml:space="preserve">
+    <value>Сила размытия</value>
+  </data>
+  <data name="GlassTuneWallpaper" xml:space="preserve">
+    <value>Слой обоев</value>
+  </data>
+  <data name="GlassTuneDim" xml:space="preserve">
+    <value>Затемнение фона</value>
+  </data>
+  <data name="GlassTuneBody" xml:space="preserve">
+    <value>Непрозрачность тона</value>
+  </data>
+  <data name="GlassTuneColor" xml:space="preserve">
+    <value>Влияние цвета рамки</value>
+  </data>
+  <data name="GlassTuneRim" xml:space="preserve">
+    <value>Яркость кромки</value>
+  </data>
+  <data name="GlassTuneReflection" xml:space="preserve">
+    <value>Отражения</value>
+  </data>
+  <data name="GlassTuneHeader" xml:space="preserve">
+    <value>Затемнение заголовка</value>
+  </data>
+  <data name="GlassTuneNotes" xml:space="preserve">
+    <value>Затемнение заметок</value>
+  </data>
+  <data name="GlassTuneWallpaperReady" xml:space="preserve">
+    <value>Слой обоев доступен</value>
+  </data>
+  <data name="GlassTuneWallpaperLoading" xml:space="preserve">
+    <value>Загрузка обоев…</value>
+  </data>
+  <data name="GlassTuneWallpaperFallback" xml:space="preserve">
+    <value>Обои недоступны. Видны тон и отражения.</value>
+  </data>
+  <data name="GlassTuneCopy" xml:space="preserve">
+    <value>Копировать значения</value>
+  </data>
+  <data name="GlassTuneCopied" xml:space="preserve">
+    <value>Значения скопированы. Приложите их к отзыву.</value>
+  </data>
+  <data name="GlassTuneCopyFailed" xml:space="preserve">
+    <value>Буфер обмена недоступен. Повторите попытку.</value>
+  </data>
+  <data name="GlassTunePreset" xml:space="preserve">
+    <value>Предустановка</value>
+  </data>
+  <data name="GlassTuneCustom" xml:space="preserve">
+    <value>Свои параметры</value>
+  </data>
+  <data name="GlassTunePreviewTint" xml:space="preserve">
+    <value>Тон предпросмотра</value>
+  </data>
+  <data name="GlassTuneUseFrame" xml:space="preserve">
+    <value>Цвет рамки</value>
+  </data>
+  <data name="GlassTuneGrain" xml:space="preserve">
+    <value>Зернистость поверхности</value>
+  </data>
+  <data name="GlassTuneSaveFeedback" xml:space="preserve">
+    <value>Сохранить отзыв…</value>
+  </data>
+  <data name="GlassTuneSaved" xml:space="preserve">
+    <value>Отзыв сохранён.</value>
+  </data>
+  <data name="GlassTuneSaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить отзыв.</value>
+  </data>
+  <data name="GlassPresetCrystal1" xml:space="preserve">
+    <value>Хрустальное стекло 1</value>
+  </data>
+  <data name="GlassPresetCrystal2" xml:space="preserve">
+    <value>Хрустальное стекло 2</value>
+  </data>
+  <data name="GlassPresetSmoked" xml:space="preserve">
+    <value>Дымчатое стекло</value>
+  </data>
+  <data name="GlassPresetFrosted1" xml:space="preserve">
+    <value>Матовое стекло 1</value>
+  </data>
+  <data name="GlassPresetFrosted2" xml:space="preserve">
+    <value>Матовое стекло 2</value>
+  </data>
+  <data name="GlassPresetClearEdge" xml:space="preserve">
+    <value>Прозрачное с яркой кромкой</value>
+  </data>
+  <data name="GlassPresetBrightBackdrop" xml:space="preserve">
+    <value>Прозрачное для светлых обоев</value>
+  </data>
+  <data name="GlassPresetSilverCrystal" xml:space="preserve">
+    <value>Серебристый хрусталь</value>
+  </data>
+  <data name="GlassPresetBlueCrystal" xml:space="preserve">
+    <value>Синий хрусталь</value>
+  </data>
+  <data name="GlassPresetDarkCrystal" xml:space="preserve">
+    <value>Тёмный хрусталь</value>
+  </data>
+  <data name="GlassPresetSoftFrost" xml:space="preserve">
+    <value>Мягкое матирование</value>
+  </data>
+  <data name="GlassPresetDenseFrost" xml:space="preserve">
+    <value>Плотное матирование</value>
+  </data>
+  <data name="GlassPresetThinAcrylic" xml:space="preserve">
+    <value>Тонкий акриловый эффект</value>
+  </data>
+  <data name="GlassPresetDenseAcrylic" xml:space="preserve">
+    <value>Плотный акриловый эффект</value>
+  </data>
+  <data name="GlassPresetWarmGlass" xml:space="preserve">
+    <value>Тёплое стекло</value>
+  </data>
+  <data name="GlassEngineCaption" xml:space="preserve">
+    <value>Движок · {0}</value>
+  </data>
+  <data name="GlassEngineShortCompositionWallpaper" xml:space="preserve">
+    <value>Комп. обоев</value>
+  </data>
+  <data name="GlassEngineShortCompositionLive" xml:space="preserve">
+    <value>Живая комп.</value>
+  </data>
+  <data name="GlassEngineShortCompositionHybrid" xml:space="preserve">
+    <value>Гибридная комп.</value>
+  </data>
+  <data name="GlassEngineLabel" xml:space="preserve">
+    <value>Механизм отрисовки</value>
+  </data>
+  <data name="GlassEngineWpf" xml:space="preserve">
+    <value>WPF · Обои из кэша</value>
+  </data>
+  <data name="GlassEngineCompositionWallpaper" xml:space="preserve">
+    <value>Композиция · Размытые обои</value>
+  </data>
+  <data name="GlassEngineCompositionLive" xml:space="preserve">
+    <value>Композиция · Живой фон</value>
+  </data>
+  <data name="GlassEnginePending" xml:space="preserve">
+    <value>Ожидание видимых рамок…</value>
+  </data>
+  <data name="GlassEngineStatus" xml:space="preserve">
+    <value>Композиция подключена: {0} · Резервный WPF: {1}</value>
+  </data>
+  <data name="GlassEngineBlurHelp" xml:space="preserve">
+    <value>Windows управляет системным размытием. Ползунок действует в WPF.</value>
+  </data>
+  <data name="GlassPresetClearEdge95" xml:space="preserve">
+    <value>Прозрачное с яркой кромкой (95% обоев)</value>
+  </data>
+  <data name="GlassEngineCompositionHybrid" xml:space="preserve">
+    <value>Гибрид · Живой фон и кэш</value>
+  </data>
+  <data name="GlassEngineHybridHelp" xml:space="preserve">
+    <value>Слой обоев смешивает живой фон с обоями из кэша. Размытие применяется к слою из кэша.</value>
+  </data>
+  <data name="GlassTuneMyPresets" xml:space="preserve">
+    <value>Мои наборы</value>
+  </data>
+  <data name="GlassTuneManagePresets" xml:space="preserve">
+    <value>Управление наборами</value>
+  </data>
+  <data name="GlassTunePresetName" xml:space="preserve">
+    <value>Имя набора</value>
+  </data>
+  <data name="GlassTuneSavePreset" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="GlassTuneImportPreset" xml:space="preserve">
+    <value>Импорт…</value>
+  </data>
+  <data name="GlassTuneExportPreset" xml:space="preserve">
+    <value>Экспорт…</value>
+  </data>
+  <data name="GlassTunePresetSaved" xml:space="preserve">
+    <value>Набор сохранён: {0}</value>
+  </data>
+  <data name="GlassTunePresetExported" xml:space="preserve">
+    <value>Набор экспортирован.</value>
+  </data>
+  <data name="GlassTunePresetError" xml:space="preserve">
+    <value>Не удалось обработать набор: {0}</value>
+  </data>
+  <data name="GlassTunePresetChooseGlass" xml:space="preserve">
+    <value>Сначала выберите матовое или хрустальное стекло.</value>
+  </data>
+  <data name="GlassTunePresetChooseSaved" xml:space="preserve">
+    <value>Выберите сохранённый набор для экспорта.</value>
+  </data>
+  <data name="GlassTuneFrameTintLevel" xml:space="preserve">
+    <value>Уровень тона рамки</value>
+  </data>
+  <data name="GlassTuneCornerRadius" xml:space="preserve">
+    <value>Радиус углов (DIP)</value>
+  </data>
+  <data name="GlassTuneHideBorder" xml:space="preserve">
+    <value>Скрыть обводку</value>
+  </data>
+  <data name="GlassTuneShadow" xml:space="preserve">
+    <value>Интенсивность тени</value>
+  </data>
+  <data name="GlassTuneEdgeGlow" xml:space="preserve">
+    <value>Свечение кромки</value>
+  </data>
+  <data name="PortalDropBusy" xml:space="preserve">
+    <value>В этом портале уже выполняется копирование.</value>
+  </data>
+  <data name="PortalDropWorking" xml:space="preserve">
+    <value>Копирование…</value>
+  </data>
+  <data name="PortalDropCancelTitle" xml:space="preserve">
+    <value>Отменить копирование?</value>
+  </data>
+  <data name="PortalDropCancelConfirm" xml:space="preserve">
+    <value>Отменить копирование? Уже скопированные элементы останутся в папке назначения.</value>
+  </data>
+  <data name="PortalDropCancelling" xml:space="preserve">
+    <value>Отмена…</value>
+  </data>
+  <data name="PortalDropCancelled" xml:space="preserve">
+    <value>Копирование отменено · скопировано: {0}</value>
+  </data>
+  <data name="PortalDropCopied" xml:space="preserve">
+    <value>Скопировано элементов: {0}</value>
+  </data>
+  <data name="PortalDropReport" xml:space="preserve">
+    <value>Назначение: {0}&#10;Скопировано: {1} · Ошибок: {2}&#10;&#10;Первая ошибка: {3}&#10;{4}</value>
+  </data>
+  <data name="PortalDropRoot" xml:space="preserve">
+    <value>Корень диска или общего ресурса нельзя скопировать как папку.</value>
+  </data>
+  <data name="PortalDropInsideSource" xml:space="preserve">
+    <value>Папку нельзя скопировать в неё саму или в её подпапку.</value>
+  </data>
+  <data name="PortalDropLink" xml:space="preserve">
+    <value>Копия содержит ссылку или перенаправленную папку: {0}</value>
+  </data>
+  <data name="PortalDropResolve" xml:space="preserve">
+    <value>Не удалось проверить расположение папки: {0}&#10;{1}</value>
+  </data>
+  <data name="PathCopyTargetSlow" xml:space="preserve">
+    <value>Windows не удалось вовремя прочитать цель ярлыка. Повторите попытку.</value>
+  </data>
+  <data name="PathCopyClipboardBusy" xml:space="preserve">
+    <value>Буфер обмена Windows занят или недоступен. Повторите попытку.</value>
+  </data>
+  <data name="PathCopyNoFolder" xml:space="preserve">
+    <value>У этой цели нет пути к папке в файловой системе.</value>
+  </data>
+  <data name="PathCopyNoTarget" xml:space="preserve">
+    <value>Не удалось прочитать цель ярлыка.</value>
+  </data>
+  <data name="MenuAddCustomCommand" xml:space="preserve">
+    <value>Добавить пользовательскую команду…</value>
+  </data>
+  <data name="CommandEdit" xml:space="preserve">
+    <value>Изменить пользовательскую команду</value>
+  </data>
+  <data name="CommandAction" xml:space="preserve">
+    <value>Действие</value>
+  </data>
+  <data name="CommandTargetSingleFrame" xml:space="preserve">
+    <value>Одна рамка</value>
+  </data>
+  <data name="CommandTargetSelectedFrames" xml:space="preserve">
+    <value>Выбранные рамки</value>
+  </data>
+  <data name="CommandTargetAllData" xml:space="preserve">
+    <value>Все рамки данных</value>
+  </data>
+  <data name="CommandTargetAllNote" xml:space="preserve">
+    <value>Все рамки заметок</value>
+  </data>
+  <data name="CommandTargetAllPortal" xml:space="preserve">
+    <value>Все рамки порталов</value>
+  </data>
+  <data name="LblIconHoverEffect" xml:space="preserve">
+    <value>Эффект при наведении на значок</value>
+  </data>
+  <data name="IconHoverEffectOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="IconHoverEffectLift" xml:space="preserve">
+    <value>Подъём</value>
+  </data>
+  <data name="IconHoverEffectZoom" xml:space="preserve">
+    <value>Увеличение</value>
+  </data>
+  <data name="IconHoverEffectTilt" xml:space="preserve">
+    <value>Наклон</value>
+  </data>
+  <data name="IconHoverEffectBounce" xml:space="preserve">
+    <value>Подпрыгивание</value>
+  </data>
+  <data name="IconHoverEffectSway" xml:space="preserve">
+    <value>Покачивание</value>
+  </data>
+  <data name="IconHoverEffectPulse" xml:space="preserve">
+    <value>Пульсация</value>
+  </data>
+  <data name="CommandTargetAllWidgets" xml:space="preserve">
+    <value>Все виджеты</value>
+  </data>
+  <data name="CommandTarget" xml:space="preserve">
+    <value>Цель</value>
+  </data>
+  <data name="CommandDesktopIcons" xml:space="preserve">
+    <value>Переключить видимость значков рабочего стола</value>
+  </data>
+  <data name="CommandSwitchProfile" xml:space="preserve">
+    <value>Сменить профиль</value>
+  </data>
+  <data name="CommandAppearance" xml:space="preserve">
+    <value>Изменить внешний вид рамок</value>
+  </data>
+  <data name="CommandUnavailable" xml:space="preserve">
+    <value>Эта команда или её цель недоступна.</value>
+  </data>
+  <data name="CommandSnapshotSaved" xml:space="preserve">
+    <value>Снимок расположения сохранён.</value>
+  </data>
+  <data name="CommandShowFrame" xml:space="preserve">
+    <value>Показать рамку</value>
+  </data>
+  <data name="CommandToggleFrame" xml:space="preserve">
+    <value>Переключить видимость рамки</value>
+  </data>
+  <data name="CommandGroupWeb" xml:space="preserve">
+    <value>Веб</value>
+  </data>
+  <data name="CommandWebOpen" xml:space="preserve">
+    <value>Открыть веб-ссылку</value>
+  </data>
+  <data name="CommandWebGet" xml:space="preserve">
+    <value>Отправить HTTP GET</value>
+  </data>
+  <data name="CommandWebPost" xml:space="preserve">
+    <value>Отправить HTTP POST</value>
+  </data>
+  <data name="CommandWebUrl" xml:space="preserve">
+    <value>Веб-адрес</value>
+  </data>
+  <data name="CommandWebBody" xml:space="preserve">
+    <value>Тело JSON (необязательно)</value>
+  </data>
+  <data name="CommandWebInvalidUrl" xml:space="preserve">
+    <value>Введите действительный адрес HTTP или HTTPS.</value>
+  </data>
+  <data name="CommandWebInvalidBody" xml:space="preserve">
+    <value>Введите корректный JSON или оставьте тело пустым.</value>
+  </data>
+  <data name="CommandWebShowResult" xml:space="preserve">
+    <value>Показывать сообщения о результате</value>
+  </data>
+  <data name="CommandWebConfirmOption" xml:space="preserve">
+    <value>Подтверждать перед отправкой</value>
+  </data>
+  <data name="CommandWebConfirmGet" xml:space="preserve">
+    <value>Отправить запрос HTTP GET на {0}?</value>
+  </data>
+  <data name="CommandWebConfirmPost" xml:space="preserve">
+    <value>Отправить запрос HTTP POST на {0}?</value>
+  </data>
+  <data name="CommandWebSend" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="CommandWebStatus" xml:space="preserve">
+    <value>Сервер вернул код HTTP {0}.</value>
+  </data>
+  <data name="CommandWebTimeout" xml:space="preserve">
+    <value>Истекло время ожидания запроса.</value>
+  </data>
+  <data name="CommandWebConnectionError" xml:space="preserve">
+    <value>Не удалось подключиться для отправки веб-запроса.</value>
+  </data>
+  <data name="CleanupBackups" xml:space="preserve">
+    <value>Очистить резервные копии</value>
+  </data>
+  <data name="CleanupShortcuts" xml:space="preserve">
+    <value>Очистить неиспользуемые ярлыки</value>
+  </data>
+  <data name="CleanupScan" xml:space="preserve">
+    <value>Сканировать</value>
+  </data>
+  <data name="CleanupDeleteBackups" xml:space="preserve">
+    <value>Удалить копии</value>
+  </data>
+  <data name="CleanupQuarantine" xml:space="preserve">
+    <value>Переместить в карантин</value>
+  </data>
+  <data name="CleanupClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="CleanupBackupHelp" xml:space="preserve">
+    <value>Проверяет датированные копии профиля и показывает копии сверх лимита. Последняя пригодная копия и копии восстановления сохраняются.</value>
+  </data>
+  <data name="CleanupShortcutHelp" xml:space="preserve">
+    <value>Проверяет управляемые ярлыки и временные копии. Недавние файлы и ссылки из профилей, вкладок и данных восстановления защищены.</value>
+  </data>
+  <data name="CleanupMaxAge" xml:space="preserve">
+    <value>Максимальный срок (дней)</value>
+  </data>
+  <data name="CleanupMaxCount" xml:space="preserve">
+    <value>Максимум копий</value>
+  </data>
+  <data name="CleanupChecking" xml:space="preserve">
+    <value>Проверка файлов…</value>
+  </data>
+  <data name="CleanupLimitsInvalid" xml:space="preserve">
+    <value>Введите от 1 до 3650 дней и от 1 до 9999 копий.</value>
+  </data>
+  <data name="CleanupChanged" xml:space="preserve">
+    <value>Профиль или список изменился. Повторите сканирование.</value>
+  </data>
+  <data name="CleanupPreview" xml:space="preserve">
+    <value>Проверено {0} · Сохранить {1} · В списке {2} · {3}</value>
+  </data>
+  <data name="CleanupConfirmBackups" xml:space="preserve">
+    <value>Безвозвратно удалить {0} копий из списка?</value>
+  </data>
+  <data name="CleanupConfirmShortcuts" xml:space="preserve">
+    <value>Переместить {0} ярлыков из списка в карантин?</value>
+  </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Очистка отменена.</value>
+  </data>
+  <data name="CleanupBusy" xml:space="preserve">
+    <value>Завершите перетаскивание или импорт и закройте другие экземпляры этой установки.</value>
+  </data>
+  <data name="CleanupFinished" xml:space="preserve">
+    <value>Удалено {0} копий.</value>
+  </data>
+  <data name="CleanupMoved" xml:space="preserve">
+    <value>{0} ярлыков перемещено в {1}.</value>
+  </data>
+  <data name="CleanupPartial" xml:space="preserve">
+    <value>Обработано {0} из {1} элементов. См. {2}.</value>
+  </data>
+  <data name="CleanupInvalidData" xml:space="preserve">
+    <value>Не удалось проверить файл рамок или восстановления. Очистка не начата.</value>
+  </data>
+  <data name="CleanupUnsafePath" xml:space="preserve">
+    <value>Связанные папки и пути за пределами выбранного профиля исключены.</value>
+  </data>
+  <data name="CleanupPurge" xml:space="preserve">
+    <value>Очистить карантин</value>
+  </data>
+  <data name="CleanupPurgeHelp" xml:space="preserve">
+    <value>Повторно проверяет ярлыки в карантине. Неиспользуемые файлы, соответствующие журналу, можно удалить безвозвратно.</value>
+  </data>
+  <data name="CleanupConfirmPurge" xml:space="preserve">
+    <value>Безвозвратно удалить {0} ярлыков из списка карантина?</value>
+  </data>
+  <data name="CleanupPurged" xml:space="preserve">
+    <value>Удалено {0} ярлыков из карантина ({1}).</value>
+  </data>
+  <data name="CleanupOpenLog" xml:space="preserve">
+    <value>Открыть журнал очистки</value>
+  </data>
+  <data name="ShortcutBuiltInIcons" xml:space="preserve">
+    <value>Встроенные значки…</value>
+  </data>
+  <data name="ShortcutIconOn" xml:space="preserve">
+    <value>{0} (вкл.)</value>
+  </data>
+  <data name="ShortcutIconOff" xml:space="preserve">
+    <value>{0} (выкл.)</value>
+  </data>
+  <data name="CommandIconsGeneral" xml:space="preserve">
+    <value>Общее</value>
+  </data>
+  <data name="CommandIconsUtilities" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="CommandIconsDevices" xml:space="preserve">
+    <value>Устройства</value>
+  </data>
+  <data name="CommandIconToggleColor" xml:space="preserve">
+    <value>Переключатель ({0})</value>
+  </data>
+  <data name="CommandIconsStates" xml:space="preserve">
+    <value>Пары вкл./выкл.</value>
+  </data>
+  <data name="FrameImportAction" xml:space="preserve">
+    <value>Импортировать</value>
+  </data>
+  <data name="FrameImportConfirm" xml:space="preserve">
+    <value>Импортировать «{0}» как новую панель в профиль «{1}»?</value>
+  </data>
+  <data name="FrameImportInvalidPackage" xml:space="preserve">
+    <value>Пакет панели недействителен, содержит неподдерживаемые файлы или превышает ограничения импорта.</value>
+  </data>
+  <data name="FrameImportUnsupportedWidget" xml:space="preserve">
+    <value>Этот виджет нельзя импортировать из пакета панели.</value>
+  </data>
+  <data name="FrameImportProfileChanged" xml:space="preserve">
+    <value>Активный профиль изменился. Импортируйте файл повторно в нужном профиле.</value>
+  </data>
+  <data name="FrameImportSavedButClosed" xml:space="preserve">
+    <value>Панель сохранена, но её окно не открылось. Перезагрузите панели.</value>
+  </data>
+  <data name="GlassCreatorTitle" xml:space="preserve">
+    <value>Редактор стеклянных эффектов</value>
+  </data>
+  <data name="GlassCreatorHelp" xml:space="preserve">
+    <value>Настраивайте стеклянный эффект рамок в реальном времени. Сохраните оформление как новый набор и выберите его в параметрах.</value>
+  </data>
+  <data name="GlassCreatorSaveNew" xml:space="preserve">
+    <value>Сохранить как новый</value>
+  </data>
+  <data name="GlassCreatorRename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="GlassCreatorConfirmDelete" xml:space="preserve">
+    <value>Удалить набор «{0}» из списка оформления?</value>
+  </data>
+  <data name="GlassCreatorRenamed" xml:space="preserve">
+    <value>Набор переименован в «{0}».</value>
+  </data>
+  <data name="GlassCreatorDeleted" xml:space="preserve">
+    <value>Набор «{0}» удалён.</value>
+  </data>
+  <data name="GlassCreatorDuplicate" xml:space="preserve">
+    <value>Набор с таким именем уже существует.</value>
+  </data>
+  <data name="GlassCreatorPresetChanged" xml:space="preserve">
+    <value>Набор был изменён на диске. Откройте редактор снова и повторите попытку.</value>
+  </data>
+  <data name="GlassCreatorTintStrength" xml:space="preserve">
+    <value>Интенсивность оттенка</value>
+  </data>
+  <data name="GlassCreatorTintCoverage" xml:space="preserve">
+    <value>Плотность оттенка</value>
+  </data>
+  <data name="OptionsApplied" xml:space="preserve">
+    <value>Настройки применены.</value>
+  </data>
+  <data name="OptionsAppliedRestart" xml:space="preserve">
+    <value>Настройки сохранены. Некоторые изменения вступят в силу после перезапуска.</value>
+  </data>
+  <data name="OptionsApplyIncomplete" xml:space="preserve">
+    <value>Настройки сохранены, но некоторые изменения не удалось применить. Нажмите «Применить», чтобы повторить попытку.</value>
+  </data>
+  <data name="OptionsProfileChanged" xml:space="preserve">
+    <value>Активный профиль изменился. Закройте и снова откройте параметры, чтобы изменить его.</value>
+  </data>
+  <data name="OptionsImmediate" xml:space="preserve">
+    <value>Действует сразу</value>
+  </data>
+  <data name="OptDesktopFrameDrawing" xml:space="preserve">
+    <value>Рисовать рамку на рабочем столе</value>
+  </data>
+  <data name="DrawFrameName" xml:space="preserve">
+    <value>Введите имя новой рамки</value>
+  </data>
+  <data name="DrawFrameDataType" xml:space="preserve">
+    <value>Рамка данных</value>
+  </data>
+  <data name="DrawFrameNoteType" xml:space="preserve">
+    <value>Рамка заметок</value>
+  </data>
+  <data name="DrawFrameModifier" xml:space="preserve">
+    <value>Клавиша для рисования рамки</value>
+  </data>
+  <data name="DrawFrameNoModifier" xml:space="preserve">
+    <value>Без модификатора</value>
+  </data>
+  <data name="DrawFrameNoModifierHelp" xml:space="preserve">
+    <value>Без модификатора выделение области на рабочем столе также может открыть окно создания рамки.</value>
+  </data>
+  <data name="TrayFrameVisibilityEffect" xml:space="preserve">
+    <value>Эффект показа и скрытия через область уведомлений</value>
+  </data>
+  <data name="IdleFrameVisibilityEffect" xml:space="preserve">
+    <value>Эффект показа и скрытия при простое</value>
+  </data>
+  <data name="FrameVisibilityInstant" xml:space="preserve">
+    <value>Мгновенно</value>
+  </data>
+  <data name="FrameVisibilityFade" xml:space="preserve">
+    <value>Плавное появление</value>
+  </data>
+  <data name="FrameVisibilityScaleFade" xml:space="preserve">
+    <value>Масштаб и прозрачность</value>
+  </data>
+  <data name="FrameVisibilitySlideFade" xml:space="preserve">
+    <value>Сдвиг и прозрачность</value>
+  </data>
+  <data name="FrameVisibilityFoldFade" xml:space="preserve">
+    <value>Сворачивание и прозрачность</value>
+  </data>
+  <data name="FrameVisibilityGatherFade" xml:space="preserve">
+    <value>Сжатие и прозрачность</value>
+  </data>
+  <data name="FrameVisibilityTiltFade" xml:space="preserve">
+    <value>Наклон и прозрачность</value>
+  </data>
+  <data name="AnimateFramesOnStartup" xml:space="preserve">
+    <value>Анимировать рамки при запуске (эффект области уведомлений)</value>
+  </data>
+  <data name="FrameVisibilityFlip3D" xml:space="preserve">
+    <value>Поворот 3D</value>
+  </data>
+  <data name="FrameVisibilitySwing3D" xml:space="preserve">
+    <value>Поворот вбок 3D</value>
+  </data>
+  <data name="FrameVisibilityTip3D" xml:space="preserve">
+    <value>Наклон 3D</value>
+  </data>
+  <data name="FrameVisibilityAccordion3D" xml:space="preserve">
+    <value>Гармошка 3D</value>
+  </data>
+  <data name="FrameVisibilityGenie3D" xml:space="preserve">
+    <value>Джинн 3D</value>
+  </data>
+  <data name="AboutAnimationInspiration" xml:space="preserve">
+    <value>Источник вдохновения для анимации: AppDock от samoray22</value>
+  </data>
+  <data name="FrameVisibilityStartupUsing" xml:space="preserve">
+    <value>Эффект при запуске · {0}</value>
+  </data>
+  <data name="FrameVisibilityStartupMixed" xml:space="preserve">
+    <value>Эффект при запуске · Плавное появление / {0}</value>
+  </data>
+  <data name="FrameVisibilityCompositionFade" xml:space="preserve">
+    <value>Стекло Composition заменяет эффекты движения плавным переходом. Выбранные эффекты сохраняются для WPF.</value>
+  </data>
+  <data name="FrameVisibilityCompositionMixed" xml:space="preserve">
+    <value>Рамки Composition используют плавный переход. Рамки WPF используют выбранные эффекты.</value>
+  </data>
+  <data name="FrameVisibilityCompositionFallback" xml:space="preserve">
+    <value>Стекло Composition работает в резервном режиме WPF. Выбранные эффекты доступны.</value>
+  </data>
+  <data name="FrameVisibilityCompositionSnapshot" xml:space="preserve">
+    <value>Во время 3D-анимации динамическое стекло Composition заменяется неподвижным изображением.</value>
+  </data>
+  <data name="FrameVisibilityStartupOff" xml:space="preserve">
+    <value>Анимация при запуске отключена.</value>
+  </data>
+  <data name="FrameVisibility3DWarning" xml:space="preserve">
+    <value>Эффекты 3D могут повысить нагрузку на процессор и видеокарту, особенно при большом числе рамок.</value>
+  </data>
+  <data name="UsageSection" xml:space="preserve">
+    <value>Статистика использования</value>
+  </data>
+  <data name="UsageCollect" xml:space="preserve">
+    <value>Собирать статистику использования</value>
+  </data>
+  <data name="UsageAllowCli" xml:space="preserve">
+    <value>Разрешить CLI читать статистику использования</value>
+  </data>
+  <data name="UsagePreview" xml:space="preserve">
+    <value>Просмотр сводки для отправки…</value>
+  </data>
+  <data name="UsageClear" xml:space="preserve">
+    <value>Очистить историю</value>
+  </data>
+  <data name="UsageUnavailable" xml:space="preserve">
+    <value>Статистика использования недоступна. Возможно, данные открыты в другой копии программы или не читаются.</value>
+  </data>
+  <data name="UsageLocalHint" xml:space="preserve">
+    <value>Данные за последние 30 дней остаются на этом ПК. Настройки применяются сразу.</value>
+  </data>
+  <data name="UsageOffHint" xml:space="preserve">
+    <value>Сбор отключён. Сохранённую историю всё ещё можно просмотреть или очистить.</value>
+  </data>
+  <data name="UsageClearPrompt" xml:space="preserve">
+    <value>Очистить всю сохранённую статистику для этой установки?</value>
+  </data>
+  <data name="UsagePreviewIntro" xml:space="preserve">
+    <value>Сводка за последние 30 дней для отправки. Имена, пути и время использования исключены.</value>
+  </data>
+  <data name="UsagePreviewEmpty" xml:space="preserve">
+    <value>Недостаточно данных, чтобы показать группу в отчёте.</value>
+  </data>
+  <data name="UsagePreviewRow" xml:space="preserve">
+    <value>{0} · Элементы: {1} · Использования: {2}</value>
+  </data>
+  <data name="UsageKind-shortcut" xml:space="preserve">
+    <value>Ярлыки</value>
+  </data>
+  <data name="UsageKind-profile" xml:space="preserve">
+    <value>Профили</value>
+  </data>
+  <data name="UsageKind-data-frame" xml:space="preserve">
+    <value>Рамки данных</value>
+  </data>
+  <data name="UsageKind-note-frame" xml:space="preserve">
+    <value>Рамки заметок</value>
+  </data>
+  <data name="UsageKind-portal-frame" xml:space="preserve">
+    <value>Рамки порталов</value>
+  </data>
+  <data name="UsageKind-widget-frame" xml:space="preserve">
+    <value>Рамки виджетов</value>
+  </data>
+  <data name="OptionsDesktopLayout" xml:space="preserve">
+    <value>Рабочий стол и раскладка</value>
+  </data>
+  <data name="OptionsEffects" xml:space="preserve">
+    <value>Эффекты</value>
+  </data>
+  <data name="OptionsFrameBehavior" xml:space="preserve">
+    <value>Поведение рамок</value>
+  </data>
+  <data name="OptionsProfilesRules" xml:space="preserve">
+    <value>Профили и правила</value>
+  </data>
+  <data name="OptionsIntegrationPrivacy" xml:space="preserve">
+    <value>Интеграция и приватность</value>
+  </data>
+  <data name="OptionsBackupsTools" xml:space="preserve">
+    <value>Копии и инструменты</value>
+  </data>
+  <data name="OptionsDiagnostics" xml:space="preserve">
+    <value>Диагностика</value>
+  </data>
+  <data name="OptionsSounds" xml:space="preserve">
+    <value>Звуки</value>
+  </data>
+  <data name="OptionsFrameCreation" xml:space="preserve">
+    <value>Создание рамок</value>
+  </data>
+  <data name="OptionsSnapping" xml:space="preserve">
+    <value>Привязка</value>
+  </data>
+  <data name="OptionsLayoutRecovery" xml:space="preserve">
+    <value>Восстановление раскладки</value>
+  </data>
+  <data name="OptionsPortals" xml:space="preserve">
+    <value>Порталы</value>
+  </data>
+  <data name="OptionsFrameContent" xml:space="preserve">
+    <value>Содержимое рамок</value>
+  </data>
+  <data name="OptionsFrameTransitions" xml:space="preserve">
+    <value>Переходы рамок</value>
+  </data>
+  <data name="OptionsFrameInteraction" xml:space="preserve">
+    <value>Управление рамками</value>
+  </data>
+  <data name="OptionsIdleVisibility" xml:space="preserve">
+    <value>Видимость при бездействии</value>
+  </data>
+  <data name="CliRecoverHistoryHelp" xml:space="preserve">
+    <value>Импортирует историю команд, записанную до перемещения этой копии Desktop Frames+.</value>
+  </data>
+  <data name="OptionsSearch" xml:space="preserve">
+    <value>Поиск настроек</value>
+  </data>
+  <data name="OptionsSearchHint" xml:space="preserve">
+    <value>Поиск настроек (Ctrl+F)</value>
+  </data>
+  <data name="OptionsSearchResults" xml:space="preserve">
+    <value>Результаты поиска настроек</value>
+  </data>
+  <data name="OptionsSearchEmpty" xml:space="preserve">
+    <value>Подходящих настроек нет.</value>
+  </data>
+  <data name="OptionsFileOperations" xml:space="preserve">
+    <value>Операции с файлами</value>
+  </data>
+  <data name="MeterGroup" xml:space="preserve">
+    <value>Системные индикаторы</value>
+  </data>
+  <data name="MeterCpu" xml:space="preserve">
+    <value>ЦП</value>
+  </data>
+  <data name="MeterMemory" xml:space="preserve">
+    <value>Память</value>
+  </data>
+  <data name="MeterDiskSpace" xml:space="preserve">
+    <value>Место на диске</value>
+  </data>
+  <data name="MeterDrive" xml:space="preserve">
+    <value>Диск</value>
+  </data>
+  <data name="MeterDiskLabel" xml:space="preserve">
+    <value>Диск {0}</value>
+  </data>
+  <data name="MeterUnavailable" xml:space="preserve">
+    <value>{0} · Ожидание данных</value>
+  </data>
+  <data name="MeterMemoryDetails" xml:space="preserve">
+    <value>{0} · Используется {1} из {2} ГиБ</value>
+  </data>
+  <data name="MeterDiskDetails" xml:space="preserve">
+    <value>{0} · Свободно {1} из {2} ГиБ</value>
+  </data>
+  <data name="MeterGpu" xml:space="preserve">
+    <value>ГП</value>
+  </data>
+  <data name="MeterGpuMemory" xml:space="preserve">
+    <value>Память ГП</value>
+  </data>
+  <data name="MeterDiskBusy" xml:space="preserve">
+    <value>Активность диска</value>
+  </data>
+  <data name="MeterDiskRead" xml:space="preserve">
+    <value>Чтение с диска</value>
+  </data>
+  <data name="MeterDiskWrite" xml:space="preserve">
+    <value>Запись на диск</value>
+  </data>
+  <data name="MeterDownload" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="MeterUpload" xml:space="preserve">
+    <value>Отправка</value>
+  </data>
+  <data name="MeterBattery" xml:space="preserve">
+    <value>Батарея</value>
+  </data>
+  <data name="MeterAdapter" xml:space="preserve">
+    <value>Сетевой адаптер</value>
+  </data>
+  <data name="MeterAdapterUnavailable" xml:space="preserve">
+    <value>Адаптер недоступен</value>
+  </data>
+  <data name="MeterStyle" xml:space="preserve">
+    <value>Стиль отображения</value>
+  </data>
+  <data name="MeterStyleAuto" xml:space="preserve">
+    <value>Автоматически</value>
+  </data>
+  <data name="MeterStyleNumber" xml:space="preserve">
+    <value>Число</value>
+  </data>
+  <data name="MeterStyleBar" xml:space="preserve">
+    <value>Полоса</value>
+  </data>
+  <data name="MeterStyleSparkline" xml:space="preserve">
+    <value>Мини-график</value>
+  </data>
+  <data name="MeterStyleRing" xml:space="preserve">
+    <value>Кольцо</value>
+  </data>
+  <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Скачать и перезапустить</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Загрузка и проверка обновления…</value></data>
 </root>

@@ -93,7 +93,7 @@ namespace Desktop_Frames.Plugins
                 Foreground = GetBrushFromColorString(_terminalColor),
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = _fontSize,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = WidgetScrollbars.Visibility,
                 Padding = new Thickness(5),
                 Document = new FlowDocument { PagePadding = new Thickness(0), LineHeight = 1.5 }
             };
@@ -128,7 +128,14 @@ namespace Desktop_Frames.Plugins
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(5, 0, 5, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 250 // Prevent exceptionally long paths from crushing the input box
+                MaxWidth = 250
+            };
+            // Keep at least half the row available for typing on narrow frames.
+            inputGrid.SizeChanged += (_, e) =>
+            {
+                if (!e.WidthChanged) return;
+                double promptWidth = e.NewSize.Width / 2 - _promptBlock.Margin.Left - _promptBlock.Margin.Right;
+                _promptBlock.MaxWidth = Math.Clamp(promptWidth, 0, 250);
             };
             Grid.SetColumn(_promptBlock, 0);
             inputGrid.Children.Add(_promptBlock);
@@ -156,6 +163,8 @@ namespace Desktop_Frames.Plugins
 
             return _rootGrid;
         }
+
+        public void RefreshScrollbarSettings() => WidgetScrollbars.Apply(_outputBox);
 
         public void Initialize(FrameworkElement visual, Dictionary<string, object> settings)
         {

@@ -34,7 +34,10 @@ namespace Desktop_Frames
                             BorderBrush='{TemplateBinding BorderBrush}'
                             BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='3'
                             SnapsToDevicePixels='True'>
-                        <ScrollViewer x:Name='PART_ContentHost' Focusable='False'/>
+                        <Grid>
+                            <ScrollViewer x:Name='PART_ContentHost' Focusable='False'/>
+                            <Decorator x:Name='MarkdownHost'/>
+                        </Grid>
                     </Border>
                 </Grid>
             </ControlTemplate>");
@@ -55,29 +58,14 @@ namespace Desktop_Frames
             string noteContent = GetSafeNoteProperty(frame, "NoteContent", "");
             try
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
                     $"Creating note content for frame '{frame.Title}'");
-
-                // Safely get other Note properties with fallbacks
-                string wordWrap = GetSafeNoteProperty(frame, "WordWrap", "true");
-                string spellCheck = GetSafeNoteProperty(frame, "SpellCheck", "true");
-                string noteFontSize = GetSafeNoteProperty(frame, "NoteFontSize", "Medium");
-                string noteFontFamily = GetSafeNoteProperty(frame, "NoteFontFamily", "Segoe UI");
-
-                // Debug logging to see what values we're getting
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation,
-                    $"Loading Note frame settings - FontSize: '{noteFontSize}', FontFamily: '{noteFontFamily}'");
-               
 
                 TextBox noteTextBox = new TextBox
                 {
                     Text = noteContent,
                     AcceptsReturn = true,
                     AcceptsTab = true,
-                    TextWrapping = GetTextWrapping(wordWrap),
-                    SpellCheck = { IsEnabled = !string.Equals(spellCheck, "false", StringComparison.OrdinalIgnoreCase) },
-                    FontSize = GetNoteFontSize(noteFontSize),
-                    FontFamily = GetNoteFontFamily(noteFontFamily),
                     Template = NoteTemplate,
                     BorderThickness = new Thickness(1),
                     Padding = new Thickness(8),
@@ -91,7 +79,7 @@ namespace Desktop_Frames
                 dockPanel.Children.Add(noteTextBox);
                 try
                 {
-                    RefreshNoteVisuals(frame, noteTextBox);
+                    ApplyTextFormat((object)frame, noteTextBox);
                     SetupNoteEditingBehavior(noteTextBox, frame, owner);
                 }
                 catch
@@ -100,14 +88,14 @@ namespace Desktop_Frames
                     throw;
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Successfully created note content for frame '{frame.Title}' with {noteContent.Length} characters");
 
                 return noteTextBox;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error creating note content: {ex.Message}");
 
                 // Return a basic TextBox as fallback - but make it functional
@@ -154,7 +142,7 @@ namespace Desktop_Frames
                     if (frameDict != null && frameDict.ContainsKey(propertyName))
                     {
                         var value = frameDict[propertyName]?.ToString();
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
                             $"GetSafeNoteProperty: Found {propertyName} = '{value}' in dictionary");
                         return value ?? fallbackValue;
                     }
@@ -168,7 +156,7 @@ namespace Desktop_Frames
                     if (jObject != null && jObject.ContainsKey(propertyName))
                     {
                         var value = jObject[propertyName]?.ToString();
-                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                        LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
                             $"GetSafeNoteProperty: Found {propertyName} = '{value}' in JObject");
                         return value ?? fallbackValue;
                     }
@@ -191,7 +179,27 @@ namespace Desktop_Frames
             string frameId = frame.Id?.ToString();
             noteAppearances.TryGetValue(noteTextBox, out var appearance);
 
-            noteTextBox.PreviewMouseLeftButtonDown += (s, e) => appearance?.Edit();
+            noteTextBox.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                if (appearance?.IsMarkdownReading == true)
+                {
+                    if (appearance.IsReadingScrollbar() || NoteMarkdown.IsLinkSource(e.OriginalSource)) return;
+                    EditMarkdownSource(noteTextBox);
+                    e.Handled = true;
+                }
+                else
+                    appearance?.Edit();
+            };
+            noteTextBox.PreviewKeyDown += (_, e) =>
+            {
+                if (appearance?.IsMarkdownReading == true && e.Key is not (Key.Apps or Key.F10 or Key.Tab or Key.Escape) &&
+                    (e.Key != Key.Enter || !NoteMarkdown.IsLinkSource(e.OriginalSource)))
+                    appearance.Edit();
+            };
+            noteTextBox.PreviewMouseWheel += (_, e) =>
+            {
+                if (appearance?.ScrollMarkdown(e.Delta) == true) e.Handled = true;
+            };
             noteTextBox.PreviewTextInput += (s, e) => appearance?.Edit();
             owner.Closed += (s, e) => appearance?.Stop();
 
@@ -206,9 +214,16 @@ namespace Desktop_Frames
 
             noteTextBox.TextChanged += (s, e) =>
             {
-                if (string.IsNullOrEmpty(frameId) || applyingSavedText) return;
+                if (applyingSavedText)
+                {
+                    appearance?.RefreshMarkdown();
+                    return;
+                }
+                if (string.IsNullOrEmpty(frameId)) return;
 
                 appearance?.Edit();
+                if (UsageStatistics.Collect && noteTextBox.IsKeyboardFocusWithin)
+                    UsageStatistics.RecordFrame(ProfileManager.CurrentProfileName, frameId, "Note");
                 pendingNotes[frameId] = noteTextBox;
                 // Keep the first tick scheduled during continuous typing.
                 autoSaveTimer.Start();
@@ -216,7 +231,9 @@ namespace Desktop_Frames
 
             noteTextBox.GotFocus += (s, e) =>
             {
-                appearance?.Edit();
+                // Closing the Markdown menu restores focus to its editor. Keep an explicit
+                // preview visible until the user actually clicks or types in the note.
+                if (appearance?.IsMarkdownReading != true) appearance?.Edit();
                 var liveFrame = Framemanager.GetFrameData().FirstOrDefault(f => f.Id?.ToString() == frameId) ?? frame;
                 RefreshNoteVisuals(liveFrame, noteTextBox);
                 if (owner is NonActivatingWindow window)
@@ -305,7 +322,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error autosaving notes: {ex.Message}");
                 string message = Strings.Get("MsgSaveChangesFailed", ex.Message);
                 foreach (var editor in pendingNotes.Values)
@@ -340,18 +357,27 @@ namespace Desktop_Frames
                 {
                     try
                     {
-                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                        LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                             $"Opening Text Format form for frame '{frame.Title}'");
                         TextFormatFormManager.ShowTextFormatForm(frame, noteTextBox);
                     }
                     catch (Exception ex)
                     {
-                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                        LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                             $"Error opening Text Format form: {ex.Message}");
                         MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgOpenTextFormatFailed", ex.Message), Strings.DlgFormError);
                     }
                 };
                 menu.Items.Add(textFormatFormItem);
+
+                var alarmItem = new MenuItem { Header = Strings.Get("AlarmMenu") };
+                alarmItem.Click += (_, _) =>
+                {
+                    if (Window.GetWindow(noteTextBox) is NonActivatingWindow owner && owner.Tag?.ToString() is { } id)
+                        NoteAlarmWindow.Open(id, owner);
+                };
+                menu.Items.Add(alarmItem);
+                menu.Items.Add(CreateMarkdownToggle(menu, noteTextBox));
 
                 // A seperator to commnds to note-specific commands
                 menu.Items.Add(new Separator());
@@ -382,7 +408,7 @@ namespace Desktop_Frames
 
              //   menu.Items.Add(textOpsMenu);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
 					"Added Note frame context menu items");
 
                 // Keep existing individual submenu for backwards compatibility
@@ -392,7 +418,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error creating note context menu: {ex.Message}");
             }
         }
@@ -419,12 +445,12 @@ namespace Desktop_Frames
                         $"Changed font size to {size}");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Changed note font size to {size} for frame '{frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error changing font size: {ex.Message}");
             }
         }
@@ -446,12 +472,12 @@ namespace Desktop_Frames
                         $"Changed font family to {family}");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Changed note font family to {family} for frame '{frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error changing font family: {ex.Message}");
             }
         }
@@ -473,12 +499,12 @@ namespace Desktop_Frames
 
                 RefreshNoteVisuals(frame, noteTextBox, colorName ?? "Default");
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Changed note text color to {colorName} for frame '{frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error changing text color: {ex.Message}");
             }
         }
@@ -493,13 +519,13 @@ namespace Desktop_Frames
                 if (!string.IsNullOrEmpty(noteTextBox.Text))
                 {
                     Clipboard.SetText(noteTextBox.Text);
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                         "Copied all note text to clipboard");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error copying note text: {ex.Message}");
             }
         }
@@ -517,13 +543,13 @@ namespace Desktop_Frames
                     noteTextBox.Text = "";
                     TryFlushPendingNotes(showError: true);
 
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                         $"Cleared all text from note frame '{frame.Title}'");
                 }
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error clearing note text: {ex.Message}");
             }
         }
@@ -548,12 +574,12 @@ namespace Desktop_Frames
                         $"Toggled word wrap to {newWrap}");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Toggled word wrap to {newWrap} for frame '{frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error toggling word wrap: {ex.Message}");
             }
         }
@@ -578,12 +604,12 @@ namespace Desktop_Frames
                         $"Toggled spell check to {newSpellCheck}");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Notes,
                     $"Toggled spell check to {newSpellCheck} for frame '{frame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.UI,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error toggling spell check: {ex.Message}");
             }
         }
@@ -644,7 +670,7 @@ namespace Desktop_Frames
                 case "extra large": return 20;
                 default: return 14; // Medium
 
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
         $"GetNoteFontSize: '{fontSize}' -> {result}");
                     return result;
 
@@ -666,12 +692,22 @@ namespace Desktop_Frames
         {
             try
             {
-                return new FontFamily(fontFamily ?? "Segoe UI");
+                return new FontFamily(string.IsNullOrWhiteSpace(fontFamily) ? "Segoe UI" : fontFamily);
             }
             catch
             {
                 return new FontFamily("Segoe UI"); // Fallback
             }
+        }
+
+        internal static void ApplyTextFormat(object frame, TextBox editor)
+        {
+            editor.FontSize = GetNoteFontSize(GetSafeNoteProperty(frame, "NoteFontSize", "Medium"));
+            editor.FontFamily = GetNoteFontFamily(GetSafeNoteProperty(frame, "NoteFontFamily", "Segoe UI"));
+            editor.TextWrapping = GetTextWrapping(GetSafeNoteProperty(frame, "WordWrap", "true"));
+            editor.SpellCheck.IsEnabled = !string.Equals(
+                GetSafeNoteProperty(frame, "SpellCheck", "true"), "false", StringComparison.OrdinalIgnoreCase);
+            RefreshNoteVisuals(frame, editor);
         }
 
         public static void RefreshNoteVisuals(dynamic frame, TextBox noteTextBox)
@@ -692,7 +728,9 @@ namespace Desktop_Frames
                 string.Equals(textColorName, "null", StringComparison.OrdinalIgnoreCase)
                 ? Colors.Transparent : Utility.GetColorFromName(textColorName);
 
-            noteAppearances.GetValue(noteTextBox, editor => new NoteAppearance(editor)).SetPalette(theme, preferred);
+            var appearance = noteAppearances.GetValue(noteTextBox, editor => new NoteAppearance(editor));
+            appearance.SetPalette(theme, preferred);
+            appearance.SetMarkdown(IsMarkdown((object)frame));
         }
 
         private static Color Blend(Color background, Color tint, double amount)
@@ -743,17 +781,18 @@ namespace Desktop_Frames
             try
             {
                 frameDict["NoteContent"] = "";
+                frameDict[MarkdownProperty] = MarkdownMode;
                 frameDict["NoteFontSize"] = "Medium";
                 frameDict["NoteFontFamily"] = "Segoe UI";
                 frameDict["WordWrap"] = "true";
                 frameDict["SpellCheck"] = "true";
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.Notes,
 					"Applied default properties for Note frame");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameCreation,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.Notes,
                     $"Error applying note defaults: {ex.Message}");
             }
         }

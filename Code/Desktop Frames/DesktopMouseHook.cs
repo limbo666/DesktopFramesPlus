@@ -15,6 +15,12 @@ namespace DesktopFrames
         // ── Win32 ────────────────────────────────────────────────────────────
         private const int WH_MOUSE_LL = 14;
         private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONUP = 0x0202;
+        private const int VK_SHIFT = 0x10;
+        private const int VK_CONTROL = 0x11;
+        private const int VK_MENU = 0x12;
+        private const int VK_LWIN = 0x5B;
+        private const int VK_RWIN = 0x5C;
 
         // ListView Messages
         private const uint LVM_FIRST = 0x1000;
@@ -51,6 +57,18 @@ namespace DesktopFrames
         [DllImport("user32.dll")]
         private static extern IntPtr WindowFromPoint(POINT p);
 
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int key);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetShellWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
 
@@ -67,6 +85,7 @@ namespace DesktopFrames
         private static uint _lastClickTime = 0;
         private static POINT _lastClickPoint = default;
         private const int CLICK_RADIUS = 4;
+        private static bool _drawPointerDown;
 
         // ── Public API ───────────────────────────────────────────────────────
         public static void Start()
@@ -91,12 +110,20 @@ namespace DesktopFrames
             UnhookWindowsHookEx(_hookHandle);
             _hookHandle = IntPtr.Zero;
             _hookProc = null;
+            _drawPointerDown = false;
         }
 
         // ── Hook callback ────────────────────────────────────────────────────
         private static IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
-            if (nCode >= 0 && (int)wParam == WM_LBUTTONDOWN)
+            if (nCode >= 0 && (int)wParam == WM_LBUTTONUP && _drawPointerDown)
+            {
+                _drawPointerDown = false;
+                var data = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+                var point = new Point(data.pt.x, data.pt.y);
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() => DesktopFrameDraw.Finish(point)));
+            }
+            else if (nCode >= 0 && (int)wParam == WM_LBUTTONDOWN)
             {
                 var data = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
 
@@ -107,10 +134,43 @@ namespace DesktopFrames
                     GlobalHotkeyManager.FireWindowsPlusDEvent();
                 }
 
-                HandleClick(data.pt, data.time);
+                bool drawStarted = TryStartDraw(data.pt);
+                if (!drawStarted || SettingsManager.DesktopFrameDrawModifier == DesktopDrawModifier.None)
+                    HandleClick(data.pt, data.time);
             }
             return CallNextHookEx(_hookHandle, nCode, wParam, lParam);
         }
+
+        private static bool TryStartDraw(POINT point)
+        {
+            if (!SettingsManager.EnableDesktopFrameDrawing ||
+                !MatchesDrawModifier(SettingsManager.DesktopFrameDrawModifier, IsKeyDown(VK_CONTROL), IsKeyDown(VK_SHIFT)) ||
+                IsKeyDown(VK_MENU) || IsKeyDown(VK_LWIN) || IsKeyDown(VK_RWIN)) return false;
+            var window = WindowFromPoint(point);
+            if (!IsDesktopWindow(window) || !IsDesktopWindow(GetAncestor(window, 2))) return false;
+            GetWindowThreadProcessId(GetShellWindow(), out uint shellProcess);
+            GetWindowThreadProcessId(window, out uint windowProcess);
+            var dispatcher = Application.Current?.Dispatcher;
+            if (shellProcess == 0 || shellProcess != windowProcess || dispatcher == null || dispatcher.HasShutdownStarted) return false;
+
+            bool onIconList = GetWindowClass(window) == "SysListView32";
+            var start = new Point(point.x, point.y);
+            _drawPointerDown = true;
+            if (SettingsManager.DesktopFrameDrawModifier != DesktopDrawModifier.None) _lastClickTime = 0;
+            dispatcher.BeginInvoke(new Action(() => DesktopFrameDraw.Start(start, onIconList)));
+            return true;
+        }
+
+        internal static bool MatchesDrawModifier(DesktopDrawModifier modifier, bool control, bool shift) => modifier switch
+        {
+            DesktopDrawModifier.ControlShift => control && shift,
+            DesktopDrawModifier.Control => control && !shift,
+            DesktopDrawModifier.Shift => shift && !control,
+            DesktopDrawModifier.None => !control && !shift,
+            _ => false
+        };
+
+        internal static bool IsKeyDown(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
 
         private static void HandleClick(POINT pt, uint time)
         {
@@ -145,11 +205,15 @@ namespace DesktopFrames
         {
             if (hWnd == IntPtr.Zero) return false;
 
-            var sb = new System.Text.StringBuilder(256);
-            GetClassName(hWnd, sb, sb.Capacity);
-            string cls = sb.ToString();
-
+            string cls = GetWindowClass(hWnd);
             return cls == "Progman" || cls == "WorkerW" || cls == "SysListView32" || cls == "SHELLDLL_DefView";
+        }
+
+        private static string GetWindowClass(IntPtr handle)
+        {
+            var name = new System.Text.StringBuilder(64);
+            GetClassName(handle, name, name.Capacity);
+            return name.ToString();
         }
 
         /// <summary>

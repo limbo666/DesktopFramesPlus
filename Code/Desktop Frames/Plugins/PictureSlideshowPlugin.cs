@@ -2,19 +2,15 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace Desktop_Frames.Plugins
 {
-    public class PictureSlideshowPlugin : IFramePlugin
+    public partial class PictureSlideshowPlugin : IFramePlugin
     {
         public string PluginId => "PictureSlideshow";
         public string DisplayName => "Photo Frame";
@@ -25,17 +21,11 @@ namespace Desktop_Frames.Plugins
         private Grid _containerGrid;
         private Image _img1;
         private Image _img2;
-        private bool _useImg1 = true;
-
-        private DispatcherTimer _timer;
-        private List<string> _imagePaths = new List<string>();
-        private int _currentIndex = -1;
-        private bool _isPaused = false;
+        private DispatcherTimer? _timer;
         private string _currentTransition = "Fade";
 
         // --- NEW: Rescan Tracking ---
-        private bool _autoRescan = false;
-        private string _currentPath = "";
+        private bool _autoRescan;
 
         public FrameworkElement CreateVisualElement()
         {
@@ -46,6 +36,14 @@ namespace Desktop_Frames.Plugins
 
             _containerGrid.Children.Add(_img1);
             _containerGrid.Children.Add(_img2);
+            _containerGrid.Loaded += (_, _) => StartPlayback();
+            _containerGrid.Unloaded += (_, _) => SuspendPlayback();
+            _containerGrid.SizeChanged += (_, _) => RefreshSinglePictureAfterResize();
+            _containerGrid.IsVisibleChanged += (_, e) =>
+            {
+                if (e.NewValue is true) StartPlayback();
+                else SuspendPlayback();
+            };
 
             return _containerGrid;
         }
@@ -55,30 +53,10 @@ namespace Desktop_Frames.Plugins
             _containerGrid = visual as Grid;
             if (_containerGrid == null) return;
 
-            _timer = new DispatcherTimer();
-            _timer.Tick += Timer_Tick;
+            _timer = new DispatcherTimer(DispatcherPriority.Background);
+            _timer.Tick += (_, _) => RequestNextImage();
 
             ApplySettings(settings);
-        }
-
-        public void Pause()
-        {
-            _isPaused = true;
-            _timer?.Stop();
-        }
-
-        public void Resume()
-        {
-            _isPaused = false;
-            if (_imagePaths.Count > 1) _timer?.Start();
-        }
-
-        public void Cleanup()
-        {
-            _timer?.Stop();
-            if (_img1 != null) _img1.Source = null;
-            if (_img2 != null) _img2.Source = null;
-            _imagePaths.Clear();
         }
 
         private void ApplySettings(Dictionary<string, object> settings)
@@ -93,7 +71,7 @@ namespace Desktop_Frames.Plugins
                 intervalSeconds = Math.Max(1, parsed);
             }
 
-            _timer.Interval = TimeSpan.FromSeconds(intervalSeconds);
+            if (_timer != null) _timer.Interval = TimeSpan.FromSeconds(intervalSeconds);
 
             // Apply Stretch Mode
             string stretchMode = settings.ContainsKey("StretchMode") ? settings["StretchMode"]?.ToString() : "UniformToFill";
@@ -109,7 +87,7 @@ namespace Desktop_Frames.Plugins
             // Apply Rescan Setting
             _autoRescan = settings.ContainsKey("AutoRescan") && settings["AutoRescan"]?.ToString().ToLower() == "true";
 
-            LoadImagesFromPath(path);
+            SetPicturePath(path ?? "");
         }
 
         public void ShowSettingsWindow(Window ownerWindow, dynamic frameData)
@@ -307,170 +285,5 @@ namespace Desktop_Frames.Plugins
             win.ShowDialog();
         }
 
-        private void LoadImagesFromPath(string path)
-        {
-            _timer.Stop();
-            _imagePaths.Clear();
-            _currentIndex = -1;
-            _img1.Source = null;
-            _img2.Source = null;
-            _currentPath = path;
-
-            if (string.IsNullOrEmpty(path)) return;
-
-            try
-            {
-                if (File.Exists(path) && IsImageFile(path)) _imagePaths.Add(path);
-                else if (Directory.Exists(path))
-                {
-                    _imagePaths.AddRange(Directory.EnumerateFiles(path, "*.*", SearchOption.TopDirectoryOnly).Where(s => IsImageFile(s)));
-                }
-
-                if (_imagePaths.Count > 0)
-                {
-                    AdvanceImage();
-                    if (_imagePaths.Count > 1 && !_isPaused) _timer.Start();
-                }
-            }
-            catch { }
-        }
-
-        private void Timer_Tick(object sender, EventArgs e) => AdvanceImage();
-
-        private void AdvanceImage()
-        {
-            // --- NEW: Live Rescan Logic ---
-            if (_autoRescan && !string.IsNullOrEmpty(_currentPath) && Directory.Exists(_currentPath))
-            {
-                try
-                {
-                    var freshPaths = Directory.EnumerateFiles(_currentPath, "*.*", SearchOption.TopDirectoryOnly)
-                                              .Where(s => IsImageFile(s)).ToList();
-                    _imagePaths = freshPaths;
-
-                    // Failsafe in case pictures were deleted and our index is now out of bounds
-                    if (_currentIndex >= _imagePaths.Count) _currentIndex = -1;
-                }
-                catch { } // Fail silently if folder is locked or disconnected
-            }
-
-            if (_imagePaths.Count == 0) return;
-            _currentIndex = (_currentIndex + 1) % _imagePaths.Count;
-            DisplayImage(_imagePaths[_currentIndex]);
-        }
-
-        private void DisplayImage(string filePath)
-        {
-            try
-            {
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.UriSource = new Uri(filePath, UriKind.Absolute);
-                bitmap.EndInit();
-                bitmap.Freeze();
-
-                Image activeImg = _useImg1 ? _img1 : _img2;
-                Image inactiveImg = _useImg1 ? _img2 : _img1;
-
-                // --- CRITICAL FIX: Z-Index and State Reset ---
-                // Forces the new image to the top
-                Panel.SetZIndex(activeImg, 1);
-                Panel.SetZIndex(inactiveImg, 0);
-
-                // Completely wipe all previous animations to prevent WPF state locking
-                activeImg.BeginAnimation(UIElement.OpacityProperty, null);
-                inactiveImg.BeginAnimation(UIElement.OpacityProperty, null);
-
-                // Reset New Image (activeImg)
-                activeImg.RenderTransform = new TransformGroup();
-                activeImg.RenderTransformOrigin = new Point(0.5, 0.5);
-                activeImg.Effect = null;
-                activeImg.OpacityMask = null;
-                activeImg.Opacity = 1.0;
-                activeImg.Source = bitmap;
-
-                // Reset Old Image (inactiveImg)
-                inactiveImg.RenderTransform = new TransformGroup();
-                inactiveImg.RenderTransformOrigin = new Point(0.5, 0.5);
-                inactiveImg.Effect = null;
-                inactiveImg.OpacityMask = null;
-                inactiveImg.Opacity = 1.0; // MUST be fully visible before transition starts
-
-                TimeSpan duration = TimeSpan.FromSeconds(0.8);
-                var ease = new QuadraticEase { EasingMode = EasingMode.EaseInOut };
-
-                switch (_currentTransition)
-                {
-                    case "Fade":
-                        activeImg.Opacity = 0.0;
-                        activeImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.0, 1.0, duration));
-                        inactiveImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1.0, 0.0, duration));
-                        break;
-
-                    case "Blur":
-                        var blur = new System.Windows.Media.Effects.BlurEffect { Radius = 0 };
-                        inactiveImg.Effect = blur;
-
-                        activeImg.Opacity = 0.0;
-                        activeImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.0, 1.0, duration));
-
-                        blur.BeginAnimation(System.Windows.Media.Effects.BlurEffect.RadiusProperty, new DoubleAnimation(0, 30, duration) { EasingFunction = ease });
-                        inactiveImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1.0, 0.0, duration));
-                        break;
-
-                    case "Wipe":
-                        // Create a perfect 2-point soft feathered gradient mask
-                        var mask = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-                        var stop1 = new GradientStop(Colors.Black, -0.2); // Starts above the image
-                        var stop2 = new GradientStop(Colors.Transparent, 0.0);
-                        mask.GradientStops.Add(stop1);
-                        mask.GradientStops.Add(stop2);
-
-                        activeImg.OpacityMask = mask;
-
-                        // Sweep the mask down
-                        stop1.BeginAnimation(GradientStop.OffsetProperty, new DoubleAnimation(-0.2, 1.0, duration));
-                        stop2.BeginAnimation(GradientStop.OffsetProperty, new DoubleAnimation(0.0, 1.2, duration));
-
-                        // Delayed fade-out of the old image to prevent aspect-ratio residues sticking out
-                        var delayedFade = new DoubleAnimation(1.0, 0.0, TimeSpan.FromSeconds(0.3)) { BeginTime = TimeSpan.FromSeconds(0.5) };
-                        inactiveImg.BeginAnimation(UIElement.OpacityProperty, delayedFade);
-                        break;
-
-                    case "Twist":
-                        var group = new TransformGroup();
-                        var scale = new ScaleTransform(1.03, 1.03); // Slight zoom hides edges during tilt
-                        var rotate = new RotateTransform(-2.0);
-                        group.Children.Add(scale);
-                        group.Children.Add(rotate);
-
-                        activeImg.RenderTransform = group;
-                        activeImg.Opacity = 0.0;
-
-                        activeImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.0, 1.0, duration));
-                        rotate.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(-2.0, 0.0, duration) { EasingFunction = ease });
-                        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.03, 1.0, duration) { EasingFunction = ease });
-                        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.03, 1.0, duration) { EasingFunction = ease });
-
-                        inactiveImg.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1.0, 0.0, duration));
-                        break;
-
-                    default: // None
-                        activeImg.Opacity = 1.0;
-                        inactiveImg.Opacity = 0.0;
-                        break;
-                }
-
-                _useImg1 = !_useImg1; // Swap for next tick
-            }
-            catch { }
-        }
-
-        private bool IsImageFile(string filePath)
-        {
-            string ext = Path.GetExtension(filePath).ToLower();
-            return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp" || ext == ".webp";
-        }
     }
 }

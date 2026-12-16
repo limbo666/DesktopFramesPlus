@@ -1,4 +1,4 @@
-﻿using Desktop_Frames.Localization;
+using Desktop_Frames.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -52,7 +52,6 @@ namespace Desktop_Frames.Plugins
         private readonly SolidColorBrush _colorGreen = new SolidColorBrush(Color.FromRgb(50, 205, 50));
         private readonly SolidColorBrush _colorYellow = new SolidColorBrush(Color.FromRgb(255, 215, 0));
         private readonly SolidColorBrush _colorRed = new SolidColorBrush(Color.FromRgb(255, 69, 0));
-        private readonly SolidColorBrush _colorGray = new SolidColorBrush(Color.FromRgb(60, 60, 60));
 
         private SolidColorBrush GetStaticBrush()
         {
@@ -81,13 +80,13 @@ namespace Desktop_Frames.Plugins
 
         public FrameworkElement CreateVisualElement()
         {
-            _layoutGrid = new Grid
-            {
-                MinWidth = 240 // Matches SystemQueueSaturation limits
-            };
+            _layoutGrid = new Grid();
 
             return _layoutGrid;
         }
+
+        public void RefreshScrollbarSettings() =>
+            WidgetScrollbars.Apply(_layoutGrid?.Children.OfType<ScrollViewer>().FirstOrDefault());
 
         public void Initialize(FrameworkElement visual, Dictionary<string, object> settings)
         {
@@ -150,34 +149,14 @@ namespace Desktop_Frames.Plugins
 
             if (_visualTheme == "Bars")
             {
-                // Match the exact container structure of SystemQueueSaturationPlugin
-                Border mainCard = new Border
-                {
-                    Background = Brushes.Transparent,
-                    BorderThickness = new Thickness(0),
-                    Margin = new Thickness(10, 5, 10, 5),
-                    Padding = new Thickness(10, 5, 10, 5)
-                };
-
-                StackPanel panel = new StackPanel();
-
+                var rows = new StackPanel();
                 if (showCpu)
-                {
-                    panel.Children.Add(CreateDiagnosticRow(Strings.DiagCpuUtilization, out _cpuBarValueText, out _cpuFillColumn, out _cpuEmptyColumn, out _cpuFillBorder));
-                }
-
-                if (showCpu && showRam)
-                {
-                    panel.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(30, 255, 255, 255)), Margin = new Thickness(0, 10, 0, 10) });
-                }
-
+                    rows.Children.Add(WidgetMetricLayout.CreateRow(Strings.DiagCpuUtilization, null, "0%", _colorGreen,
+                        out _cpuBarValueText, out _, out _cpuFillColumn, out _cpuEmptyColumn, out _cpuFillBorder));
                 if (showRam)
-                {
-                    panel.Children.Add(CreateDiagnosticRow(Strings.DiagRamUtilization, out _ramBarValueText, out _ramFillColumn, out _ramEmptyColumn, out _ramFillBorder));
-                }
-
-                mainCard.Child = panel;
-                _layoutGrid.Children.Add(mainCard);
+                    rows.Children.Add(WidgetMetricLayout.CreateRow(Strings.DiagRamUtilization, null, "0%", _colorGreen,
+                        out _ramBarValueText, out _, out _ramFillColumn, out _ramEmptyColumn, out _ramFillBorder));
+                _layoutGrid.Children.Add(WidgetMetricLayout.CreatePanel(rows));
             }
             else // Default classic Gauges
             {
@@ -293,58 +272,6 @@ namespace Desktop_Frames.Plugins
             return tb;
         }
 
-
-        private Grid CreateDiagnosticRow(string label, out TextBlock valuesText, out ColumnDefinition fillCol, out ColumnDefinition emptyCol, out Border fillBorder)
-        {
-            Grid row = new Grid();
-            row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-            Grid textGrid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-
-            textGrid.Children.Add(new TextBlock { Text = label, Foreground = Brushes.LightGray, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Left });
-
-            valuesText = new TextBlock
-            {
-                Text = "0%",
-                Foreground = Brushes.White,
-                FontSize = 11,
-                FontFamily = new FontFamily("Lucida Console"),
-                HorizontalAlignment = HorizontalAlignment.Right
-            };
-            textGrid.Children.Add(valuesText);
-
-            Grid.SetRow(textGrid, 0);
-            row.Children.Add(textGrid);
-
-            // Custom Flat Progress Bar
-            Border barContainer = new Border
-            {
-                Background = _colorGray,
-                Height = 14,
-                CornerRadius = new CornerRadius(3)
-            };
-
-            Grid barGrid = new Grid();
-            fillCol = new ColumnDefinition { Width = new GridLength(0, GridUnitType.Star) };
-            emptyCol = new ColumnDefinition { Width = new GridLength(100, GridUnitType.Star) };
-            barGrid.ColumnDefinitions.Add(fillCol);
-            barGrid.ColumnDefinitions.Add(emptyCol);
-
-            fillBorder = new Border
-            {
-                Background = _colorGreen,
-                CornerRadius = new CornerRadius(3, 0, 0, 3)
-            };
-            Grid.SetColumn(fillBorder, 0);
-            barGrid.Children.Add(fillBorder);
-
-            barContainer.Child = barGrid;
-            Grid.SetRow(barContainer, 1);
-            row.Children.Add(barContainer);
-
-            return row;
-        }
 
         private void UpdateDiagnosticBar(ColumnDefinition fill, ColumnDefinition empty, Border fillBorder, double percent)
         {

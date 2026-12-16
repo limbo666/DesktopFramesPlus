@@ -1,4 +1,3 @@
-Code snippet
 # Visual Studio directory and settings
 .vs/
 *.user
@@ -13,3 +12,32 @@ Code snippet
 *.nuget.targets
 project.lock.json
 project.assets.json
+
+# Local build and test output
+.artifacts/
+*.binlog
+*.log
+*.log.*
+*.dmp
+Test Builds/
+Test Results/
+Build Work/
+
+# Portable installation data
+Profiles/
+Backups/
+Shortcuts/
+PerformanceAudit/
+Cleanup Quarantine/
+AppOptions.json
+MasterOptions.json
+ProfileOptions.json
+GlassPresets.json
+frames.json
+fences.json
+options.json
+egg.txt
+.dfp-update/
+developer_repo.txt
+developer_update_public.pem
+developer_update_fail_probe.txt

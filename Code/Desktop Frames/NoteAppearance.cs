@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -34,14 +35,30 @@ public static partial class NoteFramemanager
         private readonly SolidColorBrush outline = new();
         private readonly SolidColorBrush selection = new();
         private readonly SolidColorBrush selectionText = new();
+        private readonly SolidColorBrush codeFill = new();
+        private readonly SolidColorBrush codeInk = new();
+        private readonly SolidColorBrush markdownRule = new();
         private Color editingSurface;
         private double readingOpacity;
+        private double readingShade = 1;
         private Color darkBackdrop;
         private Color lightBackdrop;
         private Color ink;
         private Color preferred;
         private bool hasReadingSurface;
+        private readonly Border? readingSurface;
         private double target = 1;
+        private readonly Decorator? markdownHost;
+        private readonly ScrollViewer? sourceHost;
+        private FlowDocumentScrollViewer? markdownReader;
+        private ContextMenu? markdownMenu;
+        private ContextMenu? plainMenu;
+        private string? renderedSource;
+        private double renderedFontSize;
+        private bool markdownEnabled;
+        private bool renderSucceeded;
+
+        internal bool IsMarkdownReading => markdownReader?.Visibility == Visibility.Visible;
 
         public NoteAppearance(TextBox editor)
         {
@@ -50,7 +67,8 @@ public static partial class NoteFramemanager
             idleTimer.Tick += (_, _) =>
             {
                 idleTimer.Stop();
-                TransitionTo(1, animate: editor.IsVisible);
+                if (editor.ContextMenu?.IsOpen != true)
+                    TransitionTo(1, animate: editor.IsVisible);
             };
 
             editor.Background = fill;
@@ -61,34 +79,56 @@ public static partial class NoteFramemanager
             editor.SelectionTextBrush = selectionText;
 
             editor.ApplyTemplate();
+            markdownHost = editor.Template?.FindName("MarkdownHost", editor) as Decorator;
+            sourceHost = editor.Template?.FindName("PART_ContentHost", editor) as ScrollViewer;
             if (editor.Template?.FindName("EditorSurface", editor) is Border editorSurface)
                 editorSurface.Margin = Framemanager.ContentInset;
-            if (editor.Template?.FindName("ReadingSurface", editor) is Border readingSurface)
+            readingSurface = editor.Template?.FindName("ReadingSurface", editor) as Border;
+            if (readingSurface != null)
             {
                 hasReadingSurface = true;
                 readingSurface.Background = readingFill;
-                if ((editor.Parent as DockPanel)?.Parent is Border frameBorder)
-                {
-                    double inset = frameBorder.BorderThickness.Bottom / 2;
-                    readingSurface.CornerRadius = new CornerRadius(0, 0,
-                        Math.Max(0, frameBorder.CornerRadius.BottomRight - inset),
-                        Math.Max(0, frameBorder.CornerRadius.BottomLeft - inset));
-                }
+                RefreshReadingCorners();
             }
+        }
+
+        private void RefreshReadingCorners()
+        {
+            if (readingSurface == null || (editor.Parent as DockPanel)?.Parent is not Border frameBorder) return;
+            double inset = frameBorder.BorderThickness.Bottom / 2;
+            readingSurface.CornerRadius = new CornerRadius(0, 0,
+                Math.Max(0, frameBorder.CornerRadius.BottomRight - inset),
+                Math.Max(0, frameBorder.CornerRadius.BottomLeft - inset));
         }
 
         public void SetPalette(Color theme, Color textColor)
         {
-            bool light = GetRelativeLuminance(theme) >= 0.30;
+            RefreshReadingCorners();
+            bool glassSurface = GlassTuning.Style != FrameSurfaceStyle.Classic;
+            if (glassSurface) theme = GlassTuning.ResolveTint(theme);
+            bool light = !glassSurface && GetRelativeLuminance(theme) >= 0.30;
             ink = light ? Colors.Black : Colors.White;
             preferred = textColor.A == 0 ? ink : textColor;
             Color paper = light ? Color.FromRgb(255, 250, 239) : Color.FromRgb(34, 34, 39);
             editingSurface = Blend(paper, theme, 0.26);
-            selection.Color = light ? Color.FromRgb(173, 198, 246) : Color.FromRgb(77, 114, 186);
+            codeFill.Color = light
+                ? Blend(Color.FromRgb(242, 222, 181), theme, 0.18)
+                : Blend(Color.FromRgb(82, 59, 42), theme, 0.18);
+            codeInk.Color = light ? Color.FromRgb(60, 42, 18) : Color.FromRgb(255, 231, 176);
+            selection.Color = glassSurface ? Color.FromRgb(31, 57, 91)
+                : light ? Color.FromRgb(173, 198, 246) : Color.FromRgb(77, 114, 186);
             selectionText.Color = ink;
             double frameOpacity = Math.Clamp(SettingsManager.TintValue / 100.0, 0, 1);
             darkBackdrop = Blend(Colors.Black, theme, frameOpacity);
             lightBackdrop = Blend(Colors.White, theme, frameOpacity);
+            readingShade = 1;
+            if (glassSurface)
+            {
+                var glass = FrameSurfaceAppearance.GlassPalette(theme);
+                darkBackdrop = glass.DarkestBackdrop;
+                lightBackdrop = glass.LightestBackdrop;
+                readingShade = GlassTuning.For(GlassTuning.Style).NoteShade / 100.0;
+            }
 
             // Reveal the frame's own background as far as the body and selection contrast allow.
             readingOpacity = 1;
@@ -106,9 +146,22 @@ public static partial class NoteFramemanager
         {
             if (!editor.IsVisible) return;
 
-            idleTimer.Stop();
-            idleTimer.Start();
             TransitionTo(0, animate: true);
+            RestartEditTimer();
+        }
+
+        private void RestartEditTimer()
+        {
+            idleTimer.Stop();
+            if (target == 0 && editor.IsVisible && editor.ContextMenu?.IsOpen != true)
+                idleTimer.Start();
+        }
+
+        private ContextMenu WatchEditorMenu(ContextMenu menu)
+        {
+            menu.Opened += (_, _) => idleTimer.Stop();
+            menu.Closed += (_, _) => RestartEditTimer();
+            return menu;
         }
 
         public void Stop()
@@ -117,12 +170,102 @@ public static partial class NoteFramemanager
             TransitionTo(1, animate: false);
         }
 
+        internal void SetMarkdown(bool enabled)
+        {
+            if (markdownHost == null || sourceHost == null) return;
+            if (enabled != markdownEnabled || editor.ContextMenu == null)
+            {
+                markdownEnabled = enabled;
+                if (enabled)
+                    editor.ContextMenu = markdownMenu ??= WatchEditorMenu(BuildMarkdownEditorMenu(editor));
+                else
+                {
+                    editor.ContextMenu = plainMenu ??= WatchEditorMenu(BuildPlainEditorMenu(editor));
+                    markdownHost.Child = null;
+                    markdownReader = null;
+                    renderedSource = null;
+                }
+            }
+            RefreshMarkdown();
+        }
+
+        internal void PreviewMarkdown()
+        {
+            idleTimer.Stop();
+            TransitionTo(1, animate: true);
+        }
+
+        internal void RefreshMarkdown()
+        {
+            if (!markdownEnabled || target != 1 || markdownHost == null || sourceHost == null || editor.Text.Length == 0)
+            {
+                if (markdownReader != null) markdownReader.Visibility = Visibility.Collapsed;
+                if (sourceHost != null) sourceHost.Opacity = 1;
+                return;
+            }
+
+            if (markdownReader == null)
+            {
+                markdownReader = new FlowDocumentScrollViewer
+                {
+                    Focusable = false, IsSelectionEnabled = false, IsToolBarVisible = false,
+                    Cursor = System.Windows.Input.Cursors.Arrow,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+                };
+                markdownReader.SetBinding(FlowDocumentScrollViewer.VerticalScrollBarVisibilityProperty,
+                    new Binding(nameof(editor.VerticalScrollBarVisibility)) { Source = editor });
+                markdownHost.Child = markdownReader;
+            }
+
+            if (renderedSource != editor.Text || renderedFontSize != editor.FontSize)
+            {
+                renderedSource = editor.Text;
+                renderedFontSize = editor.FontSize;
+                try
+                {
+                    markdownReader.Document = NoteMarkdown.Render(editor, (codeFill, codeInk, markdownRule));
+                    renderSucceeded = true;
+                }
+                catch (Exception ex)
+                {
+                    markdownReader.Document = null;
+                    renderSucceeded = false;
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Notes, $"Rendering note Markdown: {ex.Message}");
+                }
+            }
+            markdownReader.Visibility = renderSucceeded ? Visibility.Visible : Visibility.Collapsed;
+            sourceHost.Opacity = renderSucceeded ? 0 : 1;
+        }
+
+        private ScrollViewer? ReadingScrollViewer => IsMarkdownReading && markdownReader != null
+            ? markdownReader.Template?.FindName("PART_ContentHost", markdownReader) as ScrollViewer : null;
+
+        internal bool IsReadingScrollbar()
+        {
+            var scroll = ReadingScrollViewer;
+            return scroll?.Template?.FindName("PART_VerticalScrollBar", scroll) is System.Windows.Controls.Primitives.ScrollBar { IsMouseOver: true };
+        }
+
+        internal bool ScrollMarkdown(int delta)
+        {
+            var scroll = ReadingScrollViewer;
+            if (scroll == null) return false;
+            int lines = SystemParameters.WheelScrollLines;
+            if (lines != 0)
+            {
+                double distance = lines < 0 ? scroll.ViewportHeight : lines * editor.FontSize * 1.25;
+                scroll.ScrollToVerticalOffset(scroll.VerticalOffset - delta / 120.0 * distance);
+            }
+            return true;
+        }
+
         private void TransitionTo(double next, bool animate)
         {
             if (target == next && animate) return;
 
             double current = (double)editor.GetValue(ReadingAmountProperty);
             target = next;
+            RefreshMarkdown();
             editor.BeginAnimation(ReadingAmountProperty, null);
             editor.SetValue(ReadingAmountProperty, next);
             if (!animate || !SystemParameters.ClientAreaAnimation || Math.Abs(current - next) < 0.001) return;
@@ -153,6 +296,8 @@ public static partial class NoteFramemanager
                 }
                 opacity = upper;
             }
+            // The test control can reduce the reading veil while the editor keeps its full paper surface.
+            opacity -= amount * (1 - readingShade) * Math.Max(0, opacity - (1 - amount));
 
             Color requestedText = Blend(ink, preferred, amount);
             Color text = requestedText;
@@ -179,6 +324,7 @@ public static partial class NoteFramemanager
             fill.Color = editingSurface;
             fill.Opacity = bodyOpacity == 1 ? 0 : (opacity - bodyOpacity) / (1 - bodyOpacity);
             inkBrush.Color = text;
+            markdownRule.Color = Blend(editingSurface, text, 0.55);
             editor.SelectionOpacity = selectionOpacity;
             outline.Color = Blend(editingSurface, ink, editor.IsFocused ? 0.48 : 0.22);
             outline.Opacity = 1 - amount;

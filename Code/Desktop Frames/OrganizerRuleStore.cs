@@ -45,7 +45,7 @@ internal sealed class OrganizerRuleStore
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 current = new(profileDirectory, NewRevision(), [], ex.Message);
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"Error loading organizer rules: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.DesktopOrganizer, $"Error loading organizer rules: {ex.Message}");
             }
         }
     }

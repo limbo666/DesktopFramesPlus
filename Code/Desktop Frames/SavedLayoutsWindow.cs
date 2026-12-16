@@ -468,6 +468,7 @@ namespace Desktop_Frames.Layouts
         private static string SnapshotTitle(SavedLayout? layout, LayoutEntry entry)
         {
             if (layout == null) return Strings.LayoutUnreadable;
+            if (entry.Kind == LayoutStore.MonitorRecoveryKind) return Strings.LayoutBeforeMonitorRecovery;
             if (entry.Kind != "auto") return layout.Name;
             bool today = !entry.Pinned && entry.CreatedUtc.ToLocalTime().Date == DateTime.Today;
             return today ? Strings.LayoutAutomaticToday : Strings.LayoutAutomatic;
@@ -478,6 +479,7 @@ namespace Desktop_Frames.Layouts
             "auto" => Strings.LayoutKindAutomatic,
             "manual" => Strings.LayoutKindManual,
             "undo" => Strings.LayoutKindSafety,
+            LayoutStore.MonitorRecoveryKind => Strings.LayoutKindRecovery,
             _ => kind
         };
 

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -28,11 +28,12 @@ namespace Desktop_Frames
         /// Uses BackupManager patterns for file operations and desktop detection
         /// </summary>
         /// <param name="icon">The icon/item to send to desktop</param>
-        public static void SendToDesktop(dynamic icon)
+        public static void SendToDesktop(dynamic icon) => TrySendToDesktop((object)icon);
+
+        internal static bool TrySendToDesktop(object icon, string? desktopPath = null)
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, "Starting send to desktop operation");
 
                 // Extract item properties - similar to Copy functionality
                 IDictionary<string, object> iconDict = icon is IDictionary<string, object> dict ?
@@ -42,59 +43,65 @@ namespace Desktop_Frames
                 string displayName = iconDict.ContainsKey("DisplayName") ? (string)iconDict["DisplayName"] :
                     System.IO.Path.GetFileNameWithoutExtension(filePath);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Sending to desktop: {displayName} from {filePath}");
 
                 // Verify source shortcut exists
-                if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                if (string.IsNullOrEmpty(filePath) || FrameCommandItem.IsInternal(filePath) || !File.Exists(filePath))
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                         $"Source file not found or invalid: {filePath}");
-                    return;
+                    return false;
                 }
 
                 // Get desktop path - BackupManager environment detection pattern
-                string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                desktopPath ??= Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Desktop path detected: {desktopPath}");
 
                 if (string.IsNullOrEmpty(desktopPath) || !Directory.Exists(desktopPath))
                 {
-                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                         "Could not detect or access desktop folder");
-                    return;
+                    return false;
                 }
 
-                // Generate unique filename for desktop - BackupManager duplicate handling pattern
-                string originalFileName = Path.GetFileName(filePath);
-                string newFileName = originalFileName;
-                string desktopFilePath = Path.Combine(desktopPath, newFileName);
-
-                // Handle duplicate filenames - BackupManager counter pattern
-                int counter = 1;
-                while (File.Exists(desktopFilePath))
-                {
-                    string nameWithoutExt = Path.GetFileNameWithoutExtension(originalFileName);
-                    string extension = Path.GetExtension(originalFileName);
-                    newFileName = $"{nameWithoutExt} ({counter++}){extension}";
-                    desktopFilePath = Path.Combine(desktopPath, newFileName);
-                }
-
-                // Copy shortcut to desktop - BackupManager file copy pattern
-                File.Copy(filePath, desktopFilePath, true);
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                string newFileName = Path.GetFileName(CopyWithUniqueName(filePath, desktopPath, Path.GetFileName(filePath)));
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Successfully copied shortcut to desktop: {newFileName}");
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
                     $"Item '{displayName}' sent to desktop successfully");
 
                 // No user notification required per user specification
+                return true;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error sending item to desktop: {ex.Message}");
                 // Silent failure - no user notification required
+                return false;
+            }
+        }
+
+        internal static string CopyWithUniqueName(string source, string directory, string fileName)
+        {
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            string extension = Path.GetExtension(fileName);
+            for (int suffix = 0; ; suffix++)
+            {
+                string candidate = Path.Combine(directory, suffix == 0 ? fileName : $"{stem} ({suffix}){extension}");
+                if (Path.Exists(candidate)) continue;
+                try
+                {
+                    File.Copy(source, candidate, overwrite: false);
+                    return candidate;
+                }
+                catch (IOException ex) when ((ex.HResult & 0xFFFF) is 80 or 183)
+                {
+                    // A concurrent export or Explorer operation claimed this name.
+                }
             }
         }
         #endregion
@@ -125,7 +132,6 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, "Starting item copy operation");
 
                 // Extract item properties - similar to BackupManager item handling
                 IDictionary<string, object> iconDict = icon is IDictionary<string, object> dict ?
@@ -135,7 +141,13 @@ namespace Desktop_Frames
                 string displayName = iconDict.ContainsKey("DisplayName") ? (string)iconDict["DisplayName"] :
                     System.IO.Path.GetFileNameWithoutExtension(filePath);
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                bool isInternal = FrameCommandItem.IsInternal(filePath);
+                if (isInternal && string.IsNullOrWhiteSpace(displayName))
+                {
+                    var command = FrameCommandItem.Read(icon as JObject ?? JObject.FromObject((object)icon));
+                    displayName = CustomFrameCommands.Find(command.Action)?.Label ?? Strings.Get("CommandUnavailable");
+                }
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Copying item: {displayName} from {filePath}");
 
                 // Set up copy folder path - similar to BackupManager._lastDeletedFolderPath pattern
@@ -146,7 +158,7 @@ namespace Desktop_Frames
                 if (!Directory.Exists(_copiedItemFolderPath))
                 {
                     Directory.CreateDirectory(_copiedItemFolderPath);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         $"Created CopiedItem directory: {_copiedItemFolderPath}");
                 }
 
@@ -155,22 +167,25 @@ namespace Desktop_Frames
                 {
                     File.Delete(file);
                 }
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     "Cleared previous copied item files");
 
                 // Copy the shortcut file if it exists - BackupManager file copy pattern
-                if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+                if (!isInternal && !string.IsNullOrEmpty(filePath))
+                    filePath = Path.GetFullPath(filePath, ProfileManager.CurrentProfileDir);
+
+                if (!isInternal && !string.IsNullOrEmpty(filePath) && File.Exists(filePath))
                 {
                     string sourceFileName = Path.GetFileName(filePath);
                     string destPath = Path.Combine(_copiedItemFolderPath, sourceFileName);
 
                     File.Copy(filePath, destPath, true);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         $"Copied shortcut file: {sourceFileName}");
                 }
-                else
+                else if (!isInternal)
                 {
-                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.IconHandling,
                         $"Source file not found or invalid: {filePath}");
                 }
 
@@ -182,7 +197,7 @@ namespace Desktop_Frames
                 string itemJsonPath = Path.Combine(_copiedItemFolderPath, "CopiedItem.json");
                 File.WriteAllText(itemJsonPath, JsonConvert.SerializeObject(icon, Formatting.Indented));
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
                     $"Item '{displayName}' copied successfully for pasting");
 
                 // Show auto-closing success notification - MessageDialogs pattern
@@ -190,7 +205,7 @@ namespace Desktop_Frames
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error copying item: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgCopyItemFailed", ex.Message), Strings.DlgCopyError);
 
@@ -213,145 +228,79 @@ namespace Desktop_Frames
             {
                 if (!_isCopyAvailable || _copiedItem == null || string.IsNullOrEmpty(_copiedItemFolderPath))
                 {
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
                         "No item available to paste");
                     MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.MsgNoItemToPaste, Strings.DlgPasteItem);
                     return;
                 }
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
-                    $"Starting paste operation to frame: {targetFrame.Title}");
+                string? frameId = targetFrame.Id?.ToString();
+                object? destination = string.IsNullOrEmpty(frameId) ? null : FrameDataManager.FindFrameById(frameId);
+                dynamic liveFrame = destination;
+                if (destination is null || liveFrame.ItemsType?.ToString() != "Data")
+                    throw new InvalidOperationException("The destination data frame is unavailable.");
 
-                // Read copied item data
-                string itemJsonPath = Path.Combine(_copiedItemFolderPath, "CopiedItem.json");
-                if (!File.Exists(itemJsonPath))
-                {
-                    throw new FileNotFoundException("Copied item data not found");
-                }
+                int tab = IconDragDropManager.ActiveTab(liveFrame);
+                string? tabsEnabled = liveFrame.TabsEnabled?.ToString();
+                if (tab < 0 && string.Equals(tabsEnabled, "true", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("The destination tab is unavailable.");
 
-                string jsonContent = File.ReadAllText(itemJsonPath);
-                dynamic pastedItem = JsonConvert.DeserializeObject<JObject>(jsonContent);
+                JArray items = IconDragDropManager.Items(liveFrame, tab);
+                if (items == null || items.Any(item => item is not JObject))
+                    throw new InvalidOperationException("The destination item list is unavailable.");
 
-                // Extract item properties for file operations
-                string originalFilePath = pastedItem["Filename"]?.ToString();
-                if (string.IsNullOrEmpty(originalFilePath))
-                {
+                string copiedJson = Path.Combine(_copiedItemFolderPath, "CopiedItem.json");
+                JObject pastedItem;
+                using (var itemData = File.OpenText(copiedJson))
+                    pastedItem = JsonData.ReadObject(itemData);
+                string originalFileName = Path.GetFileName(pastedItem["Filename"]?.ToString());
+                if (string.IsNullOrEmpty(originalFileName))
                     throw new InvalidOperationException("Invalid copied item - no filename");
-                }
 
-                string originalFileName = Path.GetFileName(originalFilePath);
-                string displayName = pastedItem["DisplayName"]?.ToString() ??
-                    Path.GetFileNameWithoutExtension(originalFileName);
-
-                // Generate unique filename for the new shortcut
-                string exeDir = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
-                string shortcutsDir = Path.Combine(exeDir, "Shortcuts");
-
-                if (!Directory.Exists(shortcutsDir))
+                string? managedPath = null;
+                try
                 {
-                    Directory.CreateDirectory(shortcutsDir);
-                }
-
-                string newFileName = originalFileName;
-                string newFilePath = Path.Combine(shortcutsDir, newFileName);
-
-                // Handle duplicate filenames
-                int counter = 1;
-                while (File.Exists(newFilePath))
-                {
-                    string nameWithoutExt = Path.GetFileNameWithoutExtension(originalFileName);
-                    string extension = Path.GetExtension(originalFileName);
-                    newFileName = $"{nameWithoutExt} ({counter++}){extension}";
-                    newFilePath = Path.Combine(shortcutsDir, newFileName);
-                }
-
-                // Copy shortcut from temp folder to Shortcuts folder
-                string sourceFilePath = Path.Combine(_copiedItemFolderPath, originalFileName);
-                if (File.Exists(sourceFilePath))
-                {
-                    File.Copy(sourceFilePath, newFilePath, true);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        $"Copied shortcut file: {newFileName}");
-                }
-                else
-                {
-                    throw new FileNotFoundException($"Source shortcut file not found: {sourceFilePath}");
-                }
-
-                // Update item data for the new location
-                pastedItem["Filename"] = Path.Combine("Shortcuts", newFileName);
-
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                    $"Pasted item - Filename: '{newFileName}', DisplayName: '{displayName}'");
-
-                // --- FIX: TAB AWARENESS LOGIC ---
-                JArray targetItems = null;
-                bool tabsEnabled = targetFrame.TabsEnabled?.ToString().ToLower() == "true";
-
-                if (tabsEnabled)
-                {
-                    // If Tabs are enabled, we must add to the ACTIVE TAB, not the main list
-                    var tabs = targetFrame.Tabs as JArray;
-                    int currentTabIdx = Convert.ToInt32(targetFrame.CurrentTab?.ToString() ?? "0");
-
-                    if (tabs != null && currentTabIdx >= 0 && currentTabIdx < tabs.Count)
+                    if (FrameCommandItem.IsInternal((string?)pastedItem["Filename"]))
                     {
-                        var activeTab = tabs[currentTabIdx] as JObject;
-                        if (activeTab != null)
-                        {
-                            targetItems = activeTab["Items"] as JArray;
-                            if (targetItems == null)
-                            {
-                                targetItems = new JArray();
-                                activeTab["Items"] = targetItems;
-                            }
-                            LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                                $"Targeting Tab {currentTabIdx} ('{activeTab["TabName"]}') for paste");
-                        }
+                        pastedItem = FrameCommandItem.Read(pastedItem).ToItem(FrameCommandItem.NewFilename());
                     }
-                }
-
-                // Fallback: If not tabs, or tab lookup failed, use Main Items
-                if (targetItems == null)
-                {
-                    targetItems = targetFrame.Items as JArray;
-                    if (targetItems == null)
+                    else
                     {
-                        targetItems = new JArray();
-                        targetFrame.Items = targetItems;
+                        string source = Path.Combine(_copiedItemFolderPath, originalFileName);
+                        string shortcutsDir = ProfileManager.GetProfileFilePath("Shortcuts");
+                        Directory.CreateDirectory(shortcutsDir);
+                        managedPath = CopyWithUniqueName(source, shortcutsDir, originalFileName);
+                        pastedItem["Filename"] = Path.Combine("Shortcuts", Path.GetFileName(managedPath));
                     }
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        "Targeting Main Items list for paste");
+                    var order = IconDragDropManager.Ordered(items);
+                    order.Add(pastedItem);
+                    if (!IconDragDropManager.SaveItemOrder(destination!, tab, order))
+                        throw new InvalidOperationException("The destination item list changed before paste could finish.");
                 }
-                // --------------------------------
-
-                // Add item to the identified list
-                targetItems.Add(pastedItem);
-
-                // Save frame data
-                FrameDataManager.SaveFrameData();
-
-                // Refresh frame display
-                var windows = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>();
-                var targetWindow = windows.FirstOrDefault(w => w.Tag?.ToString() == targetFrame.Id?.ToString());
-
-                if (targetWindow != null)
+                catch
                 {
-                    // This method detects tabsEnabled internally and will render the correct list
-                    Framemanager.RefreshFrameUsingFormApproach(targetWindow, targetFrame);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
-                        "Refreshed frame display after paste");
+                    if (managedPath != null) File.Delete(managedPath);
+                    throw;
                 }
 
-                // Clean up copied item
                 CleanCopiedItem();
 
-                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate,
-                    $"Item pasted successfully to frame '{targetFrame.Title}'");
+                var targetWindow = System.Windows.Application.Current.Windows.OfType<NonActivatingWindow>()
+                    .FirstOrDefault(window => window.Tag?.ToString() == frameId);
+                if (targetWindow != null)
+                {
+                    if (tab >= 0)
+                        Framemanager.RefreshFrameContentSimple(targetWindow, liveFrame, tab);
+                    else
+                        Framemanager.RefreshFrameUsingFormApproach(targetWindow, liveFrame);
+                }
+
+                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.IconHandling,
+                    $"Item '{originalFileName}' pasted successfully to frame '{liveFrame.Title}'");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error pasting item: {ex.Message}");
                 MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgPasteItemFailed", ex.Message), Strings.DlgPasteError);
             }
@@ -384,7 +333,7 @@ namespace Desktop_Frames
 
                     // Remove the directory itself
                     Directory.Delete(_copiedItemFolderPath);
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         "Cleaned copied item folder");
                 }
 
@@ -393,12 +342,12 @@ namespace Desktop_Frames
                 _copiedItem = null;
                 _copiedItemFolderPath = null;
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     "Reset copy/paste state");
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error cleaning copied item: {ex.Message}");
             }
         }
@@ -411,12 +360,12 @@ namespace Desktop_Frames
         {
             try
             {
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"Checking copied item availability - _isCopyAvailable: {_isCopyAvailable}, _copiedItem: {(_copiedItem != null ? "exists" : "null")}");
 
                 if (!_isCopyAvailable || _copiedItem == null)
                 {
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         "No copied item available - flags not set");
                     return false;
                 }
@@ -430,7 +379,7 @@ namespace Desktop_Frames
                 bool jsonExists = File.Exists(jsonPath);
                 bool hasValidCopy = folderExists && jsonExists;
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"File validation - Folder exists: {folderExists}, JSON exists: {jsonExists}, Path: {copiedItemPath}");
 
                 if (!hasValidCopy)
@@ -438,17 +387,17 @@ namespace Desktop_Frames
                     // Reset state if files are missing - BackupManager consistency pattern
                     _isCopyAvailable = false;
                     _copiedItem = null;
-                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                    LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                         "Reset copy state - files no longer exist");
                 }
 
-                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.IconHandling,
                     $"HasCopiedItem result: {hasValidCopy}");
                 return hasValidCopy;
             }
             catch (Exception ex)
             {
-                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.FrameUpdate,
+                LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
                     $"Error checking copied item availability: {ex.Message}");
                 return false;
             }

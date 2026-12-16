@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Reflection;
 using Newtonsoft.Json;
+using DesktopFrames.Updates;
 
 namespace Desktop_Frames
 {
@@ -65,25 +66,28 @@ namespace Desktop_Frames
                                  rawContent.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
                             {
                                 targetUrl = rawContent;
-                                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"RemoteInfoManager: Using validated developer repo.");
+                                LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.Integration, $"RemoteInfoManager: Using validated developer repo.");
                             }
                             else
                             {
-                                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General, "RemoteInfoManager: developer_repo.txt is empty or malformed. Falling back to default URL.");
+                                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Integration, "RemoteInfoManager: developer_repo.txt is empty or malformed. Falling back to default URL.");
                             }
                         }
                         catch (Exception ex)
                         {
-                            LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.General, $"RemoteInfoManager: Failed to read developer_repo.txt: {ex.Message}. Falling back to default URL.");
+                            LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Integration, $"RemoteInfoManager: Failed to read developer_repo.txt: {ex.Message}. Falling back to default URL.");
                         }
                     }
 
                     // Add Cache Buster
-                    string urlWithNoCache = $"{targetUrl}?t={DateTime.Now.Ticks}";
+                    var target = new Uri(targetUrl);
+                    if (PortableUpdate.TestShell && !UpdateContract.IsDeveloperFeed(target)) return;
+                    var request = new UriBuilder(target);
+                    string query = request.Query.TrimStart('?');
+                    request.Query = (query.Length == 0 ? "" : query + "&") + $"t={DateTime.Now.Ticks}";
 
-                    LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.General, $"RemoteInfoManager: Downloading manifest from {urlWithNoCache}");
 
-                    string json = await client.GetStringAsync(urlWithNoCache);
+                    string json = await client.GetStringAsync(request.Uri);
 
                     if (string.IsNullOrWhiteSpace(json)) return;
 
@@ -91,17 +95,16 @@ namespace Desktop_Frames
                     if (manifest == null) return;
 
                     // 1. Process Updates & Killswitch
-                    ProcessMeta(manifest.Meta);
-
-                    // 2. Process Settings (Silent)
-                    if (manifest.Settings != null)
+                    Func<Task>? install = null;
+                    if (Version.TryParse(manifest.Meta?.LatestVersion, out var advertised))
                     {
-                        if (manifest.Settings.EnableBackgroundLogging)
-                            SettingsManager.EnableBackgroundValidationLogging = true;
+                        try { install = PortableUpdate.BuildAction(target, JsonConvert.DeserializeObject<DeveloperUpdateFeed>(json)?.UpdatePackage, advertised); }
+                        catch (JsonException) { } // Legacy notices still work if the optional package is malformed.
                     }
+                    ProcessMeta(manifest.Meta, install);
 
                     // 3. Process Announcements (UI)
-                    if (manifest.Announcements != null && manifest.Announcements.Count > 0)
+                    if (!PortableUpdate.TestShell && manifest.Announcements != null && manifest.Announcements.Count > 0)
                     {
                         foreach (var msg in manifest.Announcements)
                         {
@@ -121,15 +124,20 @@ namespace Desktop_Frames
             catch (Exception ex)
             {
                 // Fail silently on network errors
-                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.General, $"RemoteInfoManager Error: {ex.Message}");
+                LogManager.Log(LogManager.LogLevel.Warn, LogManager.LogCategory.Integration, $"RemoteInfoManager Error: {ex.Message}");
             }
         }
 
-        private static void ProcessMeta(RemoteMeta meta)
+        private sealed class DeveloperUpdateFeed
+        {
+            public UpdateEnvelope? UpdatePackage { get; set; }
+        }
+
+        private static void ProcessMeta(RemoteMeta meta, Func<Task>? install)
         {
             if (meta == null) return;
 
-            if (meta.ForceKillSwitch)
+            if (meta.ForceKillSwitch && !PortableUpdate.TestShell)
             {
                 System.Windows.Application.Current.Dispatcher.Invoke(App.RequestShutdown);
                 return;
@@ -155,11 +163,12 @@ namespace Desktop_Frames
                         MaxDisplayCount = meta.CriticalUpdate ? 50 : 3 // Nag more for critical
                     };
 
-                    if (ShouldShowMessage(updateMsg))
+                    if (PortableUpdate.TestShell || ShouldShowMessage(updateMsg))
                     {
                         System.Windows.Application.Current.Dispatcher.Invoke(() =>
                         {
-                            NotificationFormManager.Show(updateMsg);
+                            if (install == null) NotificationFormManager.Show(updateMsg);
+                            else new NotificationFormManager(updateMsg, install).Show();
                         });
                     }
                 }

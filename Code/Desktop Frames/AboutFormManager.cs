@@ -568,6 +568,8 @@ namespace Desktop_Frames
                 FontSize = 10, // Tiny text
                 Foreground = new SolidColorBrush(Color.FromRgb(150, 154, 158)), // Muted grey
                 HorizontalAlignment = HorizontalAlignment.Center,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 15, 0, 10) // --- FIX: Added elegant breathing room above and below the credits ---
             };
 
@@ -576,6 +578,10 @@ namespace Desktop_Frames
             soundCreditsBlock.Inlines.Add(new System.Windows.Documents.Run("pixabay.com") { FontWeight = FontWeights.Bold });
             soundCreditsBlock.Inlines.Add(new System.Windows.Documents.Run(Strings.AboutAnd));
             soundCreditsBlock.Inlines.Add(new System.Windows.Documents.Run("pexels.com") { FontWeight = FontWeights.Bold });
+            soundCreditsBlock.Inlines.Add(new System.Windows.Documents.LineBreak());
+            soundCreditsBlock.Inlines.Add(new System.Windows.Documents.Run(Strings.Get("AboutMarkdigCredits")));
+            soundCreditsBlock.Inlines.Add(new System.Windows.Documents.LineBreak());
+            soundCreditsBlock.Inlines.Add(new System.Windows.Documents.Run(Strings.Get("AboutAnimationInspiration")));
 
             parent.Children.Add(soundCreditsBlock);
         }
