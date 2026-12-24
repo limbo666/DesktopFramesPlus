@@ -3499,4 +3499,22 @@ Manual, pinned and the newest automatic/safety snapshot will be kept.</value>
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Download and restart</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Downloading and verifying the update…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Dragging shortcuts</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Shortcut drag modifier</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Drop into a folder</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Applies to folder tiles, Portal Frames and Explorer. Move removes the shortcut from its frame once the copy has succeeded.</value>
+  </data>
 </root>

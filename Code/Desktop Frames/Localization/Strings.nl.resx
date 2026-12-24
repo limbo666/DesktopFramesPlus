@@ -3516,4 +3516,22 @@ Handmatige, vastgezette en de nieuwste automatische/veiligheidsmomentopname blij
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Downloaden en opnieuw starten</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>De update wordt gedownload en gecontroleerd…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Snelkoppelingen slepen</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Toets voor slepen</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Neerzetten in een map</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Verplaatsen</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Geldt voor mappictogrammen, Portal Frames en Verkenner. Bij verplaatsen verdwijnt de snelkoppeling pas uit het frame als het kopiëren is gelukt.</value>
+  </data>
 </root>

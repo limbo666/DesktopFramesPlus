@@ -3499,4 +3499,22 @@ Serão conservados os instantâneos manuais e afixados e o mais recente dos inst
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Descarregar e reiniciar</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>A descarregar e a verificar a atualização…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Arrastar atalhos</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Modificador para arrastar</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Largar numa pasta</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Aplica-se aos ícones de pastas, às molduras Portal e ao Explorador. Ao mover, o atalho só é retirado da moldura depois de a cópia ser concluída com êxito.</value>
+  </data>
 </root>

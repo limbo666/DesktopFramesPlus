@@ -112,7 +112,10 @@ namespace Desktop_Frames
                         TryBeginPortalDrop(win, out string destination))
                     {
                         e.Effects = DragDropEffects.Copy;
-                        await CompletePortalDropAsync(win, destination, droppedFiles);
+                        // The drag state is gone by the time the copy ends.
+                        Action removeSource = internalItem ? IconDragDropManager.MoveCompletion() : null;
+                        if (await CompletePortalDropAsync(win, destination, droppedFiles) && removeSource != null)
+                            await win.Dispatcher.InvokeAsync(removeSource);
                     }
                     return;
                 }

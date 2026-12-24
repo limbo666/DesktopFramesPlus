@@ -3499,4 +3499,22 @@ Migawki ręczne, przypięte oraz najnowsza migawka automatyczna lub bezpieczeńs
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Pobierz i uruchom ponownie</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Pobieranie i weryfikowanie aktualizacji…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Przeciąganie skrótów</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Klawisz do przeciągania</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Upuszczanie do folderu</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Przenieś</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Dotyczy ikon folderów, ramek Portal i Eksploratora. Przy przenoszeniu skrót znika z ramki dopiero po udanym skopiowaniu.</value>
+  </data>
 </root>

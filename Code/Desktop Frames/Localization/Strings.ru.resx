@@ -3499,4 +3499,22 @@
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Скачать и перезапустить</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Загрузка и проверка обновления…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Перетаскивание ярлыков</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Клавиша для перетаскивания</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Бросок ярлыка в папку</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Перемещать</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Действует для значков папок, рамок-порталов и Проводника. При перемещении ярлык убирается из рамки только после успешного копирования.</value>
+  </data>
 </root>

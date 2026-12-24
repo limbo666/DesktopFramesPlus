@@ -60,6 +60,8 @@ Drag a shortcut, file, folder, or web link onto a Data Frame to add it to the ac
 - **Reorder:** Hold **Ctrl**, drag a shortcut, and release where the insertion marker appears in the same Data Frame.
 - **Move between frames:** Hold **Ctrl** and drop the shortcut at the marker in the destination Data Frame's active tab. **Move to...** in the shortcut menu also lets you choose a destination.
 - **Export a copy:** Hold **Ctrl** and drop the shortcut on the desktop or in an Explorer folder. The original entry stays in its frame.
+- **Put into a folder:** Hold **Ctrl** and drop the shortcut on the middle of a folder icon in a Data Frame. The icon is highlighted; its left and right edges still reorder.
+- **Drag options:** Under **Options → Frame Behavior → Dragging shortcuts**, choose **Ctrl**, **Shift** or no modifier, and whether dropping into a folder copies the shortcut (default) or moves it out of the frame.
 - **Copy and paste:** Select **Copy Item** on the shortcut, then choose **Paste Item** from the destination frame's context menu.
 
 ---

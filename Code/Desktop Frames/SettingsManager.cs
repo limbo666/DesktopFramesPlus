@@ -141,6 +141,8 @@ namespace Desktop_Frames
         public static string SpotSearchModifier { get; set; } = "Control";
         public static bool EnableDimensionSnap { get; set; } = false;
         public static bool SingleClickToLaunch { get; set; } = true;
+        public static IconDragModifier IconDragModifier { get; set; } = IconDragModifier.Control;
+        public static ShortcutDropAction ShortcutDropAction { get; set; } = ShortcutDropAction.Copy;
 
       
 
@@ -299,6 +301,8 @@ namespace Desktop_Frames
                 IconHoverEffect = IconHoverEffect.ToString(),
                 ExportShortcutsOnFrameDeletion,
                 DeleteOriginalShortcutsOnDrop,
+                IconDragModifier = IconDragModifier.ToString(),
+                ShortcutDropAction = ShortcutDropAction.ToString(),
                 EnableSpotSearchHotkey,
                 SpotSearchKey,
                 SpotSearchModifier,
@@ -446,6 +450,8 @@ namespace Desktop_Frames
             try { DisableFrameScrollbars = data.DisableFrameScrollbars ?? false; } catch { DisableFrameScrollbars = false; }
             try { ExportShortcutsOnFrameDeletion = data.ExportShortcutsOnFrameDeletion ?? false; } catch { ExportShortcutsOnFrameDeletion = false; }
             try { DeleteOriginalShortcutsOnDrop = data.DeleteOriginalShortcutsOnDrop ?? false; } catch { DeleteOriginalShortcutsOnDrop = false; }
+            IconDragModifier = IconDragOptions.Parse(((JObject)data)["IconDragModifier"], IconDragModifier.Control);
+            ShortcutDropAction = IconDragOptions.Parse(((JObject)data)["ShortcutDropAction"], ShortcutDropAction.Copy);
             try { EnableSpotSearchHotkey = data.EnableSpotSearchHotkey ?? true; } catch { EnableSpotSearchHotkey = true; }
             try { SpotSearchModifier = data.SpotSearchModifier?.ToString() ?? "Control"; } catch { SpotSearchModifier = "Control"; }
             try { ShowPortalExtensions = data.ShowPortalExtensions ?? false; } catch { ShowPortalExtensions = false; }

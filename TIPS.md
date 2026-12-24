@@ -12,6 +12,7 @@ The `CTRL` key acts as a "modifier" that reveals advanced context menus and shor
 * **Arrange Icons:** Hold `Ctrl` and drag an icon to the insertion marker in a Data Frame.
 * **Move a shortcut between frames:** Keep holding `Ctrl` and drop it in the destination Data Frame's active tab.
 * **Export a copy:** Hold `Ctrl` and drop a shortcut onto the desktop or into an Explorer folder. The shortcut in the frame stays available.
+* **Put a shortcut into a folder:** Hold `Ctrl` and drop it on the middle of a folder icon. Choose another key, no key, or moving instead of copying under **Options → Frame Behavior**.
 * **Frame Icons Export:** `CTRL + Right Click` an empty area inside a frame to access hidden administrative tools (e.g., *Export all icons to desktop*).
 * **Portal Navigation:** `CTRL + Left Click` a folder inside a **Portal Frame** to navigate into that folder within the same frame, rather than opening a new Windows Explorer window.
 * **Portal Frame Naming:** `CTRL + Right Click` and select "Name Frame After Target Path" renames Portal Frame to target path.
