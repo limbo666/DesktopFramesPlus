@@ -3499,4 +3499,22 @@
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>下载并重启</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>正在下载并验证更新…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>拖动快捷方式</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>拖动修饰键</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>拖放到文件夹时</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>移动</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>适用于文件夹图标、门户框和资源管理器。选择“移动”时，只有在复制成功后才会从框体中移除快捷方式。</value>
+  </data>
 </root>

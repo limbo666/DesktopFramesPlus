@@ -3499,4 +3499,22 @@ Les instantanés manuels et épinglés ainsi que le plus récent des instantané
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Télécharger et redémarrer</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Téléchargement et vérification de la mise à jour…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Glisser des raccourcis</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Modificateur pour glisser</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Dépôt dans un dossier</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>S'applique aux icônes de dossier, aux cadres Portail et à l'Explorateur. Avec Déplacer, le raccourci n'est retiré du cadre qu'une fois la copie réussie.</value>
+  </data>
 </root>

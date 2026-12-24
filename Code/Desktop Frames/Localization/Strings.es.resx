@@ -3499,4 +3499,22 @@ Se conservarán las instantáneas manuales y fijadas, además de la más recient
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Descargar y reiniciar</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Descargando y verificando la actualización…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Arrastrar accesos directos</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Modificador para arrastrar</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Soltar en una carpeta</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Se aplica a los iconos de carpeta, los marcos Portal y el Explorador. Al mover, el acceso directo se quita del marco solo cuando la copia ha terminado bien.</value>
+  </data>
 </root>

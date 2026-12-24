@@ -168,6 +168,10 @@ namespace Desktop_Frames
                 SettingsManager.AnimateFramesOnStartup = Checked("AnimateFramesOnStartup");
 
                 SettingsManager.SingleClickToLaunch = Checked("SingleClickToLaunch");
+                if (SelectedTag<IconDragModifier>("IconDragModifierComboBox") is { } dragModifier)
+                    SettingsManager.IconDragModifier = dragModifier;
+                if (SelectedTag<ShortcutDropAction>("ShortcutDropActionComboBox") is { } dropAction)
+                    SettingsManager.ShortcutDropAction = dropAction;
                 if (SelectedTag<IdleFrameHeaderMode>("IdleFrameHeadersComboBox") is { } headerMode)
                     SettingsManager.IdleFrameHeaders = headerMode;
                 SettingsManager.AutoHideFrames = Checked("AutoHideFrames");

@@ -3499,4 +3499,22 @@ Manuelle und angeheftete Momentaufnahmen sowie die neueste automatische Momentau
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Herunterladen und neu starten</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Update wird heruntergeladen und geprüft…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Verknüpfungen ziehen</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Zusatztaste zum Ziehen</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Ablegen in einem Ordner</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Gilt für Ordnersymbole, Portal-Rahmen und den Explorer. Beim Verschieben wird die Verknüpfung erst nach erfolgreichem Kopieren aus dem Rahmen entfernt.</value>
+  </data>
 </root>

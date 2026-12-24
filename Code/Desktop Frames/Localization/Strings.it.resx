@@ -3499,4 +3499,22 @@ Verranno conservate le istantanee manuali e fissate e la più recente tra quelle
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Scarica e riavvia</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Download e verifica dell’aggiornamento…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Trascinamento dei collegamenti</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Modificatore per trascinare</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Rilascio in una cartella</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Sposta</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Copia</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Vale per le icone delle cartelle, i frame Portal ed Esplora file. Con Sposta il collegamento viene tolto dal riquadro solo dopo che la copia è riuscita.</value>
+  </data>
 </root>

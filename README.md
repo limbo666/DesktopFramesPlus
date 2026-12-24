@@ -71,7 +71,7 @@ Read the manual and tips before opening an issue. See [Usage statistics and priv
 -   **Theming:** Customize individual frame background colors, set global tint levels, or use **Chameleon Mode** to automatically match your frames to your wallpaper's dominant color.   
 -   **Launch Animations:** Select from multiple visual effects (Zoom, Bounce, Fadeout, SlideUp, Rotate, Elastic) when launching applications.
 -   **Precision Layouts:** Move frames flush to a screen edge or set a gap. Resize from any edge or corner, align with guides, and dock frames into stacks.
--   **Shortcut Dragging:** Use `Ctrl + Drag` to reorder shortcuts, move them between Data Frames, or export a copy to Explorer.
+-   **Shortcut Dragging:** Use `Ctrl + Drag` to reorder shortcuts, move them between Data Frames, drop them on a folder icon, or export them to Explorer. Choose the key and whether a drop copies or moves under **Options → Frame Behavior**.
 -   **Idle Appearance:** Reveal quieter headers on hover. Notes fade into the frame theme after editing and let you preview the idle text color.
 -   **Interface Languages:** Choose an interface language in **Options → General** or follow Windows.
 -   **Local CLI:** Control frames, notes, shortcuts, profiles, layouts, and Desktop Organizer rules through `dfp.exe`. Enable access and test the connection under **Options → Integration & Privacy**.

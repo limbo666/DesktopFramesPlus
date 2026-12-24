@@ -42,6 +42,8 @@ internal static partial class CliWorkspaceCommands
         ["IconHoverEffect"] = Enum.GetNames<IconHoverEffect>(),
         ["IdleFrameHeaders"] = Enum.GetNames<IdleFrameHeaderMode>(),
         ["DesktopFrameDrawModifier"] = Enum.GetNames<DesktopDrawModifier>(),
+        ["IconDragModifier"] = Enum.GetNames<IconDragModifier>(),
+        ["ShortcutDropAction"] = Enum.GetNames<ShortcutDropAction>(),
         ["TrayFrameVisibilityEffect"] = FrameVisibilityTransition.SelectableEffects.Select(effect => effect.ToString()).ToArray(),
         ["IdleFrameVisibilityEffect"] = FrameVisibilityTransition.SelectableEffects.Select(effect => effect.ToString()).ToArray(),
         ["FrameSurface"] = [nameof(FrameSurfaceStyle.Classic), nameof(FrameSurfaceStyle.Crystal)],

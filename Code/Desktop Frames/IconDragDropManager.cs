@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using Newtonsoft.Json.Linq;
+using Desktop_Frames.Localization;
 
 namespace Desktop_Frames
 {
@@ -86,6 +87,13 @@ namespace Desktop_Frames
         #endregion
 
         #region Public Methods
+        internal static bool CanDrag(StackPanel icon)
+        {
+            string id = FindVisualParent<NonActivatingWindow>(icon)?.Tag?.ToString();
+            dynamic frame = FrameDataManager.FindFrameById(id);
+            return frame != null && frame.ItemsType?.ToString() == "Data";
+        }
+
         /// <summary>
         /// Starts a drag operation for icon reordering
         /// </summary>
@@ -219,6 +227,7 @@ namespace Desktop_Frames
                     CancelDrag();
                     return;
                 }
+                if (CopyIntoFolder(_sourceWrapPanel, finalPosition, sourceWindow)) { CancelDrag(); return; }
                 var (target, before) = FindDropTarget(_sourceWrapPanel, finalPosition);
                 if (target != null) Reorder(target, before);
                 CancelDrag();
@@ -241,6 +250,14 @@ namespace Desktop_Frames
             var allowed = exportFile == null ? DragDropEffects.Move : DragDropEffects.Move | DragDropEffects.Copy;
 
             var result = DragDropEffects.None;
+            Action finishMove = exportFile == null ? null : MoveCompletion();
+            bool overFileManager = false;
+            void TrackTarget(object sender, QueryContinueDragEventArgs e)
+            {
+                if ((e.KeyStates & DragDropKeyStates.LeftMouseButton) == 0 && !e.EscapePressed)
+                    overFileManager = IconDragOptions.IsFileManagerUnderCursor();
+            }
+            icon.QueryContinueDrag += TrackTarget;
             try
             {
                 RemoveMarker();
@@ -251,6 +268,7 @@ namespace Desktop_Frames
             }
             finally
             {
+                icon.QueryContinueDrag -= TrackTarget;
                 nativeDragToken = null;
                 CancelDrag();
                 if (exportFile != null)
@@ -260,6 +278,8 @@ namespace Desktop_Frames
                     else DeleteStagedShortcut(exportFile);
                 }
             }
+            // Other programs also accept files (a chat, an editor). Only a drop in a file manager counts as a move.
+            if (overFileManager && (result & (DragDropEffects.Copy | DragDropEffects.Move)) != 0) finishMove?.Invoke();
         }
 
         private static DataObject CreateNativeDragData(string token, string exportFile)
@@ -299,6 +319,8 @@ namespace Desktop_Frames
             dynamic targetFrame = FrameDataManager.FindFrameById(destinationId);
             if (sourceFrame == null || targetFrame == null ||
                 targetFrame.ItemsType?.ToString() != "Data" || ActiveTab(sourceFrame) != _tabIndex) return false;
+
+            if (CopyIntoFolder(panel, position, destination)) return true;
 
             var (target, before) = FindDropTarget(panel, position);
             if (destinationId == _frameId)
@@ -478,6 +500,56 @@ namespace Desktop_Frames
         #endregion
 
         #region Reordering Logic (The Core Fix)
+
+        /// <summary>
+        /// Returns the step that finishes a move: it takes the dragged entry out of its frame. Null means "copy".
+        /// Like Remove in the menu, it leaves the managed shortcut file in the profile.
+        /// </summary>
+        internal static Action MoveCompletion()
+        {
+            if (SettingsManager.ShortcutDropAction != ShortcutDropAction.Move || _draggedIcon == null) return null;
+            string frameId = _frameId;
+            int tab = _tabIndex;
+            var panel = _sourceWrapPanel;
+            var item = ResolveItem(_draggedIcon, _sourceItemsList);
+            if (item == null) return null;
+            return () =>
+            {
+                try
+                {
+                    object frame = FrameDataManager.FindFrameById(frameId);
+                    var live = frame == null ? null : ResolveMenuItem(frame, tab, item);
+                    if (live == null) return;
+                    var tile = panel.Children.OfType<StackPanel>().FirstOrDefault(child =>
+                        child.GetValue(ItemProperty) is JObject bound && (ReferenceEquals(bound, live) || JToken.DeepEquals(bound, live)));
+                    var order = Ordered(Items((dynamic)frame, tab));
+                    order.Remove(live);
+                    if (SaveItemOrder(frame, tab, order) && tile != null) panel.Children.Remove(tile);
+                }
+                catch (Exception ex)
+                {
+                    LogManager.Log(LogManager.LogLevel.Error, LogManager.LogCategory.IconHandling,
+                        $"The shortcut was copied, but could not be removed from its frame: {ex.Message}");
+                    MessageBoxesManager.ShowOKOnlyMessageBoxForm(Strings.Get("MsgMoveFailed", ex.Message), Strings.DlgError);
+                }
+            };
+        }
+
+        private static StackPanel FindFolderTile(WrapPanel panel, Point point) =>
+            IconFolderDrop.Find(panel, point, _draggedIcon, tile => tile.GetValue(ItemProperty) as JObject);
+
+        private static bool CopyIntoFolder(WrapPanel panel, Point point, NonActivatingWindow window)
+        {
+            var tile = FindFolderTile(panel, point);
+            if (tile == null) return false;
+            string folder = (tile.GetValue(ItemProperty) as JObject)?["Filename"]?.ToString();
+            var item = ResolveItem(_draggedIcon, _sourceItemsList);
+            string staged = item == null || string.IsNullOrEmpty(folder) ? null : StageShortcut(item);
+            // A failed export must not turn into an unexpected reorder.
+            if (staged != null)
+                _ = IconFolderDrop.CopyAsync(window, folder, staged, () => DeleteStagedShortcut(staged), MoveCompletion());
+            return true;
+        }
 
         private static (StackPanel target, bool before) FindDropTarget(WrapPanel panel, Point point)
         {
@@ -671,13 +743,15 @@ namespace Desktop_Frames
 
         private static void ShowDropZoneIndicators(WrapPanel panel, Point point)
         {
-            var (target, before) = FindDropTarget(panel, point);
-            if (_marker != null && _marker.AdornedElement == target && _marker.Before == before) return;
+            var folder = FindFolderTile(panel, point);
+            var (target, before) = folder != null ? (folder, false) : FindDropTarget(panel, point);
+            if (_marker != null && _marker.AdornedElement == target && _marker.Before == before &&
+                _marker.IntoFolder == (folder != null)) return;
             RemoveMarker();
             if (target == null) return;
             var layer = AdornerLayer.GetAdornerLayer(target);
             if (layer == null) return;
-            _marker = new InsertionMarker(target, before);
+            _marker = new InsertionMarker(target, before, folder != null);
             markerPanel = panel;
             layer.Add(_marker);
         }
@@ -693,14 +767,22 @@ namespace Desktop_Frames
         private sealed class InsertionMarker : Adorner
         {
             public bool Before { get; }
-            public InsertionMarker(UIElement element, bool before) : base(element)
+            public bool IntoFolder { get; }
+            public InsertionMarker(UIElement element, bool before, bool intoFolder) : base(element)
             {
                 Before = before;
+                IntoFolder = intoFolder;
                 IsHitTestVisible = false;
             }
 
             protected override void OnRender(DrawingContext drawing)
             {
+                if (IntoFolder)
+                {
+                    drawing.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(70, 30, 144, 255)),
+                        new Pen(Brushes.DodgerBlue, 2), new Rect(AdornedElement.RenderSize), 4, 4);
+                    return;
+                }
                 double x = Before ? 0 : AdornedElement.RenderSize.Width - 3;
                 drawing.DrawRoundedRectangle(Brushes.DodgerBlue, null,
                     new Rect(x, 0, 3, AdornedElement.RenderSize.Height), 1.5, 1.5);

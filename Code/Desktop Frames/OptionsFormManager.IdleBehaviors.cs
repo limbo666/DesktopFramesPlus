@@ -17,6 +17,18 @@ namespace Desktop_Frames
             CreateCheckBox(c, Strings.OptSingleClick, "SingleClickToLaunch", SettingsManager.SingleClickToLaunch);
             CreateCheckBox(c, Strings.OptDisableScrollbars, "DisableFrameScrollbars", SettingsManager.DisableFrameScrollbars);
 
+            CreateSectionHeader(c, Strings.Get("OptionsIconDrag"), ColorIdleBehaviors);
+            CreateChoiceRow(c, "IconDragModifierComboBox", Strings.Get("IconDragModifier"), SettingsManager.IconDragModifier,
+                (IconDragModifier.Control, "Ctrl"), (IconDragModifier.Shift, "Shift"),
+                (IconDragModifier.None, Strings.Get("DrawFrameNoModifier")));
+            CreateChoiceRow(c, "ShortcutDropActionComboBox", Strings.Get("ShortcutDropAction"), SettingsManager.ShortcutDropAction,
+                (ShortcutDropAction.Copy, Strings.Get("ShortcutDropCopy")), (ShortcutDropAction.Move, Strings.Get("ShortcutDropMove")));
+            c.Children.Add(new TextBlock
+            {
+                Text = Strings.Get("IconDragHelp"), TextWrapping = TextWrapping.Wrap,
+                Foreground = Brushes.DimGray, Margin = new Thickness(15, 0, 15, 8)
+            });
+
             CreateSectionHeader(c, Strings.Get("OptionsIdleVisibility"), ColorIdleBehaviors);
             Grid idleHeaderGrid = new Grid { Margin = new Thickness(15, 8, 0, 8) };
             idleHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(205) });
@@ -79,6 +91,29 @@ namespace Desktop_Frames
 
             t.Content = new ScrollViewer { Content = c, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             _tabControl.Items.Add(t);
+        }
+
+        private static void CreateChoiceRow<T>(StackPanel parent, string name, string label, T selected, params (T Value, string Label)[] choices)
+            where T : struct
+        {
+            var row = new Grid { Margin = new Thickness(15, 8, 0, 8) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(205) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
+            row.Children.Add(new TextBlock
+            {
+                Text = label, FontFamily = new FontFamily("Segoe UI"), FontSize = 13, TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center
+            });
+            var combo = new ComboBox
+            {
+                Name = name, Height = 25, FontFamily = new FontFamily("Segoe UI"), FontSize = 13,
+                VerticalAlignment = VerticalAlignment.Center, SelectedValuePath = "Tag"
+            };
+            foreach (var (value, text) in choices) combo.Items.Add(new ComboBoxItem { Content = text, Tag = value });
+            combo.SelectedValue = selected;
+            Grid.SetColumn(combo, 1);
+            row.Children.Add(combo);
+            parent.Children.Add(row);
         }
 
     }

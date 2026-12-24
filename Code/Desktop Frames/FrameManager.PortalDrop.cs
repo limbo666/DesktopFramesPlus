@@ -42,7 +42,7 @@ public static partial class Framemanager
         return true;
     }
 
-    private static async Task CompletePortalDropAsync(NonActivatingWindow window, string destination, string[] paths)
+    private static async Task<bool> CompletePortalDropAsync(NonActivatingWindow window, string destination, string[] paths)
     {
         var operation = PortalDropsInProgress[window];
         using var cancellation = operation.Cancellation;
@@ -92,5 +92,6 @@ public static partial class Framemanager
             }).Task.ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (window.Dispatcher.HasShutdownStarted) { }
+        return error == null && result is { Cancelled: false, Copied: > 0 };
     }
 }

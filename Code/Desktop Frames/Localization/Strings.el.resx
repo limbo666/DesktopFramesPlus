@@ -3484,4 +3484,22 @@
   </data>
   <data name="UpdateDownloadAndRestart" xml:space="preserve"><value>Λήψη και επανεκκίνηση</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Γίνεται λήψη και επαλήθευση της ενημέρωσης…</value></data>
+  <data name="OptionsIconDrag" xml:space="preserve">
+    <value>Μεταφορά συντομεύσεων</value>
+  </data>
+  <data name="IconDragModifier" xml:space="preserve">
+    <value>Πλήκτρο για μεταφορά</value>
+  </data>
+  <data name="ShortcutDropAction" xml:space="preserve">
+    <value>Απόθεση σε φάκελο</value>
+  </data>
+  <data name="ShortcutDropMove" xml:space="preserve">
+    <value>Μετακίνηση</value>
+  </data>
+  <data name="ShortcutDropCopy" xml:space="preserve">
+    <value>Αντιγραφή</value>
+  </data>
+  <data name="IconDragHelp" xml:space="preserve">
+    <value>Ισχύει για εικονίδια φακέλων, πλαίσια Portal και την Εξερεύνηση. Με τη μετακίνηση, η συντόμευση αφαιρείται από το πλαίσιο μόνο αφού ολοκληρωθεί η αντιγραφή.</value>
+  </data>
 </root>
