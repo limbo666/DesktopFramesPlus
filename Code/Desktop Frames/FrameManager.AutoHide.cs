@@ -71,7 +71,7 @@ namespace Desktop_Frames
             ResetAutoHideTimer();
 
             if (restoreGlobalHide && SettingsManager.HideDesktopElementsOnAllFramesHide && !SettingsManager.HideDesktopElementsOnStart)
-                DesktopIconManager.SetDesktopIconsVisible(true);
+                DesktopIconManager.ApplyIconSetting(true);
 
             var frames = Application.Current.Windows.OfType<NonActivatingWindow>().ToArray();
             if (!restoreGlobalHide)

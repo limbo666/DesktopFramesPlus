@@ -169,7 +169,7 @@ namespace Desktop_Frames
 
             // --- BUG FIX: Enforce Profile Switching State ---
             // Strictly apply the incoming profile's setting. If false, we explicitly restore visibility!
-            DesktopIconManager.SetDesktopIconsVisible(!SettingsManager.HideDesktopElementsOnStart);
+            DesktopIconManager.ApplyIconSetting(!SettingsManager.HideDesktopElementsOnStart);
 
             // Initialize Auto-Backup Timer
             BackupManager.InitializeAutoBackup();
