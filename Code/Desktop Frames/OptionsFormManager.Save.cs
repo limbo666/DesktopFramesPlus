@@ -251,7 +251,7 @@ namespace Desktop_Frames
                 RegistryHelper.ToggleContextMenuStrict(SettingsManager.EnableContextMenu));
             ApplyEffect("DesktopIcons", Changed(nameof(SettingsManager.HideDesktopElementsOnStart)) ||
                 Framemanager.AreFramesGloballyHidden && Changed(nameof(SettingsManager.HideDesktopElementsOnAllFramesHide)), () =>
-                DesktopIconManager.SetDesktopIconsVisible(!SettingsManager.HideDesktopElementsOnStart &&
+                DesktopIconManager.ApplyIconSetting(!SettingsManager.HideDesktopElementsOnStart &&
                     !(SettingsManager.HideDesktopElementsOnAllFramesHide && Framemanager.AreFramesGloballyHidden)));
             ApplyEffect("AutoHide", Changed(nameof(SettingsManager.AutoHideFrames), nameof(SettingsManager.AutoHideTime)),
                 Framemanager.ResetAutoHideTimer);

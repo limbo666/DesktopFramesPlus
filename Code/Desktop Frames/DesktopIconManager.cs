@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace Desktop_Frames
 {
@@ -95,6 +96,31 @@ namespace Desktop_Frames
             return listView == IntPtr.Zero ? null : IsWindowVisible(listView);
         }
 
+        /// <summary>
+        /// True when the user has unticked View > "Show desktop icons" in Windows itself.
+        /// </summary>
+        private static bool AreIconsHiddenByWindows()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced");
+                return key?.GetValue("HideIcons") is int hidden && hidden != 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Applies the profile's icon setting. Unlike SetDesktopIconsVisible, which is for direct
+        /// requests, this never shows icons that the user has hidden through Windows.
+        /// </summary>
+        public static void ApplyIconSetting(bool visible)
+        {
+            SetDesktopIconsVisible(visible && !AreIconsHiddenByWindows());
+        }
+
         public static void SetDesktopIconsVisible(bool visible)
         {
             // --- BUG FIX: Prevent late-firing hide commands from executing during app teardown ---
@@ -136,6 +162,10 @@ namespace Desktop_Frames
                     {
                         finalState = true;
                     }
+                    if (AreIconsHiddenByWindows())
+                    {
+                        finalState = false;
+                    }
 
                     ShowWindow(listView, finalState ? SW_SHOW : SW_HIDE);
                 }
@@ -147,7 +177,7 @@ namespace Desktop_Frames
 
         public static void UpdateDotVisibility()
         {
-            bool shouldShowDot = _isCurrentlyHidden && SettingsManager.ShowDesktopDot;
+            bool shouldShowDot = _isCurrentlyHidden && SettingsManager.ShowDesktopDot && !AreIconsHiddenByWindows();
 
             if (shouldShowDot)
             {

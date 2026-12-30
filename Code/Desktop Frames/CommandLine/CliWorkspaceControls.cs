@@ -178,12 +178,12 @@ internal static partial class CliWorkspaceCommands
         switch (property)
         {
             case "HideDesktopElementsOnStart":
-                DesktopIconManager.SetDesktopIconsVisible(!SettingsManager.HideDesktopElementsOnStart &&
+                DesktopIconManager.ApplyIconSetting(!SettingsManager.HideDesktopElementsOnStart &&
                     !(SettingsManager.HideDesktopElementsOnAllFramesHide && Framemanager.AreFramesGloballyHidden));
                 break;
             case "HideDesktopElementsOnAllFramesHide":
                 if (Framemanager.AreFramesGloballyHidden)
-                    DesktopIconManager.SetDesktopIconsVisible(!SettingsManager.HideDesktopElementsOnStart &&
+                    DesktopIconManager.ApplyIconSetting(!SettingsManager.HideDesktopElementsOnStart &&
                         !SettingsManager.HideDesktopElementsOnAllFramesHide);
                 break;
             case "ShowDesktopDot":
